@@ -1,0 +1,89 @@
+# Kiến trúc Report Lite
+
+Trang này nói mã được chia thế nào, dữ liệu đi đường nào và luật nào giữ nó khỏi rối khi thêm tính năng. Cách dựng, chạy test và việc của từng file nằm ở README.vi.md, mục Dựng lại. Cú pháp bài viết nằm ở `src/ai-guide.md`.
+
+Bảng tầng ở mục 3 được `tests/regression.mjs` đọc và kiểm trong `npm test` (nhóm "tầng của src/js"). Các mục khác là quy ước; chỗ nào có test hay build canh thì ghi ngay tại đó.
+
+## 1. Ràng buộc gốc
+
+- Một file HTML chạy offline cho mỗi ngôn ngữ giao diện. CSP chặn mọi kết nối mạng, nên wasm, font, mẫu Typst, khung và bài mẫu đều nhúng sẵn: `build.mjs` nén chúng vào các thẻ `<script id="d-…">`, `giai` / `giaiChu` (`engine.js`) mở ra lúc chạy.
+- `src/js` là module ES, esbuild gộp thành hai gói: `main.js` cho trang và `worker.js` cho engine. Hai bên chỉ nói chuyện bằng `postMessage`.
+- Dàn trang do Typst làm hết. JS sinh ra mã Typst và hiện kết quả, không tự tính layout. Trang xem và PDF dựng từ cùng một nguồn nên giống nhau.
+- Chú thích, tên biến và chuỗi giao diện viết tiếng Việt. Bản tiếng Anh do build thay chuỗi theo `src/i18n/en.txt`. Tên file, tên thư mục viết tiếng Anh.
+
+## 2. Dữ liệu
+
+| Cái gì | Ở đâu | Là gì | Lưu vào file report |
+|---|---|---|---|
+| `D` | `doc.js` | Bài đang mở: `meta` (thông tin, kiểu trang), `text`, `refs`, `images` | có, nguyên cả `D` |
+| `hinhXL` | `doc.js` | Hình đã xử lý cho Typst, tính lại từ `D.images` | không |
+| `tepLuu`, `daSua` | `main.js` | File đang mở trên đĩa, có thay đổi chưa lưu không | không |
+| `cx` | `main.js` | Cách xem, bảng đang mở và bề rộng của nó, tỉ lệ chia, có lưu kèm chữ và hình không (localStorage `report-lite-xem`) | không |
+| Bản nháp | `drafts.js` | IndexedDB `report-lite`, mỗi cửa sổ một bản, giữ bằng Web Locks | bản sao của `D` |
+| Mẫu riêng | `templates.js` | IndexedDB `report-lite-templates` | cùng định dạng file report, thêm trường `template` |
+| Thư mục dùng lần cuối | `lastdir.js` | IndexedDB `report-lite-last-dir`: `report` cho mở và lưu, `xuat` cho xuất | không |
+| Thư mục `.files` | `sidecar.js` | `text.txt` và `figs/` sinh lại mỗi lần lưu, nếu bật. IndexedDB `report-lite-folders` nhớ thư mục đã được phép ghi | bản sao để xem, không đọc ngược |
+
+Luật:
+
+- **Thay cả bài** chỉ qua `nap()` trong `main.js`, nơi duy nhất gọi `doiBai` (có test). `nap` xử lý xong hết hình rồi mới đổi `D` và `hinhXL` trong một nhịp, để chữ của bài này không bao giờ đi với hình của bài kia.
+- **Hàm có `await`** rồi mới ghi vào `D` thì nhớ bài lúc bắt đầu và thôi nếu `D` đã khác (xem `themHinh`, `dungMot`).
+- **Đổi chữ** qua ô soạn (`S.chen`, `S.chenKhoi`, `S.thay`, `S.dat`), không gán thẳng `D.text`: hoàn tác và vị trí gạch lỗi bám theo ô soạn. Hoàn tác chỉ có cho chữ, không có cho thông tin, hình và tài liệu tham khảo.
+- **Đổi phần khác của `D`** xong thì gọi `doiRoi()`: đánh dấu chưa lưu, hẹn dựng, hẹn ghi nháp.
+- **Đổi một hình** thì gán đối tượng mới vào `D.images[tên]`, không sửa tại chỗ (bản nháp nhận ra hình mới theo đối tượng), và cập nhật `hinhXL` cùng lúc.
+- **File ↔ `D`** chỉ qua `docFile` / `ghiFile` (`model.js`). `docFile` kiểm file hỏng và điền giá trị thiếu. Đổi định dạng thì vẫn phải đọc được file cũ; chỉ tăng `BAN` khi bản tool cũ không được phép mở file mới.
+- **Không đổi tên** kho `nhap` và khoá `cuoi`, `nhap/…`, `hinh/…` trong IndexedDB. Đổi là mất bản nháp của người đang dùng.
+
+## 3. Tầng
+
+Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng tầng hoặc tầng thấp hơn**. File mới phải thêm vào bảng này, không thêm thì test trượt.
+
+| Tầng | File | Được làm | Không được làm |
+|---|---|---|---|
+| 1. Thuần | `scan` `latex` `symbols` `model` `ai` `pages` `photo` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
+| 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
+| 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `main` | Đọc và sửa `D`, nối các phần lại | |
+
+Tại sao: tầng 1 là phần khó viết đúng (quét nguồn, đổi LaTeX, sinh mã Typst, dịch lỗi). Tách khỏi giao diện thì thử được bằng `node tests/regression.mjs pure`, không cần dựng và không cần Chrome.
+
+Tầng 2 không gọi ngược lên `main.js` mà nhận hàm lúc tạo: `taoSoan(…, { doi, tha, dan })`, `taoXem`, `taoEngine`, `taoNhap`, `taoCongThuc`. Vài file tầng 3 cũng nhận hàm như vậy (`taoBang`, `taoTabAI`, `gacTK`, `moMoi`) để không phải import `main.js`; không file nào import `main.js`.
+
+## 4. Từ lúc gõ tới lúc thấy trang
+
+```
+gõ (editor.js) → D.text, doiRoi() (main.js) → E.hen (engine.js, chờ ngừng gõ)
+  → dungMot (main.js) → TL.sinh (model.js): chuanBi (scan.js) sửa chỗ hay vấp, ghép main.typ
+  → worker.js: Typst dựng, vẽ SVG → pages.js: tách trang, băm từng trang
+  → preview.js: chỉ thay trang có mã khác, vẽ trang ở gần ra canvas
+lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về vị trí trong bài và dịch câu lỗi → gạch trong ô soạn
+```
+
+- `chuanBi` được phép đổi chữ người dùng gõ (ví dụ `~5` thành `\~5`), nhưng phải trả hàm `ve` để đổi vị trí ngược lại. Thêm một chỗ tự sửa thì thêm vào `sua`, hoặc thay 1 ký tự bằng 1 ký tự.
+- Mã đọc bài viết (tìm nhãn, trích dẫn, mục) đi qua `quet` (`scan.js`) để bỏ qua chú thích, mã và công thức, không dùng regex thẳng lên `D.text`.
+- `engine.js` chỉ gửi file đã đổi sang worker. Đường dẫn bên trong Typst: `/main.typ`, `/refs.bib`, `/images/<tên hình>`, cùng các file của `src/typ` nằm ngay ở gốc.
+- Xuất PDF đi cùng đường, với `/pdf.typ` và tuỳ chọn của `sinh`: `ngoai` (bỏ link nội bộ, `links.typ`), `phan` (2 PDF nộp ISSCC).
+- SVG đưa vào trang phải bỏ mã chạy được: `sach` trong `pages.js`, `veThu` trong `main.js`, `nhapSVG` trong `svg.js`.
+
+### Chỗ trông lạ mà có lý do
+
+- **Trang xem có canvas nằm dưới SVG:** Chrome vẽ SVG bằng card màn hình thì chữ nhỏ bị răng cưa. Canvas vẽ bằng CPU từ chính SVG đó mới là hình nhìn thấy; SVG còn lại chữ trong suốt để bôi đen, link, nhấp đúp. Phóng quá to thì bỏ canvas, để SVG hiện.
+- **Cuộn hai bên theo nhau (`sync.js`)** khớp chữ trên trang với chữ trong bài, vì typst.ts không cho biết chữ nào từ đâu ra. Chữ có hai chỗ giống nhau thì bỏ qua.
+- **Hai engine cùng chạy trong vài giây:** typst.ts bản web không có cách dọn bộ nhớ đệm, càng dựng càng chậm và tốn RAM. `thay()` mở engine dự bị ở nền, dựng nóng rồi mới tráo.
+- **`daGui` trong `pages.js`** nhớ nét chữ đã gửi theo đời worker, nên engine dự bị dựng nóng với `co: null` (chỉ soát lỗi, không vẽ) để không đánh dấu nhầm là đã gửi.
+- **`currentScript` giả trong `build.mjs`:** MathLive đòi biết URL của chính nó, file HTML đơn thì không có.
+- **`src/typ/enja`, `src/typ/citegeist`** là mã của người khác, xem `THIRD-PARTY.md`.
+
+## 5. Muốn thêm thì sửa ở đâu
+
+- **Chữ giao diện:** viết tiếng Việt trong `src/js` hay `src/index.html`, thêm bản dịch vào `src/i18n/en.txt` (`[js]` hoặc `[html]`). Thiếu hoặc thừa mục thì build dừng.
+- **File JS mới:** tên chỉ gồm chữ, số, gạch dưới. Có gạch ngang thì bước dịch của `build.mjs` bỏ qua file đó. Thêm vào bảng tầng ở trên và bảng trong README.
+- **Trường trong thông tin report:** giá trị mặc định ở `META()` (`model.js`), ô có `name` trùng tên trường trong `#f-tin` (`src/index.html`), truyền qua `sinh` (`model.js`), nhận ở `bao-cao` (`template.typ`). `panels.js` tự đọc và ghi các ô theo `name`.
+- **Lệnh Typst cho người viết:** định nghĩa trong `template.typ`, gợi ý ở `LENH` (`main.js`), danh sách nhận `＃` full-width trong `chuanBi` (`scan.js`, có test so với `LENH`), `src/ai-guide.md`, hai trang `src/i18n/help.*.html`. Chữ của lệnh không được tính vào giới hạn ISSCC thì sửa thêm `demChu` (`scan.js`).
+- **Khung có sẵn:** các file `<số>-<tên>.<ja|en|vi>.txt` trong `src/templates`, không phải sửa mã. Bản `en` bắt buộc phải có, vì ngôn ngữ nào thiếu thì dùng bản đó. Các dòng `#` ở đầu file giải thích trong `build.mjs`, sai dạng thì build dừng.
+- **Loại hình:** `themHinh` (`main.js`), `accept` của `#i-hinh` (`src/index.html`), `xuLyHinh` và `urlHinh` (`figures.js`).
+- **Ngôn ngữ của report:** `homNay` (`model.js`), `BAN_DAU` và `CT` (`doc.js`), bảng `chu` (`template.typ`), các ô chọn ngôn ngữ trong `src/index.html`, khung trong `src/templates` và mẫu tên file mà `build.mjs` nhận.
+- **Ngôn ngữ giao diện:** `src/i18n/<mã>.txt`, `help.<mã>.html`, một dòng trong vòng lặp cuối `build.mjs`.
+- **Font chọn được cho report:** file tĩnh trong `src/fonts` (Typst không dùng được font biến thiên), `FONT` (`model.js`), `ho` (`template.typ`), `option` của `fThan`, `fMuc` (`src/index.html`), danh sách font trong README của zip (`main.js`). Thử đủ dấu tiếng Việt và chữ Hy Lạp.
+- **Font, gói npm, đổi bản typst.ts:** khai giấy phép trong `src/licenses` (README.vi.md, mục Dựng lại). Thiếu thì build dừng.
+
+Sửa lỗi: thêm nhóm vào `tests/regression.mjs` và xem nó hỏng trên bản cũ trước, rồi mới sửa. Tính năng thì thử trong `tests/run.mjs` hoặc `tests/regression.mjs`; cả hai chạy trên bản Việt và bản Anh.

@@ -1,0 +1,43 @@
+# Biên bản design review
+# Người dự, checklist, góp ý kèm người làm, kết luận
+#status("TBD")[
+  // Duyệt, Có điều kiện, hoặc Không duyệt. Ghi điều kiện.
+]
+
+#tbl([Thông tin buổi review], ```
+Mục | Nội dung
+Đối tượng và bản | 
+Ngày, nơi | 
+Người dự | 
+```) <tbl-thong-tin>
+
+= Cần quyết
+
+- 
+
+= Checklist
+
+#tbl([Checklist], ```
+Mục kiểm | Kết quả (○ / × / －) | Ghi chú
+Đạt mọi mục spec |  | 
+Đã kiểm mọi corner, nhiệt độ, nguồn |  | 
+Khởi động, tắt, khi có sự cố |  | 
+Mismatch, lão hoá |  | 
+Layout, ký sinh |  | 
+Cách đo và mục test |  | 
+```) <tbl-check>
+
+= So với spec
+
+#tbl([So với spec], ```
+Mục | Spec | Kết quả | Dư | Đánh giá
+ |  |  |  | 
+```) <tbl-spec>
+
+= Góp ý và việc cần làm
+
+#tbl([Góp ý và việc cần làm], ```
+STT | Góp ý | Việc làm | Người làm | Hạn
+1 |  |  |  | 
+2 |  |  |  | 
+```) <tbl-gop-y>

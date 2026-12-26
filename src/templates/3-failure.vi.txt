@@ -1,0 +1,47 @@
+# Báo cáo phân tích lỗi
+# Dòng thời gian, 5 lần hỏi vì sao, trước và sau khi sửa
+# on: frame
+#status("TBD")[
+  // Đã rõ nguyên nhân, Done, hoặc TBD khi còn điều tra. Một dòng về phạm vi ảnh hưởng.
+]
+
+= Hiện tượng
+
+// Hỏng gì, ở điều kiện nào, bao nhiêu trên bao nhiêu mẫu. Thả dạng sóng cạnh mẫu tốt.
+
+= Diễn biến
+
+#tbl([Dòng thời gian], ```
+Ngày | Sự việc | Người làm
+ |  | 
+ |  | 
+```) <tbl-dien-bien>
+
+= Khoanh vùng
+
+#tbl([Nghi ngờ và kết quả kiểm], ```
+Nghi ngờ | Cách kiểm | Kết quả | Đã loại?
+ |  |  | 
+ |  |  | 
+```) <tbl-nghi-van>
+
+= 5 lần hỏi vì sao
+
++ Vì sao xảy ra:
++ Vì sao:
++ Vì sao:
++ Vì sao:
++ Nguyên nhân gốc:
+
+= Cách sửa và bằng chứng
+
+#tbl([Trước và sau khi sửa], ```
+Cách sửa | Điều kiện thử | Trước | Sau
+ |  |  | 
+```) <tbl-sua>
+
+= Phòng lặp lại
+
+// Vì sao trước đó không bắt được, và quy trình đổi gì.
+
+-

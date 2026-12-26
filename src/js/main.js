@@ -1,0 +1,285 @@
+import { $, $$, el, bao, hoi } from './dom.js';
+import { D, doiBai, hinhXL, coKhoa, khoaMoi, CT } from './doc.js';
+import { taoSoan, trongToan } from './editor.js';
+import { taoXem } from './preview.js';
+import { khopMoc, noiSuy } from './sync.js';
+import { chonCho } from './lastdir.js';
+import { taoCongThuc } from './equation.js';
+import { zip } from './zip.js';
+import { gacChon } from './combo.js';
+import { nhan, thoatChu, coHinh } from './scan.js';
+import * as TL from './model.js';
+import { taoEngine, giaiChu } from './engine.js';
+import { taoNhap } from './drafts.js';
+import { urlHinh, kichThuoc, xuLyHinh } from './figures.js';
+import { moMoi, baiMau, nhapMau } from './newreport.js';
+import { gacTK, moTK, moBib, tenTuLink } from './references.js';
+import { taoBang } from './panels.js';
+import { taoTabAI } from './aitab.js';
+import { banSao, ghiBanSao, timThuMuc, chonThuMuc, tenThuMuc } from './sidecar.js';
+
+let tepLuu = null, daSua = false;
+
+// ---------- dựng trang ----------
+const tt = s => { $('#tt').textContent = s; };
+const E = taoEngine({ tt, hinh: hinhXL, dangGo: () => S.dangGo(), dungMot });
+let lanDau = true, canVe = false, hongBai = false; // canVe: trang đang cũ hơn bài
+const tuDung = () => { if (cx.tay) { canVe = true; $('#b-dung').classList.add('cho'); } else E.hen(); }; // cx.tay: chỉ dựng khi bấm
+let thayDoi = []; // các chỗ gõ thêm từ lúc bắt đầu dựng, để vị trí lỗi trỏ đúng chỗ
+async function dungMot(gui) {
+  const an = cx.che === 'soan' && !lanDau, bai = D, chu = D.text, g = TL.sinh(D, { soat: true }); thayDoi = [];
+  const k = await gui({ viec: 'dung', co: an ? null : X.co() }, g); if (k.hong) return k; if (bai !== D) return null; // đã mở bài khác trong lúc dựng
+  const loi = k.loi.filter(x => x.muc === 'error').map(x => TL.dichLoi(x, g)); for (const x of loi) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi(loi);
+  hongBai = !k.duoc; $('#xem').classList.toggle('cu', hongBai); $('#b-dung').classList.remove('cho'); canVe = !k.ve;
+  if (k.duoc && !k.ve) tt('');
+  else if (k.duoc) {
+    const v = X.ve(k.ve), tran = TL.congThucTran($$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')).find(h => h?.startsWith('rl-tran:')), chu); if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
+    tt(g.soChu != null ? `Khoảng ${g.soChu.toLocaleString('en')} / ${g.soChuMax.toLocaleString('en')} ký tự` : ''); $('#so-trang').title = `dựng ${Math.round(k.ms)} ms`;
+  } else tt(`${loi.length} lỗi`);
+  window.__rl.lan = (window.__rl.lan || 0) + 1; return k;
+}
+const doiCho = (x, c) => { x.tu = c.mapPos(x.tu, 1); x.den = Math.max(x.tu, c.mapPos(x.den, -1)); };
+let dsLoi = [];
+function hienLoi(ds) {
+  S.loi(ds); dsLoi = ds; $('#ai-loi').hidden = !ds.some(x => x.tu != null); const o = $('#loi'), tr = S.lay(); o.hidden = !ds.length;
+  const cho = x => x.tu != null ? `Dòng ${tr.slice(0, x.tu).split('\n').length}: ` : /refs|enja|citegeist/.test(x.noi) ? 'Danh sách tham khảo: ' : 'Mẫu: ';
+  o.replaceChildren(...ds.slice(0, 20).map(x => el('div', {}, el('a', { title: x.goc, textContent: cho(x) + x.loi, onclick: () => x.tu != null && S.toi(x.tu, x.den) }), x.sua && x.tu != null ? el('button', { textContent: x.sua.ten, onclick: () => S.lay().slice(x.tu, x.den) === x.chu ? S.thay(x.tu, x.den, x.sua.thay) : bao('Chỗ này đã đổi. Chờ dựng lại rồi sửa') }) : null)));
+}
+async function veThu(s) {
+  try { await E.cho(); } catch (e) { return { loi: e.message }; }
+  const k = await E.goi({ viec: 'thu', duong: '/trial.typ', main: `#set page(width: auto, height: auto, margin: 6pt)\n#set text(16pt, font: ("Tinos", "BIZ UDMincho"))\n#show math.equation: set text(font: ("TeX Gyre Termes Math", "BIZ UDMincho"))\n${s}` });
+  if (k.svg) return { svg: k.svg.replace(/<script[\s\S]*?<\/script>/g, '').replace(/ on[a-z]+="[^"]*"/g, '') };
+  return { loi: k.loi?.length ? TL.dichLoi(k.loi[0], TL.sinh({ ...D, text: '' })).loi : 'Công thức chưa đúng' };
+}
+
+// ---------- mở, lưu, xuất ----------
+let nhapHong = false;
+const N = taoNhap({ lay: () => ({ D, sua: daSua }), ban: $('#d-ban').textContent, xong(e) { if (e && !nhapHong) bao('Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file'); nhapHong = !!e; hienLuu(); } });
+const danhDauSua = () => { daSua = true; document.body.classList.add('sua'); hienLuu(); };
+const danhDauLuu = () => { daSua = false; document.body.classList.remove('sua'); hienLuu(); };
+const hienLuu = () => { const t = $('#tinh-trang'); t.textContent = daSua ? 'Chưa lưu' : tepLuu ? 'Đã lưu' : ''; t.title = !daSua ? '' : nhapHong ? 'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' : 'Bản nháp vẫn tự giữ trong trình duyệt này. Ctrl+S để lưu ra file'; };
+const doiRoi = () => { danhDauSua(); tuDung(); N.hen(); };
+const capTen = () => { $('#ten-file').textContent = $('#ten-file').title = tepLuu?.name || D.meta.title || 'Report mới'; document.title = (D.meta.title || 'Report') + ' · Report Lite'; };
+let lanNap = 0;
+async function nap(d, { luu = null, sua = false } = {}) { // chuẩn bị xong hết hình rồi mới đổi bài, trong một nhịp: không lúc nào chữ của bài này đi với hình của bài kia
+  const lan = ++lanNap, xl = []; for (const n in d.images) xl.push([n, await xuLyHinh(n, d.images[n])]); if (lan !== lanNap) return;
+  const o = document.activeElement; if (o?.closest('#bang')) o.blur(); // ô đang có con trỏ thì các bảng không vẽ lại
+  doiBai(d); tepLuu = luu; AI.quen(); hinhXL.clear(); for (const [n, x] of xl) hinhXL.set(n, x);
+  S.nap(D.text); D.text = S.lay(); hienLoi([]); lanDau = true; B.veBang(); capTen(); sua ? danhDauSua() : danhDauLuu(); N.ghi(); E.hen(0);
+}
+const boDuoc = async () => !daSua || hoi('Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?', 'Bỏ thay đổi');
+const LOAIF = [{ description: 'Report Lite', accept: { 'application/json': ['.json'] } }];
+const taiVe = (b, ten) => { const a = el('a', { href: URL.createObjectURL(b), download: ten }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
+let hangKem = Promise.resolve(), thoiKem = null; // thoiKem: file report mà người dùng đã bấm thôi, khỏi hỏi lại mỗi lần lưu
+async function ghiKem(D, tep) { // file report đã lưu xong; phần này hỏng cũng không ảnh hưởng tới nó
+  if (thoiKem === tep) return; const ten = tenThuMuc(tep.name);
+  try {
+    const ds = banSao(D, tep.name); let tm = await timThuMuc(tep), chu = `Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó.`;
+    while (!tm) { // hỏi bằng nút bấm, vì trình duyệt chỉ mở hộp chọn thư mục ngay sau một lần bấm
+      if (!await hoi(chu, 'Chọn thư mục')) { thoiKem = tep; return bao('Đã lưu report, không kèm chữ và hình'); }
+      try { tm = await chonThuMuc(tep); chu = `Thư mục vừa chọn không chứa ${tep.name}. Chọn lại?`; } catch (e) { if (e.name !== 'AbortError') throw e; }
+    }
+    await ghiBanSao(tm, tep.name, ds); bao(`Đã lưu, kèm ${ten}`);
+  } catch (e) { console.warn(e); bao('Đã lưu report, nhưng chưa ghi được chữ và hình: ' + e.message); }
+}
+async function luu(khac = false) {
+  const s = TL.ghiFile(D);
+  try {
+    if (window.showSaveFilePicker) {
+      if (!tepLuu || khac) tepLuu = await chonCho('showSaveFilePicker', 'report', { suggestedName: TL.tenFile(D) + '.report.json', types: LOAIF });
+      const w = await tepLuu.createWritable(); await w.write(s); await w.close();
+    } else taiVe(new Blob([s], { type: 'application/json' }), TL.tenFile(D) + '.report.json');
+    if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao('Đã lưu');
+    if (cx.kem && window.showDirectoryPicker) { const d = JSON.parse(s), t = tepLuu; await (hangKem = hangKem.then(() => ghiKem(d, t))); } // d: đúng bản vừa lưu
+  } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); }
+}
+async function moTep(f, h = null) { try { const d = TL.docFile(await f.text()); if (d.template) return await nhapMau(d); if (await boDuoc()) await nap(d, { luu: h }); } catch (e) { bao(e.message); } }
+async function mo() {
+  try { if (window.showOpenFilePicker) { const [h] = await chonCho('showOpenFilePicker', 'report', { types: LOAIF }); await moTep(await h.getFile(), h); } else $('#tep-mo').click(); }
+  catch (e) { if (e.name !== 'AbortError') bao(e.message); }
+}
+const PDF = { description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }, viet = async (h, b) => { const w = await h.createWritable(); await w.write(b); await w.close(); };
+async function luuRa(ten, loai, lam) { // hỏi chỗ lưu trước (trình duyệt đòi hỏi ngay lúc bấm), rồi mới dựng. lam trả Blob, hoặc null nếu bài còn lỗi
+  if (!window.showSaveFilePicker) { const b = await lam(); if (b) taiVe(b, ten); return !!b; }
+  let h; try { h = await chonCho('showSaveFilePicker', 'xuat', { suggestedName: ten, types: [loai] }, tepLuu); } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); return false; }
+  try { const b = await lam(); if (b) { await viet(h, b); bao(`Đã lưu ${h.name}`); return true; } if (!(await h.getFile()).size) await h.remove?.(); } catch (e) { bao('Chưa lưu được: ' + e.message); } return false;
+}
+async function dungPDF(o) {
+  const k = await E.pdf(() => TL.sinh(D, o)); if (k.pdf) return new Blob([k.pdf], { type: 'application/pdf' });
+  console.warn(k.loi); bao('Còn lỗi trong bài nên chưa xuất được PDF'); E.hen(0); return null;
+}
+async function xuatISSCC() { // tên file không chứa tiêu đề hay số tài liệu, vì phản biện ẩn danh
+  const ds = [['chu', 'manuscript.pdf'], ...(coHinh(D.text) ? [['hinh', 'figures.pdf']] : [])]; let tm = null;
+  if (window.showDirectoryPicker) try {
+    tm = await chonCho('showDirectoryPicker', 'xuat', { mode: 'readwrite' }, tepLuu); const cu = []; for (const [, t] of ds) if (await tm.getFileHandle(t).catch(() => null)) cu.push(t);
+    if (cu.length && !await hoi(`Thư mục này đã có ${cu.join(', ')}. Ghi đè?`, 'Ghi đè')) return;
+  } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); return; }
+  try { for (const [phan, t] of ds) { const b = await dungPDF({ phan }); if (!b) return; if (tm) await viet(await tm.getFileHandle(t, { create: true }), b); else taiVe(b, t); } bao(`Đã lưu ${ds.map(x => x[1]).join(', ')}`); } catch (e) { bao('Chưa lưu được: ' + e.message); }
+}
+async function xuat(x) {
+  $('#h-pdf').close(); if (hongBai && x !== 'typ') return bao('Còn lỗi trong bài nên chưa xuất được PDF'); if (x === 'isscc') return xuatISSCC(); const ten = TL.tenFile(D);
+  if (x === 'typ') return luuRa(ten + '.zip', { description: 'ZIP', accept: { 'application/zip': ['.zip'] } }, async () => {
+    const g = TL.sinh(D), t = { 'main.typ': g.main, 'refs.bib': g.tep['/refs.bib'], 'README.txt': 'Dung lai: typst compile --root . main.typ\nCan font: BIZ UDMincho, BIZ UDGothic, Tinos, Arimo, TeX Gyre Heros Cn, TeX Gyre Termes Math, DejaVu Sans Mono, Cousine, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro.\n' };
+    t['THIRD-PARTY-LICENSES.txt'] = await giaiChu('d-giay-phep'); await E.cho(); const mau = E.tepMau(); for (const k in mau) t[k.slice(1)] = mau[k];
+    for (const [n, h] of hinhXL) t['images/' + n] = h.dat;
+    return zip(t);
+  });
+  return luuRa(ten + (x === 'ngoai' ? '_gui-ngoai' : '') + '.pdf', PDF, () => dungPDF({ ngoai: x === 'ngoai' }));
+}
+
+// ---------- hình ----------
+async function themHinh(files, vi = null) {
+  const rp = files.find(f => /\.json$/i.test(f.name)); if (rp) return moTep(rp);
+  let vt = vi, doi = false; const bai = D;
+  for (const f of files) {
+    const m = /\.(svg|png|jpe?g)$/i.exec(f.name); if (!m) { bao(`${f.name}: chỉ nhận SVG, PNG, JPG`); continue; }
+    const type = m[1].toLowerCase().replace(/^jpg$/, 'jpeg'), n = f.name.replace(/["\\/#<>\n]/g, '_'), cu = D.images[n];
+    const data = type === 'svg' ? await f.text() : await new Promise(r => { const d = new FileReader(); d.onload = () => r(d.result.slice(d.result.indexOf(',') + 1)); d.readAsDataURL(f); });
+    try { await kichThuoc(urlHinh({ type, data })); } catch (e) { bao(`${n}: ${e.message}`); continue; }
+    const x = await xuLyHinh(n, { type, data }); if (bai !== D) return; D.images[n] = { type, data }; hinhXL.set(n, x); doi = true; const c = x.canh;
+    if (c.length) bao(`${n}: ${c[0]}`); else if (cu) bao(`Đã cập nhật hình ${n}`);
+    if (!cu) { const L = S.lay().length; chenHinh(n, vt); if (vt != null) vt += S.lay().length - L; }
+  }
+  if (doi) { B.veBang(); doiRoi(); }
+}
+// n: tên một hình, hoặc danh sách tên để đặt cạnh nhau
+const chenHinh = (n, vi = null) => { const c = CT[D.meta.lang], ds = [].concat(n), a = ds.length > 1 ? `#figs(${ds.map(x => `("${x}", [${x.replace(/\.[^.]*$/, '').replace(/[\\*_$#@<>`[\]~]/g, '\\$&')}])`).join(', ')}, [` : `#fig("${ds[0]}", [`; S.chenKhoi(`${a}${c}]${cx.troi ? ', float: true' : ''}) <${khoaMoi('fig', ds[0])}>`, vi, [a.length, a.length + c.length]); };
+function thayHinh(n) { // chọn file khác thế vào hình n, tên file mới là gì cũng được
+  const duoi = x => /\.([^.]*)$/.exec(x)?.[1].toLowerCase().replace('jpeg', 'jpg');
+  el('input', { type: 'file', accept: '.' + duoi(n), onchange: e => { const f = e.target.files[0]; if (!f) return; if (duoi(f.name) !== duoi(n)) return bao(`Hình thay phải cùng loại .${duoi(n)}`); themHinh([new File([f], n, { type: f.type })]); } }).click();
+}
+// ---------- bảng số liệu ----------
+const BR = /[ \t]*<br\s*\/?>[ \t]*/i; // xuống dòng trong ô
+// Ô Excel có Alt+Enter: chép ra thành "dòng một⏎dòng hai" trong ngoặc kép
+const oNhieuDong = s => s.includes('\t') ? s.replace(/(?<=^|[\t\n])"((?:[^"]|"")*)"(?=[\t\n]|$)/g, (m, x) => x.includes('\n') ? x.replace(/""/g, '"').trim().replace(/\s*\n\s*/g, '<br>') : m) : s;
+const hangBang = () => oNhieuDong($('#bg-dl').value).split('\n').map(x => x.replace(/\s+$/, '')).filter(x => x.trim());
+function xemBang() {
+  const h = hangBang(), tach = h.some(x => x.includes('\t')) ? '\t' : /(?<!\\)\|/, md = /^\|.*\|$/.test(h[0]) && h.every(x => x.startsWith('|')); // như tbl ở template.typ
+  const o = h.slice(0, 30).map((x, i) => el('tr', { className: i || !$('#bg-td').checked ? '' : 'td' }, ...(tach === '\t' || !md ? x : x.replace(/^\||\|$/g, '')).split(tach).map(c => el('td', { textContent: c.trim().split(BR).join('\n') }))));
+  $('#bg-xem').replaceChildren(o.length ? el('table', {}, ...o) : el('p', { textContent: 'Bảng sẽ hiện ở đây' })); $('#bg-xong').disabled = !o.length;
+}
+$('#bg-dl').oninput = $('#bg-td').onchange = xemBang;
+function moBang(dl = '') { $('#bg-ct').value = ''; $('#bg-dl').value = dl; xemBang(); $('#h-bang').showModal(); (dl ? $('#bg-ct') : $('#bg-dl')).focus(); }
+$('#bg-xong').onclick = () => {
+  const h = hangBang(); $('#h-bang').close(); if (!h.length) return;
+  const thoat = c => c.trim().split(BR).map(x => thoatChu(x).replace(/\|/g, '\\|')).join(' \\ '), o = h.some(x => x.includes('\t')) ? h.map(x => x.split('\t').map(thoat).join(' | ')) : h;
+  S.chenKhoi(`#tbl([${$('#bg-ct').value.trim() || CT[D.meta.lang]}], ${$('#bg-td').checked ? '' : 'header: false, '}\`\`\`\n${o.join('\n')}\n\`\`\`) <${khoaMoi('tbl')}>`);
+};
+
+// ---------- ô soạn, trang xem, công thức ----------
+const LENH = [
+  ['fig', 'hình', '#fig("${tên file}", [${chú thích}])${}'], ['figs', 'nhiều hình cạnh nhau', '#figs(("${tên file}", [${chú thích}]), ("${tên file}", [${chú thích}]), [${chú thích}])${}'], ['tbl', 'bảng', '#tbl([${chú thích}], ```\n${Thông số | TT | SS}\n${Giá trị | 1 | 2}\n```)${}'], ['note', 'khung nhấn ý', '#note[${}]'], ['status', 'kết luận nổi bật, tự đổi màu', '#status("${GO}")[${}]'], ['abstract', 'tóm tắt đầu bài', '#abstract[${}]'], ['keywords', 'từ khoá', '#keywords[${}]'],
+  ['link', 'liên kết', '#link("${https://}")[${tên}]'], ['pagebreak', 'sang trang', '#pagebreak()'], ['footnote', 'chú thích chân trang', '#footnote[${}]'],
+];
+const X = taoXem($('#xem'), {
+  day: () => cx.che === 'xem',
+  boQua: s => [D.meta.dauCheo, D.meta.chimChu].some(x => x && (x.includes(s) || /\{/.test(x) && s.length > 3 && !D.text.includes(s.slice(0, 12)))), mo: u => window.open(u, '_blank', 'noopener'), doiCo: p => { $('#z-so').textContent = p + '%'; }, doiTrang: (i, n) => { $('#so-trang').textContent = n ? `Trang ${i} / ${n}` : ''; },
+  nhay(s, tiLe) { // nhấp đúp trên trang → tìm chỗ gõ gần đúng nhất
+    const t = S.lay(), gan = i => Math.abs(i / Math.max(1, t.length) - tiLe);
+    for (const n of [14, 9, 6, 4, 3, 2]) if (n <= s.length || n === 2) for (const c of new Set([s.slice(0, n), s.slice(-n)])) {
+      const ds = []; for (let i = t.indexOf(c); i >= 0; i = t.indexOf(c, i + 1)) ds.push(i);
+      if (ds.length) { const i = ds.sort((a, b) => gan(a) - gan(b))[0]; return S.toi(i, i + c.length); }
+    }
+  },
+});
+let henTro;
+const S = taoSoan($('#soan'), {
+  doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
+  tha: themHinh, lenh: LENH,
+  muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
+  dan(e) {
+    const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());
+    if (/\t/.test(s) && (truoc.split('```').length % 2)) { e.preventDefault(); moBang(s.trimEnd()); return true; }
+    if (/^https?:\/\/\S+$/.test(s.trim()) && !/["(]$/.test(truoc)) {
+      e.preventDefault(); const u = s.trim(), ten = tenTuLink(u) || (D.meta.lang === 'ja' ? 'リンク' : 'link');
+      S.chen(`#link("${u.replace(/"/g, '%22')}")[${thoatChu(ten)}]`); return true;
+    }
+    if (!s && f.length) { e.preventDefault(); let i = 1; while (D.images[`dan-${i}.png`]) i++; themHinh([new File([f[0]], `dan-${i}.png`, { type: 'image/png' })]); return true; }
+    return false;
+  },
+  conTro(p) {
+    clearTimeout(henTro); henTro = setTimeout(() => {
+      B.doiTro();
+      const t = S.lay(), a = t.lastIndexOf('\n', p - 1) + 1; let z = t.indexOf('\n', p); if (z < 0) z = t.length;
+      const m = t.slice(a, z).match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{4,}|[\p{L}]{5,}/gu); if (m) X.hien(m.sort((x, y) => y.length - x.length)[0].slice(0, 10), p / Math.max(1, t.length));
+    }, 260);
+  },
+});
+// Cách xem: soan | hai | xem. Cách xem, bảng đang mở, tỉ lệ chia được nhớ cho lần sau
+const NHO = 'report-lite-xem'; let cx = {}; try { cx = JSON.parse(localStorage[NHO] || '{}'); } catch { /* bị chặn thì thôi */ }
+function nho(x) { Object.assign(cx, x); try { localStorage[NHO] = JSON.stringify(cx); } catch { /* bị chặn thì thôi */ } }
+const doiChe = c => { nho({ che: c }); if (c !== 'soan' && canVe && !cx.tay) E.hen(0); for (const k of ['soan', 'hai', 'xem']) $('main').classList.toggle(k, k === c); $$('#che button').forEach(b => { b.classList.toggle('chon', b.dataset.c === c); b.setAttribute('aria-pressed', b.dataset.c === c); }); };
+const chia = t => { $('#trai').style.flex = `${t} 1 0`; $('#phai').style.flex = `${1 - t} 1 0`; nho({ chia: t }); };
+for (const k of ['chen', 'chenKhoi', 'thay', 'toi', 'goi', 'boc']) { const g = S[k]; S[k] = (...a) => { if (cx.che === 'xem') doiChe('hai'); return g.apply(S, a); }; } // cần gõ thì ô soạn phải hiện
+const rongBang = r => { r != null ? $('main').style.setProperty('--bang', r + 'px') : $('main').style.removeProperty('--bang'); nho({ bang: r }); };
+doiChe(cx.che || 'hai'); if (cx.bang) rongBang(cx.bang); if (cx.chia) chia(cx.chia);
+// Cuộn bên nào thì bên kia theo. Chỉ bên người dùng đang động vào mới kéo bên kia, nên hai bên không đẩy nhau
+const KEO = [S.v.scrollDOM, X.khung]; let benKeo = null, khungKeo = 0, mocCu = {};
+const cacMoc = () => { const c = X.cacChu(); if (mocCu.text !== D.text || mocCu.dau !== X.lan()) mocCu = { text: D.text, dau: X.lan(), ds: khopMoc(D.text, c) }; return mocCu.ds; };
+function keoTheo() {
+  const [a, b] = benKeo === KEO[0] ? KEO : [KEO[1], KEO[0]], du = a.scrollHeight - a.clientHeight; if (cx.che !== 'hai' || du <= 0 || !X.soTrang()) return;
+  const moc = [[0, 0], ...cacMoc().map(m => [S.cao(m.p), X.cho(m.i, m.y)]), KEO.map(k => k.scrollHeight)]; if (a !== KEO[0]) for (const m of moc) m.reverse();
+  // chỗ được so đi từ mép trên tới mép dưới khung theo mức cuộn, nên hai bên cùng tới đầu và cùng tới cuối
+  b.scrollTop = noiSuy(moc, a.scrollTop * a.scrollHeight / du) * (b.scrollHeight - b.clientHeight) / b.scrollHeight;
+}
+for (const k of KEO) {
+  for (const s of ['wheel', 'pointerdown', 'touchstart', 'keydown']) k.addEventListener(s, () => { benKeo = k; }, { passive: true, capture: true });
+  k.addEventListener('scroll', () => { if (benKeo !== k) return; cancelAnimationFrame(khungKeo); khungKeo = requestAnimationFrame(keoTheo); });
+}
+const AI = taoTabAI({ S, dsLoi: () => dsLoi });
+const B = taoBang({ S, veAI: AI.veAI, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
+gacTK({ xongTK() { B.veBang(); doiRoi(); }, datBai: s => S.dat(s) });
+const C = taoCongThuc($('#h-ct'), { veThu, khoaMoi, coKhoa, chen({ s, rieng, nh, sua }) {
+  if (sua) S.thay(sua.tu, sua.den, rieng ? `$ ${s} $` : `$${s}$`); else if (rieng) S.chenKhoi(`$ ${s} $ <${nh || khoaMoi('eq')}>`); else S.chen(`$${s}$`);
+} });
+function moCT() {
+  const t = S.lay(), k = trongToan(t, S.vi()); if (!k) return C.mo(null);
+  const n = t.slice(k[0], k[1]); C.mo({ tu: k[0], den: k[1], s: n.replace(/^\$|\$$/g, '').trim(), rieng: /^\$\s[\s\S]*\s\$$/.test(n) });
+}
+
+// ---------- nút, phím, kéo thả ----------
+const LAM = {
+  muc: () => S.chenKhoi('= '), hinh: () => { if (!Object.keys(D.images).length) $('#tep-hinh').click(); else if (B.tab() !== 'hinh') B.moTab('hinh'); }, bang: () => moBang(), ct: moCT, tc: () => { S.chen('@'); S.goi(); },
+  link: () => { const a = '#link("'; S.chen(`${a}https://")[${D.meta.lang === 'ja' ? 'リンク' : 'link'}]`, null, [a.length, a.length + 8]); }, dam: () => S.boc('*', '*'), nghieng: () => S.boc('_', '_'), yt: () => S.chenKhoi('#note[]', null, [6, 6]),
+};
+$('#cu').onmousedown = e => e.preventDefault(); $('#cu').onclick = e => { const b = e.target.closest('button'); if (b) LAM[b.dataset.l](); };
+$('#tab').onclick = e => { const b = e.target.closest('button'); if (b) B.moTab(b.dataset.t); };
+$('#che').onclick = e => { const b = e.target.closest('button'); if (b) doiChe(b.dataset.c); }; $('#b-dong').onclick = () => B.moTab(B.tab());
+const hienTay = () => { $('#c-tu').checked = !cx.tay; $('#b-dung').hidden = !cx.tay; }; hienTay();
+$('#o-kem').hidden = !window.showDirectoryPicker; $('#c-kem').checked = !!cx.kem; $('#c-kem').onchange = e => { nho({ kem: e.target.checked }); thoiKem = null; };
+$('#c-tu').onchange = e => { nho({ tay: !e.target.checked }); hienTay(); if (!cx.tay && canVe) E.hen(0); }; $('#b-dung').onclick = () => E.hen(0);
+for (const h of [$('#h-moi'), $('#h-pdf')]) h.addEventListener('click', e => { const r = h.getBoundingClientRect(); if (e.target === h && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) h.close(); }); // bấm ra ngoài thì đóng
+$$('input[list]').forEach(o => gacChon(o, 'Chọn mục có sẵn'));
+$('#f-tin').onsubmit = $('#f-tk').onsubmit = e => e.preventDefault();
+$('#b-gp').onclick = async () => { $('#gp-chu').textContent = await giaiChu('d-giay-phep'); $('#h-gp').showModal(); $('#gp-chu').scrollTop = 0; };
+$('#c-troi').checked = !!cx.troi; $('#c-troi').onchange = e => nho({ troi: e.target.checked }); $('#b-hinh').onclick = () => $('#tep-hinh').click();
+$('#tep-hinh').onchange = e => { themHinh([...e.target.files]); e.target.value = ''; }; $('#tep-mo').onchange = e => { moTep(e.target.files[0]); e.target.value = ''; };
+$('#b-tk-nb').onclick = () => moTK('noibo'); $('#b-tk-web').onclick = () => moTK('web'); $('#b-tk-bib').onclick = () => moBib();
+$('#b-moi').onclick = () => moMoi({ boDuoc, nap, luuRa, moTep }); $('#b-mo').onclick = mo; $('#b-luu').onclick = () => luu(); $('#b-luu-khac').onclick = () => luu(true);
+$('#b-pdf').onclick = () => { $('#x-isscc').hidden = D.meta.kieu !== 'isscc'; const m = D.meta, co = [m.dauCheo, m.chimChu, m.chimHinh].filter(Boolean); $('#pdf-dau').hidden = !co.length; $('#pdf-dau').textContent = `PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.`; $('#h-pdf').showModal(); }; $('#h-pdf').onclick = e => { const b = e.target.closest('[data-x]'); if (b) xuat(b.dataset.x); };
+$$('[data-dong]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+$('#z-tru').onclick = () => X.phong(X.zoom() / 1.15); $('#z-cong').onclick = () => X.phong(X.zoom() * 1.15); $('#z-vua').onclick = () => X.phong(1);
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || $('dialog[open]')) return; const f = { s: () => luu(e.shiftKey), o: mo, m: moCT, enter: () => E.hen(0) }[e.key.toLowerCase()]; if (f) { e.preventDefault(); f(); }
+}, true);
+const coTep = e => e.dataTransfer?.types.includes('Files'); let sauKeo = 0; const hetKeo = () => { sauKeo = 0; $('#tha').hidden = true; };
+addEventListener('dragenter', e => { if (coTep(e)) { sauKeo++; $('#tha').hidden = false; } }); addEventListener('dragleave', e => { if (coTep(e) && --sauKeo <= 0) hetKeo(); });
+addEventListener('dragover', e => { if (coTep(e)) e.preventDefault(); }); document.addEventListener('drop', hetKeo, true);
+addEventListener('drop', e => { if (e.defaultPrevented || !e.dataTransfer?.files.length) return; e.preventDefault(); themHinh([...e.dataTransfer.files]); });
+addEventListener('beforeunload', e => { if (daSua) { N.ghiGap(); e.preventDefault(); } });
+function gacVach(vach, bat, veCu) { // bat(): gọi lúc bắt đầu kéo, trả hàm nhận vị trí ngang của chuột; veCu(): nhấp đúp
+  vach.onpointerdown = e => { const keo = bat(); vach.setPointerCapture(e.pointerId); vach.onpointermove = m => keo(m.clientX); vach.onpointerup = vach.onpointercancel = () => { vach.onpointermove = null; }; }; vach.ondblclick = veCu;
+}
+gacVach($('#vach'), () => { const t = $('#trai'), x0 = t.getBoundingClientRect().left, tong = t.offsetWidth + $('#phai').offsetWidth; return x => chia(Math.min(tong - 240, Math.max(260, x - x0)) / tong); }, () => chia(.5));
+gacVach($('#vach-bang'), () => { const x0 = $('#bang').getBoundingClientRect().left; return x => { rongBang(x - x0); rongBang($('#bang').offsetWidth); }; }, () => rongBang(null)); // nhớ bề rộng thật sau khi style.css đã kẹp
+
+window.__rl = { lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hinhXL, NGHI: E.NGHI, goi: E.goi, get thay() { return E.thay; }, lan: 0 }; // móc cho test
+(async () => {
+  try {
+    let d, sua = false, con = 0, loi;
+    try { ({ d, sua, con, loi } = await N.doc()); } catch (e) { console.warn(e); }
+    const coNhap = !!d; if (!d) d = await baiMau(TL.MAC);
+    $('#phien-ban').textContent = $('#d-ban').textContent; await nap(d, { sua }); if (cx.tab) B.moTab(cx.tab); await E.khoiDong(); await E.dung(); if (loi) bao('Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' + loi.message);
+    else if (con) bao(`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem`); else if (coNhap && sua) bao('Đã mở lại bản nháp chưa lưu'); window.__rl.sanSang = true;
+  } catch (e) { console.error(e); tt('Không khởi động được: ' + (e.message || e)); window.__rl.hong = String(e.stack || e); }
+})();

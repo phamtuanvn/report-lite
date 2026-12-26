@@ -1,0 +1,385 @@
+// Bản tiếng Anh: mỗi dòng "gốc ⇒ dịch". [js] là đoạn mã nguyên văn (kèm dấu nháy) trong src/js, [html] là chữ trong src/index.html (thêm thẻ đứng trước khi cần dịch riêng một chỗ).
+// build.mjs báo lỗi nếu còn chữ Việt chưa dịch hoặc có dòng không dùng tới.
+[js]
+'Đồng ý' ⇒ 'OK'
+'khởi động lại' ⇒ 'restarting'
+'Đang dựng…' ⇒ 'Building…'
+'Engine không dựng được: ' ⇒ 'The engine could not build this: '
+'Engine gặp sự cố, đang khởi động lại…' ⇒ 'The engine had a problem and is restarting…'
+'Engine không khởi động lại được' ⇒ 'The engine could not restart'
+'Không dựng được: ' ⇒ 'Could not build: '
+'Chỗ này đã đổi. Chờ dựng lại rồi sửa' ⇒ 'This text has changed. Wait for the next build, then fix it'
+'Hình bị hỏng, đang để khung trống' ⇒ 'The figure file is damaged, so an empty frame is shown'
+`dựng ${ ⇒ `built in ${
+`${loi.length} lỗi` ⇒ `${loi.length} error${loi.length === 1 ? '' : 's'}`
+`Dòng ${ ⇒ `Line ${
+'Danh sách tham khảo: ' ⇒ 'References: '
+'Mẫu: ' ⇒ 'Template: '
+'Công thức chưa đúng' ⇒ 'This equation is not valid yet'
+'Report mới' ⇒ 'New report'
+'Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?' ⇒ 'The open report has unsaved changes. Discard them?'
+'Bỏ thay đổi' ⇒ 'Discard changes'
+'Đã lưu' ⇒ 'Saved'
+'Chưa lưu được: ' ⇒ 'Could not save: '
+Dung lai: typst ⇒ To rebuild: typst
+Can font: ⇒ Fonts needed:
+'Đang xuất PDF…' ⇒ 'Exporting PDF…'
+'Còn lỗi trong bài nên chưa xuất được PDF' ⇒ 'Fix the errors in the report before exporting the PDF'
+'_gui-ngoai' ⇒ '_external'
+`Đã lưu ${ ⇒ `Saved ${
+`Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `This folder already has ${cu.join(', ')}. Overwrite?`
+'Ghi đè' ⇒ 'Overwrite'
+'File hình không đọc được' ⇒ 'This image file cannot be read'
+: chỉ nhận SVG, PNG, JPG` ⇒ : only SVG, PNG and JPG are accepted`
+`Đã cập nhật hình ${n}` ⇒ `Updated figure ${n}`
+'Bản' ⇒ 'Rev.'
+'Ngày' ⇒ 'Date'
+'Nội dung sửa' ⇒ 'Description'
+'Người sửa' ⇒ 'By'
+'Xoá' ⇒ 'Delete'
+`Chèn ${canhNhau.length} hình cạnh nhau` ⇒ `Insert ${canhNhau.length} figures side by side`
+'Đánh dấu từ 2 hình để chèn cạnh nhau' ⇒ 'Tick 2 or more figures to insert them side by side'
+'Đặt cạnh hình khác' ⇒ 'Side by side with others'
+'nhiều hình cạnh nhau' ⇒ 'figures side by side'
+'Chưa dùng trong bài' ⇒ 'Not used in the report'
+'Chèn' ⇒ 'Insert'
+'Tải hình gốc về máy, để sửa bằng tool vẽ' ⇒ 'Download the original figure, to edit it in a drawing tool'
+`Hình ${n} đang dùng trong bài. Vẫn xoá?` ⇒ `Figure ${n} is used in the report. Delete it anyway?`
+'Paper, sách' ⇒ 'Paper, book'
+'Nội bộ' ⇒ 'Internal'
+'Chưa nhắc trong bài nên chưa in' ⇒ 'Not cited yet, so not printed'
+'Nhắc tới' ⇒ 'Cite'
+'Sửa' ⇒ 'Edit'
+'Tài liệu này đang được nhắc trong bài. Vẫn xoá?' ⇒ 'This reference is cited in the report. Delete it anyway?'
+'Chưa có mục nào. Gõ = rồi dấu cách và tên mục.' ⇒ 'No sections yet. Type =, a space, then the section title.'
+'Trang web' ⇒ 'Web page'
+'Tài liệu nội bộ' ⇒ 'Internal document'
+'Điền tên tài liệu' ⇒ 'Enter the document title'
+`Tên gọi “${k}” đã dùng` ⇒ `The name “${k}” is already used`
+`Tên gọi “${nh}” đã dùng` ⇒ `The name “${nh}” is already used`
+'Mẫu của tôi' ⇒ 'My template'
+`Đã có mẫu tên “${ten}”. Thay bằng bản mới?` ⇒ `There is already a template named “${ten}”. Replace it?`
+'Thay mẫu' ⇒ 'Replace'
+'Không cất được mẫu trong trình duyệt này: ' ⇒ 'Could not keep the template in this browser: '
+`Đã thêm mẫu “${ten}” vào nút Mới` ⇒ `Template “${ten}” is now under New`
+'Điền tên mẫu' ⇒ 'Enter a template name'
+'Xuất mẫu ra file' ⇒ 'Export the template to a file'
+'Xoá mẫu' ⇒ 'Delete the template'
+`Xoá mẫu “${m.name}”? Report đã tạo từ mẫu không bị ảnh hưởng.` ⇒ `Delete the template “${m.name}”? Reports made from it are not affected.`
+'Dán BibTeX' ⇒ 'Paste BibTeX'
+'Sửa BibTeX' ⇒ 'Edit BibTeX'
+'Lưu' ⇒ 'Save'
+'Thêm' ⇒ 'Add'
+'Đang sửa một tài liệu nên chỉ để lại một mục' ⇒ 'You are editing one reference, so keep only one entry'
+'Không thấy mục BibTeX nào (dạng @article{…})' ⇒ 'No BibTeX entry found (it looks like @article{…})'
+`Đã thêm ${ds.length} tài liệu. Gõ @ để nhắc tới` ⇒ `References added: ${ds.length}. Type @ to cite them`
+'hình' ⇒ 'figure'
+'bảng' ⇒ 'table'
+${tên file} ⇒ ${file name}
+[${chú thích}] ⇒ [${caption}]
+${Thông số | TT | SS} ⇒ ${Item | TT | SS}
+${Giá trị | 1 | 2} ⇒ ${Value | 1 | 2}
+'khung nhấn ý' ⇒ 'highlight box'
+'liên kết' ⇒ 'link'
+[${tên}] ⇒ [${text}]
+'sang trang' ⇒ 'page break'
+'chú thích chân trang' ⇒ 'footnote'
+'tài liệu' ⇒ 'reference'
+dan-${i}.png ⇒ pasted-${i}.png
+'Không khởi động được: ' ⇒ 'Could not start: '
+'Đã mở lại bản nháp chưa lưu' ⇒ 'Reopened the unsaved draft'
+'Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' ⇒ 'A draft could not be read. It is still kept in this browser: '
+`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `Other unsaved drafts: ${con}. Open another Report Lite window to see them`
+`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${la.join(', ')}` ⇒ `Added to the report. LaTeX commands not converted: ${la.join(', ')}`
+'song song' ⇒ ''
+'khoảng trắng' ⇒ 'space'
+'khoảng trắng nhỏ' ⇒ 'small space'
+(${tử})/(${mẫu}) ⇒ (${num})/(${den})
+'phân số' ⇒ 'fraction'
+'căn' ⇒ 'square'
+'tổng' ⇒ 'total'
+'int tích phân' ⇒ 'int'
+'giới hạn' ⇒ 'limit'
+'trung bình bar' ⇒ 'mean average bar'
+'đạo hàm theo thời gian' ⇒ 'derivative'
+'left| trị tuyệt đối' ⇒ 'left| magnitude'
+'hệ' ⇒ 'piecewise'
+'pmatrix ma trận' ⇒ 'pmatrix matrix'
+'tai-diem' ⇒ 'at-point'
+'đạo hàm tại điểm làm việc eval' ⇒ 'derivative operating eval'
+'"${chữ}"' ⇒ '"${text}"'
+'mathrm chữ thường' ⇒ 'mathrm plain'
+'Phân số' ⇒ 'Fraction'
+'Căn' ⇒ 'Root'
+'Tổng' ⇒ 'Sum'
+'Tích phân' ⇒ 'Integral'
+'Trung bình' ⇒ 'Mean'
+'Tại điểm làm việc' ⇒ 'At operating point'
+'Hệ' ⇒ 'Cases'
+'Ma trận' ⇒ 'Matrix'
+'Dòng MOS' ⇒ 'MOS current'
+'Nhiễu nhiệt' ⇒ 'Thermal noise'
+'Vòng kín' ⇒ 'Closed loop'
+'Chưa hiểu: ' ⇒ 'Not understood: '
+'giữ nhãn cũ' ⇒ 'label is kept'
+'Thay công thức' ⇒ 'Replace equation'
+'Gõ nội dung ở đây. = Tên mục, dòng trống để sang đoạn mới, @ để nhắc tới hình hoặc tài liệu.' ⇒ 'Write here. = Section title, an empty line starts a new paragraph, @ refers to a figure or reference.'
+'Tìm' ⇒ 'Find'
+'Thay bằng' ⇒ 'Replace'
+'tiếp' ⇒ 'next'
+'trước' ⇒ 'previous'
+'tất cả' ⇒ 'all'
+'thay' ⇒ 'replace'
+'thay hết' ⇒ 'replace all'
+'phân biệt hoa thường' ⇒ 'match case'
+'cả từ' ⇒ 'whole word'
+'đóng' ⇒ 'close'
+'File SVG không đọc được' ⇒ 'This SVG file cannot be read'
+'Hình có phần chữ kiểu HTML mà engine không vẽ được, nên đã chuyển cả hình sang ảnh PNG.' ⇒ 'This figure has HTML text that the engine cannot draw, so the whole figure was converted to PNG.'
+'Hình có hiệu ứng (bộ lọc SVG): nét sẽ thành ảnh điểm trong PDF.' ⇒ 'This figure uses SVG filter effects, so it becomes a bitmap in the PDF.'
+'Không chuyển được hình sang PNG' ⇒ 'Could not convert the figure to PNG'
+'Trình duyệt không vẽ được hình này' ⇒ 'The browser cannot draw this figure'
+'File không phải report của Report Lite' ⇒ 'This file is not a Report Lite report'
+'File này do bản Report Lite mới hơn lưu' ⇒ 'This file was saved by a newer version of Report Lite'
+'BibTeX thiếu dấu } ở mục @' ⇒ 'BibTeX: missing } in entry @'
+'Có mục BibTeX không có khoá' ⇒ 'A BibTeX entry has no key'
+`Mục ${key} thiếu title` ⇒ `Entry ${key} has no title`
+`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${than.slice(p).trim().slice(0, 40)}”` ⇒ `Entry ${key || '@' + m[1]}: cannot read from “${than.slice(p).trim().slice(0, 40)}”`
+'File report bị hỏng ở phần ' ⇒ 'The report file is damaged in this part: '
+`Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”` ⇒ `No figure, table, equation or reference is named “${m[1]}”`
+`Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${m[1]}” is used in more than one place. Rename one of them`
+`“${m[1]}” không phải ký hiệu. Nếu là chữ thường, đặt trong ngoặc kép: "${m[1]}"` ⇒ `“${m[1]}” is not a symbol. If it is plain text, put it in quotes: "${m[1]}"`
+`Đổi thành "${m[1]}"` ⇒ `Change to "${m[1]}"`
+`Không có lệnh “#${m[1]}”` ⇒ `There is no command “#${m[1]}”`
+'Mở ngoặc hoặc dấu $ mà chưa đóng' ⇒ 'A bracket or $ is opened but not closed'
+'Thiếu dấu ngoặc kép đóng "' ⇒ 'Missing closing quote "'
+'Thừa dấu đóng ngoặc' ⇒ 'Extra closing bracket'
+'Mở dấu ` mà chưa đóng' ⇒ 'A ` is opened but not closed'
+`Chưa có hình “${m[1].replace(/^.*[\\/]/, '')}”. Kéo file vào trang` ⇒ `Figure “${m[1].replace(/^.*[\\/]/, '')}” is missing. Drop the file onto the page`
+'Chưa có hình này. Kéo file vào trang' ⇒ 'This figure is missing. Drop the file onto the page'
+'Chỗ này không có số nên không tham chiếu được' ⇒ 'This item has no number, so it cannot be referred to'
+`Lệnh thiếu phần “${m[1]}”` ⇒ `The command is missing “${m[1]}”`
+`Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${i}) is wider than the column and runs off it. Add \\ where the line should break`
+'Thiếu nội dung sau dấu # hoặc trong công thức' ⇒ 'Something is missing after # or in the equation'
+'ô trống' ⇒ 'empty box'
+'nhãn' ⇒ 'label'
+'mục' ⇒ 'section'
+'công thức' ⇒ 'equation'
+'Trang trắng' ⇒ 'Blank page'
+'Chỉ có phần đầu trang' ⇒ 'Only the report header'
+'Bài mẫu' ⇒ 'Sample report'
+'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết' ⇒ 'Has figures, tables, equations and references, to see how they are written'
+'Thay' ⇒ 'Replace'
+'Chọn file đã sửa để thế vào hình này' ⇒ 'Choose the edited file to put in place of this figure'
+`Hình thay phải cùng loại .${duoi(n)}` ⇒ `The new file must also be .${duoi(n)}`
+'tóm tắt đầu bài' ⇒ 'abstract'
+'kết luận nổi bật, tự đổi màu' ⇒ 'colored verdict box'
+'từ khoá' ⇒ 'index terms'
+'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.' ⇒ 'Follows ISSCC 2027: Arial Narrow 12 pt, figures on their own pages. Review is double-blind, so author, department, document no., date and confidentiality are not printed.'
+`Khoảng ${ ⇒ `About ${
+${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en')} characters`
+`Phạm vi: cả bài (${soDong(doan)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `Scope: whole report (${soDong(doan)} lines). Select some text to send only that part.`
+`Phạm vi: đoạn đang bôi đen (${soDong(doan)} dòng).` ⇒ `Scope: selected text (${soDong(doan)} lines).`
+`Lời nhắc dài khoảng ${ ⇒ `The prompt is about ${
+ ký tự. AI chat nào giới hạn độ dài thì gửi từng đoạn.` ⇒  characters. If your AI chat limits the length, send one part at a time.`
+'Ghi yêu cầu cho AI trước đã' ⇒ 'Write your request for the AI first'
+'Đã chép. Dán vào AI chat rồi mang câu trả lời về đây' ⇒ 'Copied. Paste it into the AI chat, then bring the answer back here'
+'Chưa có câu trả lời nào để dán' ⇒ 'There is no answer to use yet'
+'Đoạn đã chép không còn y nguyên trong bài. Hãy bôi đen chỗ cần thay, hoặc dùng Chèn tại con trỏ' ⇒ 'The copied text has changed in the report. Select the part to replace, or use Insert at cursor'
+'Chưa chép đoạn nào. Dùng Chèn tại con trỏ' ⇒ 'Nothing was copied yet. Use Insert at cursor'
+'Đã đưa vào bài. Ctrl+Z để quay lại' ⇒ 'Added to the report. Press Ctrl+Z to undo'
+'Đã chép lỗi. Dán vào cùng cuộc chat đó' ⇒ 'Errors copied. Paste them into the same chat'
+'Không dùng' ⇒ 'None'
+'Chưa có hình nào trong tab Hình' ⇒ 'No figures in the Figures tab yet'
+`PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `The PDF will carry: ${co.join(', ')}. For the final version, clear it in the Info tab first.`
+'Chưa lưu' ⇒ 'Not saved'
+'Chọn mục có sẵn' ⇒ 'Choose from the list'
+'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ 'The draft could not be kept in this browser. Press Ctrl+S to save it to a file'
+'Bản nháp vẫn tự giữ trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ 'The draft is kept in this browser. Press Ctrl+S to save it to a file'
+'Chưa có tài liệu nào. Paper thì dán BibTeX, còn lại chọn Nội bộ hoặc Web.' ⇒ 'No references yet. Paste BibTeX for papers, or add an internal document or web page.'
+'Bảng sẽ hiện ở đây' ⇒ 'The table will appear here'
+`Trang ${i} / ${n}` ⇒ `Page ${i} / ${n}`
+'ISSCC yêu cầu bản thảo dùng Arial Narrow.' ⇒ 'ISSCC asks for Arial Narrow in the draft manuscript.'
+'Như IEEE journal.' ⇒ 'As in IEEE journals.'
+'Như tiêu chuẩn IEEE và báo cáo kỹ thuật Nhật thường gặp.' ⇒ 'As in IEEE standards and typical Japanese technical reports.'
+'Như bản thảo của 電子情報通信学会.' ⇒ 'As in IEICE (電子情報通信学会) manuscripts.'
+'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' ⇒ 'Latin letters and numbers use the first font, Japanese text uses the second.'
+Report Lite tự sinh lại thư mục này mỗi lần lưu ⇒ Report Lite regenerates this folder every time it saves
+. Chỉ để xem: sửa ở đây thì lần lưu sau sẽ mất, và không vào report. ⇒ . For viewing only: changes made here are lost on the next save and never reach the report.
+Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó. ⇒ Choose the folder that contains ${tep.name}, so ${ten} can be written next to it.
+Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ That folder does not contain ${tep.name}. Choose again?
+'Chọn thư mục' ⇒ 'Choose folder'
+Đã lưu report, không kèm chữ và hình ⇒ Report saved, without text and figures
+Đã lưu report, nhưng chưa ghi được chữ và hình:  ⇒ Report saved, but text and figures could not be written: 
+`Đã lưu, kèm ${ten}` ⇒ `Saved, with ${ten}`
+
+[html]
+Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ On every save, regenerate a .files folder next to the report with text.txt and figs, for viewing without this tool
+Lưu kèm chữ và hình ⇒ Save text and figures too
+Font thân bài ⇒ Body font
+Cỡ chữ ⇒ Text size
+10.5 pt, gọn ⇒ 10.5 pt, compact
+13 pt, giãn dòng 1.5 ⇒ 13 pt, 1.5 line spacing
+Font tiêu đề mục ⇒ Heading font
+Tự cập nhật trang ⇒ Update page automatically
+Tắt đi nếu máy yếu hoặc bài quá dài ⇒ Turn off on a slow machine or for a very long report
+Cập nhật trang ⇒ Update page
+Chỉ ô soạn ⇒ Editor only
+Ô soạn và trang ⇒ Editor and page
+Chỉ trang ⇒ Page only
+Mở (Ctrl+O) ⇒ Open (Ctrl+O)
+Lưu (Ctrl+S) ⇒ Save (Ctrl+S)
+Lưu thành file khác (Ctrl+Shift+S) ⇒ Save as another file (Ctrl+Shift+S)
+Đóng ⇒ Close
+Đóng bảng này ⇒ Close this panel
+Viết cùng AI chat ⇒ Write with an AI chat
+Viết cùng AI ⇒ Write with AI
+Tool không nối mạng nên không tự gọi AI. Chép lời nhắc sang Copilot hoặc AI chat khác, rồi dán câu trả lời về đây. ⇒ The tool is offline and does not call any AI. Copy the prompt into Copilot or another AI chat, then paste the answer here.
+1. Chép lời nhắc ⇒ 1. Copy the prompt
+Việc cần AI làm ⇒ Task for the AI
+Viết thành đoạn từ gạch ý ⇒ Turn notes into paragraphs
+Sửa câu chữ, giữ nguyên ý ⇒ Improve wording, keep the meaning
+Rút ngắn ⇒ Shorten
+Viết kết luận ⇒ Write a conclusion
+Dịch sang tiếng Nhật ⇒ Translate into Japanese
+Dịch sang tiếng Anh ⇒ Translate into English
+Dịch sang tiếng Việt ⇒ Translate into Vietnamese
+Soát lỗi, chỗ thiếu, chỗ mâu thuẫn ⇒ Review for gaps and contradictions
+Việc khác, tự ghi bên dưới ⇒ Something else, described below
+Yêu cầu thêm, nếu có ⇒ Extra instructions, if any
+Kèm hướng dẫn cú pháp (bỏ chọn nếu chat này đã có) ⇒ Include the syntax guide (clear this if the chat already has it)
+Chép lời nhắc ⇒ Copy prompt
+Nội dung report sẽ ra khỏi máy này khi bạn dán vào AI chat. Chỉ dùng AI mà công ty cho phép. Tên và link tài liệu nội bộ ở tab Tham khảo không được chép theo, nhưng chữ trong bài thì có. ⇒ Report text leaves this machine when you paste it into an AI chat. Use only an AI your company allows. Titles and links of internal documents in the References tab are not copied, but the text of the report is.
+2. Dán câu trả lời ⇒ 2. Paste the answer
+Dán cả câu trả lời cũng được, tool tự lấy phần cần dùng ⇒ You can paste the whole answer. The tool takes the part it needs
+Thay đoạn đã chép ⇒ Replace copied text
+Chèn tại con trỏ ⇒ Insert at cursor
+Ctrl+Z để quay lại bản trước. ⇒ Press Ctrl+Z to go back.
+Chép lỗi để AI sửa ⇒ Copy errors for the AI to fix
+Đóng dấu, bản quyền ⇒ Stamp and copyright
+Dấu chéo cả trang ⇒ Diagonal stamp
+BẢN NHÁP ⇒ FOR REVIEW
+Màu dấu ⇒ Stamp color
+Đỏ ⇒ Red
+Xám ⇒ Gray
+Xanh ⇒ Blue
+Độ đậm ⇒ Strength
+Nhạt ⇒ Light
+Trung bình ⇒ Medium
+Đậm rõ ⇒ Strong
+Watermark chữ nhỏ, lặp khắp trang ⇒ Small repeated watermark text
+Watermark bằng hình, nằm dưới chữ ⇒ Picture watermark, behind the text
+Dòng bản quyền ở chân trang ⇒ Copyright line in the footer
+Điền mẫu © ⇒ Fill in ©
+Kiểu trang ⇒ Page style
+Bố cục ⇒ Layout
+1 cột, báo cáo ⇒ 1 column, report
+2 cột, kiểu bài báo IEEE ⇒ 2 columns, IEEE journal style
+Bản thảo ISSCC ⇒ ISSCC draft manuscript
+2 PDF để nộp ISSCC ⇒ 2 PDFs for ISSCC submission
+manuscript.pdf là phần chữ, figures.pdf là trang hình. Không có trang tự kiểm và danh sách tham khảo ⇒ manuscript.pdf has the text, figures.pdf has the figure pages. The check page and references are left out
+Gửi ra ngoài ⇒ External use
+Chọn hoặc kéo thả hình vào đây ⇒ Choose or drop figures here
+SVG, PNG, JPG. Thả file trùng tên thì hình được cập nhật. ⇒ SVG, PNG or JPG. A file with the same name updates the figure.
+Thêm tài liệu nội bộ ⇒ Add an internal document
+Nội bộ ⇒ Internal
+Thêm trang web ⇒ Add a web page
+Mục mới (= tên mục) ⇒ New section (= title)
+In đậm (Ctrl+B) ⇒ Bold (Ctrl+B)
+In nghiêng (Ctrl+I) ⇒ Italic (Ctrl+I)
+Hình lên đầu hoặc cuối trang, chữ lấp vào chỗ trống ⇒ The figure goes to the top or bottom of a page and text fills the space
+Chèn kiểu hình trôi, đỡ khoảng trắng ⇒ Insert as floating figures, less empty space
+Chèn hình ⇒ Insert a figure
+Chèn bảng, dán được từ Excel ⇒ Insert a table, or paste one from Excel
+Công thức (Ctrl+M) ⇒ Equation (Ctrl+M)
+Nhắc tới hình, bảng, công thức, tài liệu (@) ⇒ Refer to a figure, table, equation or document (@)
+Chèn link ⇒ Insert a link
+Khung nhấn ý ⇒ Highlight box
+Bài đang có lỗi. Đây là bản đúng gần nhất ⇒ The report has an error. This is the last good version
+Thu nhỏ ⇒ Zoom out
+Phóng to ⇒ Zoom in
+Khi in ra ⇒ Printed result
+Tên gọi ⇒ Name
+Report mới ⇒ New report
+Mới ⇒ New
+Mở ⇒ Open
+Lưu ⇒ Save
+Lưu thành… ⇒ Save as…
+Xuất PDF ⇒ Export PDF
+Thông tin ⇒ Info
+Hình ⇒ Figures
+<span id="nh-hinh">Hình ⇒ Figure
+Tham chiếu ⇒ Reference
+Khung ý ⇒ Highlight
+Tham khảo ⇒ References
+Mục lục ⇒ Outline
+Trợ giúp ⇒ Help
+Thông tin báo cáo ⇒ Report information
+Tiêu đề ⇒ Title
+Tiêu đề phụ ⇒ Subtitle
+Người viết ⇒ Author
+Bộ phận ⇒ Department
+Số tài liệu ⇒ Document no.
+Ngày ⇒ Date
+Mức bảo mật ⇒ Confidentiality
+Đầu trang, chân trang ⇒ Header and footer
+Trái ⇒ Left
+Giữa ⇒ Center
+Phải ⇒ Right
+Đầu ⇒ Header
+Chân ⇒ Footer
+Trang ⇒ Page
+Tổng số trang ⇒ Page count
+Bản sửa đổi ⇒ Revision
+Bấm vào một ô rồi chọn mục để chèn, hoặc gõ chữ bất kỳ. Để trống thì không in. ⇒ Click a box, then pick an item to insert, or type any text. Empty boxes print nothing.
+Về mặc định ⇒ Back to default
+Ngôn ngữ ⇒ Report language
+Có mục lục ⇒ Table of contents
+Trang bìa riêng ⇒ Separate cover page
+Khung Duyệt · Kiểm tra · Lập ⇒ Approval box
+Người duyệt ⇒ Approved by
+Người kiểm tra ⇒ Checked by
+Lịch sử sửa đổi ⇒ Revision history
+Thêm bản ⇒ Add revision
+Tên miền nội bộ, để bỏ link khi gửi ngoài ⇒ Internal domains (their links are removed from the external PDF)
+Gõ ⇒ Type
+trong bài để nhắc tới. Danh sách cuối bài tự đánh số, chỉ in tài liệu đã nhắc. ⇒ in the text to cite. The list at the end is numbered automatically and only prints cited references.
+Mục ⇒ Section
+Bảng ⇒ Table
+Công thức ⇒ Equation
+Đậm ⇒ Bold
+Nghiêng ⇒ Italic
+Kéo để chỉnh bề rộng bảng, nhấp đúp để về như cũ ⇒ Drag to resize this panel, double-click to reset
+Kéo để chỉnh bề rộng, nhấp đúp để chia đôi ⇒ Drag to change the width, double-click to split evenly
+Vừa khung ⇒ Fit
+Đang khởi động… ⇒ Starting…
+Thả hình hoặc file report vào đây ⇒ Drop figures or a report file here
+LaTeX (dán vào đây cũng được) ⇒ LaTeX (you can paste here)
+Mã trong bài ⇒ Code in the report
+Riêng dòng, có số ⇒ Own line, numbered
+Trong dòng ⇒ Inline
+Thôi ⇒ Cancel
+Chèn ⇒ Insert
+Chú thích ⇒ Caption
+Dán từ Excel, hoặc gõ mỗi dòng một hàng, cột cách nhau bằng | ⇒ Paste from Excel, or type one row per line with columns separated by |
+Dòng đầu là tiêu đề ⇒ First row is the header
+Tên tài liệu ⇒ Document title
+Người viết / đơn vị ⇒ Author / organization
+Tên gọi trong bài (@…) ⇒ Name used in the text (@…)
+Dán BibTeX ⇒ Paste BibTeX
+Lưu report đang mở làm mẫu ⇒ Save the open report as a template
+Nhập mẫu từ file ⇒ Import a template file
+Lưu làm mẫu ⇒ Save as template
+Tên mẫu ⇒ Template name
+Ghi chú, nếu có ⇒ Note (optional)
+Mẫu giữ cả chữ, hình và mọi thiết lập của report. Khi tạo report từ mẫu: ngày là hôm nay, số tài liệu để trống, lịch sử sửa đổi bắt đầu lại. ⇒ The template keeps the text, figures and all settings of the report. A report made from it gets today's date, an empty document no. and a new revision history.
+Mẫu nằm trong trình duyệt của máy này. Muốn giữ lâu hoặc chia cho người khác thì xuất ra file. ⇒ Templates stay in this browser on this PC. Export them to a file to keep them safe or to share them.
+Dán được nhiều mục một lần. IEEE Xplore và Google Scholar đều có nút xuất BibTeX. ⇒ You can paste several entries at once. IEEE Xplore and Google Scholar both export BibTeX.
+Thêm ⇒ Add
+Xuất ⇒ Export
+Giấy phép ⇒ Licenses
+Bản đầy đủ ⇒ Full version
+PDF gửi ra ngoài ⇒ PDF for external use
+Bỏ link tới tài liệu nội bộ. Tên và số tài liệu nội bộ vẫn còn, hãy tự xem lại ⇒ Removes links to internal documents. Their titles and numbers stay, so check them yourself
+Thư mục Typst (.zip) ⇒ Typst folder (.zip)
+Để dựng lại bằng Typst thường, không cần tool này ⇒ To rebuild with plain Typst, without this tool

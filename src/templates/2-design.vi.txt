@@ -1,0 +1,44 @@
+# Báo cáo thiết kế
+# Có bìa, lịch sử sửa đổi, mục lục. Từ spec tới kiểm chứng
+# on: frame, toc, cover, history
+= Tổng quan
+
+// Mạch gì, dùng ở đâu, ý chính của thiết kế.
+
+= Spec
+
+#tbl([Spec cần đạt], ```
+Mục | Đơn vị | Min | Typ | Max | Ghi chú
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-spec>
+
+= Mạch
+
+== Sơ đồ khối
+
+// Thả sơ đồ khối vào đây, nói từng khối làm gì.
+
+== Khối chính
+
+// Schematic và cách chạy. Mỗi khối một mục con.
+
+= Tính tay
+
+// Công thức chọn giá trị linh kiện và số đã thay vào. Ctrl+M để soạn công thức.
+
+= Kết quả mô phỏng
+
+#tbl([Kết quả theo corner], ```
+Mục | Spec | TT | SS | FF | Đánh giá
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-sim>
+
+= Ghi chú cho layout
+
+- 
+
+= Việc còn mở và rủi ro
+
+-

@@ -1,0 +1,55 @@
+# Feasibility study note
+# Go or no-go, estimates against targets, risks, dated log
+#status("TBD")[
+  // Go, Conditional go or No-go, with the reason in 1 or 2 lines.
+]
+
+= Question
+
+// One sentence: what must be decided, by whom and by when.
+
+= Targets and constraints
+
+#tbl([Targets and constraints], ```
+Item | Target | Hard limit? | Source
+ |  |  | 
+ |  |  | 
+```) <tbl-targets>
+
+= Options
+
+#tbl([Options considered], ```
+Option | Idea | Weakest point | Keep or drop
+A |  |  | 
+B |  |  | 
+```) <tbl-options>
+
+= Estimates
+
+// Hand calculation first. Write down every assumption.
+
+#tbl([Estimates against targets], ```
+Item | Estimate | Target | Margin | Method (hand, sim, paper)
+ |  |  |  | 
+ |  |  |  | 
+```) <tbl-estimates>
+
+= Smallest check
+
+// The smallest simulation or measurement that could rule this out, and its result.
+
+= Risks and unknowns
+
+#tbl([Risks and unknowns], ```
+Risk | Impact | How to check | Effort to check
+ |  |  | 
+ |  |  | 
+```) <tbl-risks>
+
+= Next step
+
+// If go: the first task and its effort. If no-go: what would have to change to look again.
+
+= Log
+
+- Date: what was tried, what was learned

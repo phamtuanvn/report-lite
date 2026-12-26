@@ -1,0 +1,43 @@
+# Design review record
+# Attendees, checklist, comments with owners, decision
+#status("TBD")[
+  // Approved, Conditional, or Rejected. Add the conditions.
+]
+
+#tbl([Review information], ```
+Item | Detail
+Subject and revision | 
+Date, place | 
+Attendees | 
+```) <tbl-info>
+
+= To be decided
+
+- 
+
+= Checklist
+
+#tbl([Checklist], ```
+Item | Result (○ / × / －) | Comment
+Every spec item is met |  | 
+Checked over all corners, temperature and supply |  | 
+Start-up, shutdown and fault behavior |  | 
+Mismatch and aging |  | 
+Layout and parasitics |  | 
+Evaluation method and test items |  | 
+```) <tbl-check>
+
+= Spec compliance
+
+#tbl([Spec compliance], ```
+Item | Spec | Result | Margin | Judgment
+ |  |  |  | 
+```) <tbl-compliance>
+
+= Comments and actions
+
+#tbl([Comments and actions], ```
+No. | Comment | Action | Owner | Due
+1 |  |  |  | 
+2 |  |  |  | 
+```) <tbl-actions>

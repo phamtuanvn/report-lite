@@ -1,0 +1,88 @@
+# Report Lite
+
+[English](README.md) | [日本語](README.ja.md) | **Tiếng Việt**
+
+Viết báo cáo kỹ thuật bằng text, layout cố định, ra PDF. Một file HTML, chạy offline trong Chrome hoặc Edge, không cần cài gì.
+
+![Report Lite: gõ chữ bên trái, trang hoàn chỉnh bên phải](examples/images/app.png)
+
+| Một cột, có mục lục | Hai cột kiểu IEEE | Báo cáo sự cố tiếng Nhật |
+|---|---|---|
+| [![Bài LDO](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![Bài nhiễu kT/C](examples/images/ktc-noise.en.png)](examples/ktc-noise.en.pdf) | [![Báo cáo sự cố](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
+
+Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](examples/README.md).
+
+**Dùng:** tải `report-lite.html` (giao diện tiếng Việt) hoặc `report-lite-en.html` (tiếng Anh) ở trang [Releases](../../releases/latest), rồi mở bằng Chrome hoặc Edge. File report dùng chung cho cả 2 bản. Bài mẫu mở sẵn, tab Trợ giúp có bảng lệnh.
+
+- Trái gõ text, phải là trang A4 đúng như PDF. Hình, bảng, công thức, mục, tài liệu tham khảo tự đánh số.
+- Kéo thả hình SVG, PNG, JPG vào bài. Thả lại file trùng tên thì hình cập nhật.
+- Công thức: gõ thẳng, soạn trực quan, hoặc dán LaTeX (Ctrl+M).
+- Tham khảo: BibTeX, trang web, tài liệu nội bộ (link SharePoint, ổ mạng, số report).
+- Bấm Mới để chọn khung có sẵn: đo đánh giá, thiết kế, khảo sát khả thi, phân tích lỗi, design review, khảo sát kỹ thuật, bài báo 2 cột (Nhật, Anh, Việt).
+- Mẫu riêng: trong nút Mới, bấm "Lưu report đang mở làm mẫu". Mẫu xuất ra file `.template.json` để chia cho người khác; mở hay kéo thả file đó vào tool là nhập mẫu.
+- Bố cục 1 cột (báo cáo) hoặc 2 cột: tiếng Anh, tiếng Việt theo kiểu IEEE journal, tiếng Nhật theo bài 2段組 của học hội.
+- Bản thảo ISSCC theo quy định 2027: hình tự dồn về trang 6 ô, có trang tự kiểm giới hạn, xuất đúng 2 PDF để nộp. Quy định đổi thì sửa `src/typ/isscc.typ`, riêng giới hạn số ký tự ở `src/js/model.js`.
+- Viết cùng AI chat: tab AI soạn lời nhắc kèm hướng dẫn cú pháp (`src/ai-guide.md`), nhận câu trả lời dán về và đổi Markdown, LaTeX sang cú pháp của tool. Tool không tự gọi mạng.
+- Font chọn riêng cho thân bài và tiêu đề: Times, Arial, Arial Narrow, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro, đều đủ dấu tiếng Việt. Bố cục 1 cột có thêm cỡ 13 pt, giãn dòng 1.5.
+- Đầu trang, chân trang đặt được 3 ô trái, giữa, phải.
+- Đóng dấu chéo cả trang (DRAFT, 執筆中…), watermark bằng chữ lặp hoặc hình, dòng bản quyền ở chân trang. 2 PDF nộp ISSCC không bao giờ có dấu.
+- Lưu thành một file `.report.json` chứa cả chữ lẫn hình. Bật "Lưu kèm chữ và hình" ở cuối màn hình thì mỗi lần lưu còn sinh lại thư mục `<tên>.files` cạnh đó, có `text.txt` và `figs/`, để xem khi không có tool. Xuất PDF, PDF gửi ngoài (bỏ link nội bộ), thư mục Typst (.zip).
+- Báo cáo tiếng Nhật, Anh, Việt, chọn ở tab Thông tin. Report mới theo ngôn ngữ của giao diện, đổi được trong nút Mới.
+
+## Riêng tư
+
+CSP trong file HTML chặn mọi kết nối mạng. Bản nháp tự lưu trong IndexedDB của trình duyệt trên máy đang dùng, mỗi cửa sổ một bản. Máy dùng chung thì trước khi rời máy bấm Mới ở từng cửa sổ để thay bản nháp; nếu tool báo còn bản nháp khác thì mở thêm cửa sổ và làm như vậy với bản đó. Mẫu riêng cũng nằm trong trình duyệt (IndexedDB `report-lite-templates`) cho tới khi bấm xoá trong nút Mới.
+
+## Dựng lại
+
+```
+npm install
+npm run build     # ra 2 file trong dist/
+npm test          # dựng rồi chạy cùng lúc bộ chung và bộ hồi quy, trên cả bản Việt lẫn bản Anh, trong Chrome thật
+node tests/regression.mjs pure   # hồi quy phần không cần trình duyệt; thay "pure" bằng một phần tên nhóm để chạy riêng nhóm đó
+node tests/heavy.mjs <thư mục svg> <thư mục ra>   # thử nặng
+node tests/memory.mjs                               # RAM khi gõ lâu
+```
+
+| Chỗ | Việc |
+|---|---|
+| `src/typ/template.typ` | Mẫu trang: sửa layout ở đây |
+| `src/typ/ieee.typ` | Danh sách tham khảo kiểu IEEE cho bài 2 cột |
+| `src/typ/isscc.typ` | Bản thảo ISSCC và trang tự kiểm |
+| `src/typ/links.typ` | Bỏ link nội bộ khi gửi ra ngoài |
+| `src/js/ai.js`, `src/ai-guide.md` | Lời nhắc và đọc câu trả lời của AI chat |
+| `src/js/scan.js` | Quét nguồn, tự sửa chỗ hay vấp trước khi đưa cho Typst |
+| `src/js/latex.js` | LaTeX → Typst |
+| `src/js/svg.js` | Nhập SVG: nướng CSS, đổi font, bỏ script |
+| `src/js/sync.js` | Khớp chữ trên trang với chữ trong bài, để hai bên cuộn theo nhau |
+| `src/js/photo.js` | Ảnh PNG, JPG: nhận loại, bỏ thông tin kèm |
+| `src/js/model.js` | Mô hình tài liệu, sinh main.typ, dịch lỗi |
+| `src/js/worker.js` | Engine Typst chạy nền |
+| `src/js/engine.js` | Khởi động worker, thay engine ở nền khi dựng chậm dần, hẹn giờ dựng, xuất PDF |
+| `src/js/drafts.js` | Bản nháp trong IndexedDB, mỗi cửa sổ một bản |
+| `src/licenses/collect.mjs` | Gom giấy phép nhúng vào dist. Thêm font thì khai ở đây, thiếu thì dựng báo lỗi |
+| `src/licenses/collect-rust.mjs` | Sinh `rust.txt`: giấy phép các crate Rust trong engine. Chạy tay khi đổi bản typst.ts, cách chạy ở đầu file |
+| `src/js/combo.js` | Ô gõ tự do kèm danh sách có sẵn |
+| `src/js/doc.js` | Bài đang mở (`D`), tên gọi các nhãn |
+| `src/js/panels.js`, `aitab.js` | Các bảng bên trái, tab AI |
+| `src/js/newreport.js`, `references.js` | Hộp Mới, hộp tài liệu tham khảo |
+| `src/js/templates.js` | Mẫu riêng của người dùng |
+| `src/js/sidecar.js` | Thư mục `.files` sinh kèm khi lưu |
+| `src/js/figures.js`, `dom.js` | Đọc và xử lý hình; hàm nhỏ dựng giao diện |
+| `src/js/lastdir.js` | Nhớ thư mục dùng lần cuối cho hộp mở, lưu, xuất |
+| `src/js/preview.js`, `editor.js`, `equation.js` | Trang xem, ô soạn, hộp công thức |
+| `src/js/main.js` | Ghép lại: dựng trang, mở lưu xuất, bảng số liệu, nút và phím |
+| `src/templates/` | Khung report trong nút Mới. Mỗi khung 3 file `<số>-<tên>.<ja\|en\|vi>.txt`, 2 dòng đầu là tên và mô tả |
+| `src/i18n/` | Từ điển và trang trợ giúp của từng ngôn ngữ giao diện. Thêm chữ mới vào code mà chưa dịch thì build báo lỗi |
+| `examples/` | Bài mẫu để xem và mở thử, có PDF. `node examples/build.mjs` dựng lại |
+| `src/samples/` | Bài mẫu Việt, Anh, Nhật trong nút Mới (`python src/samples/generate.py`) |
+
+Các phần nối với nhau ra sao, luật giữa các file và muốn thêm thứ gì thì sửa ở đâu: `src/ARCHITECTURE.md`.
+
+Engine: typst.ts 0.7.0 = Typst 0.14.2. Nâng bản thì chạy `src/licenses/collect-rust.mjs`, rồi `npm test` và so PDF, vì cú pháp Typst còn có thể đổi.
+
+Phần của người khác: xem `THIRD-PARTY.md`.
+
+## Giấy phép
+
+Mã nguồn theo [MIT](LICENSE). Thư viện, font và engine đi kèm giữ giấy phép riêng, liệt kê ở [THIRD-PARTY.md](THIRD-PARTY.md). Hai bài mẫu lấy từ AMS Blog theo CC BY-NC-SA 4.0, xem [examples/README.md](examples/README.md). Report bạn viết ra là của bạn.

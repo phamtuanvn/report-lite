@@ -1,0 +1,47 @@
+# Failure analysis report
+# Timeline, five whys, before and after the fix
+# on: frame
+#status("TBD")[
+  // Cause found, Closed, or TBD while still open. One line on what is affected.
+]
+
+= Symptom
+
+// What failed, under which conditions, how many out of how many. Drop a waveform next to a good sample.
+
+= Timeline
+
+#tbl([Timeline], ```
+Date | Event | Owner
+ |  | 
+ |  | 
+```) <tbl-timeline>
+
+= Narrowing down
+
+#tbl([Possible causes and findings], ```
+Possible cause | How it was checked | Finding | Ruled out?
+ |  |  | 
+ |  |  | 
+```) <tbl-causes>
+
+= Five whys
+
++ Why did it happen:
++ Why:
++ Why:
++ Why:
++ Root cause:
+
+= Fix and proof
+
+#tbl([Before and after the fix], ```
+Fix | Test condition | Before | After
+ |  |  | 
+```) <tbl-fix>
+
+= Prevention
+
+// Why it was not caught earlier, and what changes in the process.
+
+-

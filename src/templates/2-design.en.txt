@@ -1,0 +1,44 @@
+# Design report
+# Cover, revision history, contents. From spec to verification
+# on: frame, toc, cover, history
+= Overview
+
+// What the circuit is, where it is used, and the main design idea.
+
+= Specification
+
+#tbl([Target specification], ```
+Item | Unit | Min | Typ | Max | Note
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-spec>
+
+= Circuit
+
+== Architecture
+
+// Drop the block diagram here and explain what each block does.
+
+== Main blocks
+
+// Schematic and operation. One subsection per block.
+
+= Design calculation
+
+// The equations that set the component values, and the numbers used. Ctrl+M opens the equation editor.
+
+= Simulation results
+
+#tbl([Results per corner], ```
+Item | Spec | TT | SS | FF | Judgment
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-sim>
+
+= Notes for layout
+
+- 
+
+= Open issues and risks
+
+-

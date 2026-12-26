@@ -1,0 +1,39 @@
+# ISSCC draft manuscript
+# ISSCC 2027 rules: Arial Narrow 12 pt, figures on their own pages, self-check page
+# ISSCC
+# vi: Bản thảo ISSCC | Theo quy định ISSCC 2027: Arial Narrow 12 pt, hình ở trang riêng, có trang tự kiểm
+#abstract[
+  // 500 characters at most, with measured numbers. No "new", "novel", "advanced", "high-speed", "high-performance".
+]
+
+// Section titles below are only for you (Outline tab). They are not printed, because ISSCC papers have no section titles.
+
+= Problem
+
+// What problem is solved, and why solving it matters. Keep well-known problems short.
+
+= Contributions
+
+// 2 or 3 points the reader should remember. Fig. 1: block diagram of the whole solution.
+// Drop figures anywhere in the text. They move to the figure pages by themselves, 6 slots per page. Use wide: true for 2 slots.
+
+= Circuit details
+
+// Figs. 2 and 3: the key ideas, such as the circuit schematic and architecture.
+
+= Measurement results
+
+// Figs. 4 to 6: chip measurements that show the benefit, also across operating conditions. Simulation only is not accepted.
+
+The performance is compared with prior work in @fig-comparison.
+
+#tbl([Performance summary and comparison to prior works.], ```
+ | This work | [1] | [2]
+Technology (nm) |  |  | 
+Supply (V) |  |  | 
+Power (mW) |  |  | 
+Area (mm²) |  |  | 
+```) <fig-comparison>
+
+// Fig. 7: die photo, with every logo covered.
+// Optional extra figures for reviewers only, such as the test setup: #fig("setup.svg", [Measurement setup.], sup: true). Do not cite them.

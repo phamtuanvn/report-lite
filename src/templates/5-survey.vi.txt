@@ -1,0 +1,39 @@
+# Báo cáo khảo sát kỹ thuật
+# Đề xuất, phạm vi, bảng so sánh ◎○△×, mỗi cách một mục
+# on: toc
+#note[
+  *Đề xuất:* 
+]
+
+= Bối cảnh và mục đích
+
+// Khảo sát để quyết định chuyện gì.
+
+= Phạm vi
+
+// Đã xem paper, sản phẩm nào, khoảng năm, phần nào bỏ ngoài. Thêm paper ở tab Tham khảo rồi trích bằng @.
+
+= So sánh
+
+#tbl([So sánh (◎ rất tốt, ○ tốt, △ cần để ý, × không dùng được)], ```
+Tiêu chí | Trọng số | Cách A | Cách B | Cách C
+Tính năng |  |  |  | 
+Công suất |  |  |  | 
+Diện tích, giá |  |  |  | 
+Đã dùng thật |  |  |  | 
+Rủi ro |  |  |  | 
+```) <tbl-so-sanh>
+
+= Từng cách
+
+== Cách A
+
+// Nguyên lý, số đã công bố, chỗ yếu. Thêm một hình.
+
+== Cách B
+
+== Cách C
+
+= Kết luận và bước tiếp
+
+-

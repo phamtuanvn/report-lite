@@ -1,0 +1,49 @@
+# Report Lite
+
+[English](README.md) | **日本語** | [Tiếng Việt](README.vi.md)
+
+テキストで書くだけで、体裁の整った技術報告書の PDF ができるツールです。HTML ファイル 1 つで動き、インストールは不要です。Chrome または Edge で、オフラインのまま使えます。
+
+![Report Lite：左に本文、右に仕上がりのページ](examples/images/app.png)
+
+| 1 段組、目次付き | 2 段組、IEEE 形式 | 日本語の故障解析報告 |
+|---|---|---|
+| [![LDO の報告](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![kT/C 雑音の報告](examples/images/ktc-noise.en.png)](examples/ktc-noise.en.pdf) | [![故障解析報告](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
+
+日本語の記載例は [`rc-filter.ja.pdf`](examples/rc-filter.ja.pdf) と [`failure-analysis.ja.pdf`](examples/failure-analysis.ja.pdf) です（故障解析の事例と数値は架空）。アプリで開けるファイルを含むすべての記載例は [`examples/`](examples/) にあります。
+
+**使い方：**[Releases](../../releases/latest) から `report-lite-en.html`（英語画面）または `report-lite.html`（ベトナム語画面）をダウンロードし、Chrome か Edge で開きます。**画面の表示は英語とベトナム語のみですが、報告書は日本語で作成できます。** 英語画面では、左の Info タブで報告書の言語を日本語に切り替えてください。報告書ファイルはどちらの画面でも共通です。起動すると見本が開き、Help タブにコマンドの一覧があります。
+
+## 主な機能
+
+- 左に文章を入力すると、右に PDF と同じ A4 のページが表示されます。図、表、式、章節、参考文献の番号は自動で付きます。
+- SVG、PNG、JPG の図はドラッグ＆ドロップで追加できます。同じ名前のファイルをもう一度ドロップすると、図が差し替わります。
+- 数式は直接入力、専用の編集画面、LaTeX の貼り付け（Ctrl+M）に対応しています。
+- BibTeX、Web ページ、社内資料（SharePoint のリンク、共有フォルダー、報告書番号）を引用できます。
+- New ボタンから、評価、設計、実現性検討、故障解析、デザインレビュー、技術調査、2 段組論文のひな形を選べます。自作のひな形も保存でき、`.template.json` ファイルで共有できます。
+- 日本語の 2 段組は、国内学会の論文に合わせた体裁です。英語とベトナム語の 2 段組は IEEE の論文誌に準じます。
+- 行頭の「・」や「①」、全角スペースの字下げなど、日本語でよく使う書き方をそのまま入力できます。
+- ISSCC の 2027 年の規定に沿った原稿を作成できます。制限を確認するページと、提出用の 2 つの PDF の書き出しがあります。提出前に必ず公式の規定を確認してください。
+- 好きな AI チャットと組み合わせて使えます。AI タブが書式の説明を含む依頼文を作り、貼り付けた回答の Markdown や LaTeX を変換します。アプリ自体が AI サービスに接続することはありません。
+- 承認・確認・作成の押印欄、改訂履歴、ヘッダーとフッター、「執筆中」などの斜めのスタンプ、透かし、著作権表示を入れられます。
+- 本文と図を 1 つの `.report.json` ファイルに保存します。PDF、社内リンクを除いた社外向け PDF、Typst フォルダーを書き出せます。
+
+## プライバシー
+
+HTML ファイル内のコンテンツセキュリティポリシー（CSP）が、すべてのネットワーク接続を遮断します。下書きと自作のひな形は、使用中のパソコンのブラウザー内（IndexedDB）に保存されます。共用のパソコンでは、席を離れる前にすべてのウィンドウで New を押し、下書きを置き換えてください。ほかの下書きがあると表示された場合は、別のウィンドウを開き、同じ操作を繰り返してください。自作のひな形は New の画面から削除できます。
+
+## ビルド
+
+Node.js が必要です。テストには Chrome も使います。
+
+```
+npm install
+npm run build     # dist/ に HTML ファイルを 2 つ出力
+npm test          # ビルド後、Chrome で全テストを実行
+```
+
+ページの体裁は `src/typ/template.typ` にあります。各ファイルの役割は[ベトナム語の README](README.vi.md)、構成は [`src/ARCHITECTURE.md`](src/ARCHITECTURE.md) に記載しています。コードのコメントと開発者向けの説明はベトナム語です。
+
+## ライセンス
+
+ソースコードは [MIT License](LICENSE) です。同梱のエンジン、ライブラリー、フォントにはそれぞれのライセンスが適用されます。一覧は [THIRD-PARTY.md](THIRD-PARTY.md)、全文はアプリの Help にあります。記載例のうち `ldo-sky130.en` と `ktc-noise.en`（図、PDF、ページ画像を含む）は [AMS Blog](https://ams-blog.com/) の記事で、[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja) で提供しています。作成した報告書の権利は作成者にあります。

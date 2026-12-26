@@ -1,0 +1,36 @@
+# Bài báo 2 cột
+# Kiểu IEEE journal: tóm tắt, từ khoá, mục đánh số La Mã
+# 2 columns
+#abstract[
+  // Vấn đề, đã làm gì, kết quả chính kèm con số. Viết 1 đoạn.
+]
+
+#keywords[]
+
+= Giới thiệu
+
+// Vấn đề, người khác đã làm gì và còn thiếu gì, bài này thêm được gì.
+
+= Mạch đề xuất
+
+// Thả schematic vào đây, giải thích mạch chạy ra sao.
+
+== Nguyên lý
+
+== Lựa chọn khi thiết kế
+
+= Kết quả đo
+
+Các thông số tóm tắt ở @tbl-so-sanh.
+
+#tbl([Tóm tắt và so sánh], ```
+Mục | Bài này | [A] | [B]
+Công nghệ (nm) |  |  | 
+Điện áp nguồn (V) |  |  | 
+Công suất (mW) |  |  | 
+Diện tích (mm²) |  |  | 
+```) <tbl-so-sanh>
+
+= Kết luận
+
+// Đã cho thấy điều gì, con số chính. Không thêm nội dung mới.

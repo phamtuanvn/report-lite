@@ -1,0 +1,41 @@
+# Evaluation report
+# Verdict first. Conditions, Min/Typ/Max, gap to simulation
+# on: frame
+#status("TBD")[
+  // PASS, FAIL or Conditional. One line with the most important number.
+]
+
+= Purpose
+
+// What was evaluated and why, in 1 to 3 sentences.
+
+= Conditions
+
+#tbl([Measurement conditions], ```
+Item | Condition
+Samples (lot, quantity) | 
+Supply voltage (V) | 
+Temperature (°C) | 
+Instruments, test board | 
+```) <tbl-conditions>
+
+= Results
+
+#tbl([Measurement results], ```
+Item | Spec | Min | Typ | Max | Judgment
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-results>
+
+// Drop waveforms and plots here.
+
+= Gap to simulation
+
+#tbl([Measurement against simulation], ```
+Item | Measured | Simulated | Gap | Reason
+ |  |  |  | 
+```) <tbl-gap>
+
+= Next actions
+
+-

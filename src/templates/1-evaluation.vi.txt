@@ -1,0 +1,41 @@
+# Báo cáo đo đánh giá
+# Kết luận trước. Điều kiện đo, Min/Typ/Max, lệch so với mô phỏng
+# on: frame
+#status("TBD")[
+  // Đạt, Không đạt hoặc Có điều kiện. Một dòng với con số quan trọng nhất.
+]
+
+= Mục đích
+
+// Đo cái gì, vì sao đo. Viết 1–3 câu.
+
+= Điều kiện đo
+
+#tbl([Điều kiện đo], ```
+Mục | Điều kiện
+Mẫu đo (lô, số lượng) | 
+Điện áp nguồn (V) | 
+Nhiệt độ (°C) | 
+Máy đo, board đo | 
+```) <tbl-dieu-kien>
+
+= Kết quả
+
+#tbl([Kết quả đo], ```
+Mục | Spec | Min | Typ | Max | Đánh giá
+ |  |  |  |  | 
+ |  |  |  |  | 
+```) <tbl-ket-qua>
+
+// Thả dạng sóng, đồ thị vào đây.
+
+= Lệch so với mô phỏng
+
+#tbl([Đo và mô phỏng], ```
+Mục | Đo | Mô phỏng | Lệch | Lý do
+ |  |  |  | 
+```) <tbl-lech>
+
+= Việc tiếp theo
+
+-

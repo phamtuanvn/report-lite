@@ -1,0 +1,55 @@
+# Ghi chú khảo sát khả thi
+# Go hay No-go, ước lượng so với mục tiêu, rủi ro, nhật ký
+#status("TBD")[
+  // Go, Go có điều kiện hoặc No-go, kèm lý do 1–2 dòng.
+]
+
+= Câu hỏi cần trả lời
+
+// Một câu: cần quyết gì, ai quyết, khi nào.
+
+= Mục tiêu và ràng buộc
+
+#tbl([Mục tiêu và ràng buộc], ```
+Mục | Mục tiêu | Có cứng không | Căn cứ
+ |  |  | 
+ |  |  | 
+```) <tbl-muc-tieu>
+
+= Các cách
+
+#tbl([Các cách đã xét], ```
+Cách | Ý tưởng | Chỗ yếu nhất | Giữ hay bỏ
+A |  |  | 
+B |  |  | 
+```) <tbl-cach>
+
+= Ước lượng
+
+// Tính tay trước. Ghi hết các giả thiết.
+
+#tbl([Ước lượng so với mục tiêu], ```
+Mục | Ước lượng | Mục tiêu | Dư | Cách tính (tay, sim, paper)
+ |  |  |  | 
+ |  |  |  | 
+```) <tbl-uoc-luong>
+
+= Phép thử nhỏ nhất
+
+// Phép sim hoặc đo nhỏ nhất đủ để loại cách này, và kết quả.
+
+= Rủi ro và chỗ chưa biết
+
+#tbl([Rủi ro và chỗ chưa biết], ```
+Rủi ro | Ảnh hưởng | Cách kiểm | Công kiểm
+ |  |  | 
+ |  |  | 
+```) <tbl-rui-ro>
+
+= Bước tiếp
+
+// Go: việc đầu tiên và công sức. No-go: điều gì thay đổi thì xét lại.
+
+= Nhật ký
+
+- Ngày: đã thử gì, biết thêm gì

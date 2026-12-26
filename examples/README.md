@@ -1,0 +1,16 @@
+# Examples
+
+Open a `.report.json` file with the Open button in Report Lite, or view the PDF.
+
+| Report | Language and layout | What it shows |
+|---|---|---|
+| `rc-filter` ([en](rc-filter.en.pdf), [ja](rc-filter.ja.pdf), [vi](rc-filter.vi.pdf)) | One column | A short report with figures, a table, equations, cross-references, an approval box and a revision history |
+| [`failure-analysis.ja`](failure-analysis.ja.pdf) | Japanese, one column | A failure report with a conclusion box, a diagonal 執筆中 (draft) stamp and a 承認・確認・作成 approval box. The failure and all the data are made up |
+| [`ldo-sky130.en`](ldo-sky130.en.pdf) | English, one column, 18 pages | A long report with contents, 13 figures and many tables and equations |
+| [`ktc-noise.en`](ktc-noise.en.pdf) | English, two columns | IEEE style, with figures, tables and equations that fit one column |
+
+To rebuild the PDFs and images, run `npm run build && node examples/build.mjs [report name]`. You need Chrome.
+
+## License
+
+`ldo-sky130.en` and `ktc-noise.en`, including the text, figures, PDFs and page images, come from [AMS Blog](https://ams-blog.com/). They are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), not the license of the source code.

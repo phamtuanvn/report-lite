@@ -1,0 +1,36 @@
+# Two-column paper
+# IEEE journal style: abstract, index terms, Roman section numbers
+# 2 columns
+#abstract[
+  // The problem, what you did, and the main result with its number. One paragraph, 150 to 250 words.
+]
+
+#keywords[]
+
+= Introduction
+
+// The problem, what others have done and where it falls short, then what this paper adds.
+
+= Proposed Circuit
+
+// Drop the schematic here and explain how it works.
+
+== Operating Principle
+
+== Design Considerations
+
+= Measurement Results
+
+The performance is summarized in @tbl-comparison.
+
+#tbl([Performance summary and comparison], ```
+ | This work | [A] | [B]
+Technology (nm) |  |  | 
+Supply (V) |  |  | 
+Power (mW) |  |  | 
+Area (mm²) |  |  | 
+```) <tbl-comparison>
+
+= Conclusion
+
+// What was shown, with the main number. No new information here.

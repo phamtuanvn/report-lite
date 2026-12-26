@@ -1,0 +1,39 @@
+# Technical survey report
+# Proposal, scope, ◎○△× comparison matrix, one section per option
+# on: toc
+#note[
+  *Proposal:* 
+]
+
+= Background and purpose
+
+// What decision this survey supports.
+
+= Scope
+
+// Papers and products covered, the period, and what was left out. Add papers in the References tab and cite them with @.
+
+= Comparison
+
+#tbl([Comparison (◎ best, ○ good, △ care needed, × not usable)], ```
+Criterion | Weight | Option A | Option B | Option C
+Performance |  |  |  | 
+Power |  |  |  | 
+Area, cost |  |  |  | 
+Track record |  |  |  | 
+Risk |  |  |  | 
+```) <tbl-comparison>
+
+= Options
+
+== Option A
+
+// Principle, published numbers, weak points. Add one figure.
+
+== Option B
+
+== Option C
+
+= Conclusion and next steps
+
+-
