@@ -8,7 +8,7 @@
 
 | 1 段組、目次付き | 2 段組、IEEE 形式 | 日本語の故障解析報告 |
 |---|---|---|
-| [![LDO の報告](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![kT/C 雑音の報告](examples/images/ktc-noise.en.png)](examples/ktc-noise.en.pdf) | [![故障解析報告](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
+| [![LDO の報告](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![kT/C 雑音の報告](examples/images/ktc-noise.vi.png)](examples/ktc-noise.vi.pdf) | [![故障解析報告](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
 
 日本語の記載例は [`rc-filter.ja.pdf`](examples/rc-filter.ja.pdf) と [`failure-analysis.ja.pdf`](examples/failure-analysis.ja.pdf) です（故障解析の事例と数値は架空）。アプリで開けるファイルを含むすべての記載例は [`examples/`](examples/) にあります。
 
@@ -46,4 +46,4 @@ npm test          # ビルド後、Chrome で全テストを実行
 
 ## ライセンス
 
-ソースコードは [MIT License](LICENSE) です。同梱のエンジン、ライブラリー、フォントにはそれぞれのライセンスが適用されます。一覧は [THIRD-PARTY.md](THIRD-PARTY.md)、全文はアプリの Help にあります。記載例のうち `ldo-sky130.en` と `ktc-noise.en`（図、PDF、ページ画像を含む）は [AMS Blog](https://ams-blog.com/) の記事で、[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja) で提供しています。作成した報告書の権利は作成者にあります。
+ソースコードは [MIT License](LICENSE) です。同梱のエンジン、ライブラリー、フォントにはそれぞれのライセンスが適用されます。一覧は [THIRD-PARTY.md](THIRD-PARTY.md)、全文はアプリの Help にあります。記載例のうち `ldo-sky130.en` と `ktc-noise.vi`（図、PDF、ページ画像を含む）は [AMS Blog](https://ams-blog.com/) の記事で、[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja) で提供しています。作成した報告書の権利は作成者にあります。

@@ -8,7 +8,7 @@ Write technical reports as plain text and get a PDF with a fixed layout. It is a
 
 | One column with contents | Two columns, IEEE style | Failure report in Japanese |
 |---|---|---|
-| [![LDO report](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![kT/C noise report](examples/images/ktc-noise.en.png)](examples/ktc-noise.en.pdf) | [![Failure report](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
+| [![LDO report](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![kT/C noise report](examples/images/ktc-noise.vi.png)](examples/ktc-noise.vi.pdf) | [![Failure report](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
 
 A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All examples, with files you can open in the app, are in [`examples/`](examples/).
 
@@ -45,4 +45,4 @@ The page layout is in `src/typ/template.typ`. The [Vietnamese README](README.vi.
 
 ## License
 
-The source code is under the [MIT License](LICENSE). The bundled engine, libraries and fonts keep their own licenses, listed in [THIRD-PARTY.md](THIRD-PARTY.md); the full texts are in the app under Help. The examples `ldo-sky130.en` and `ktc-noise.en`, including their figures, PDFs and page images, come from [AMS Blog](https://ams-blog.com/) and are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The reports you write are yours.
+The source code is under the [MIT License](LICENSE). The bundled engine, libraries and fonts keep their own licenses, listed in [THIRD-PARTY.md](THIRD-PARTY.md); the full texts are in the app under Help. The examples `ldo-sky130.en` and `ktc-noise.vi`, including their figures, PDFs and page images, come from [AMS Blog](https://ams-blog.com/) and are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The reports you write are yours.

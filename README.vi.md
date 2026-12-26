@@ -8,7 +8,7 @@ Viết báo cáo kỹ thuật bằng text, layout cố định, ra PDF. Một fi
 
 | Một cột, có mục lục | Hai cột kiểu IEEE | Báo cáo sự cố tiếng Nhật |
 |---|---|---|
-| [![Bài LDO](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![Bài nhiễu kT/C](examples/images/ktc-noise.en.png)](examples/ktc-noise.en.pdf) | [![Báo cáo sự cố](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
+| [![Bài LDO](examples/images/ldo-sky130.en.png)](examples/ldo-sky130.en.pdf) | [![Bài nhiễu kT/C](examples/images/ktc-noise.vi.png)](examples/ktc-noise.vi.pdf) | [![Báo cáo sự cố](examples/images/failure-analysis.ja.png)](examples/failure-analysis.ja.pdf) |
 
 Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](examples/README.md).
 
