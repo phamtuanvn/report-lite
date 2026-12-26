@@ -185,7 +185,7 @@ const X = taoXem($('#xem'), {
 let henTro;
 const S = taoSoan($('#soan'), {
   doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
-  tha: themHinh, lenh: LENH,
+  tha: themHinh, lenh: LENH, hinh: () => Object.keys(D.images),
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
     const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());

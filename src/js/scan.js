@@ -45,7 +45,7 @@ function* timKhoa(t, khoa) {
 }
 const noiTiep = new RegExp(`^(?![${CJK}])[\\p{L}\\d_-]`, 'u'); // chữ đứng ngay sau mà thuộc về một khoá khác dài hơn
 // Những đoạn mà @khoá có nghĩa: chữ thường, và ô của bảng (bảng viết trong ``` nhưng ô được đọc như chữ). Bỏ công thức trong ô
-const laBang = (s, tu) => /#(?:tbl|hyo)\([^`]*$/.test(s.slice(Math.max(0, tu - 600), tu));
+export const laBang = (s, tu) => /#(?:tbl|hyo)\([^`]*$/.test(s.slice(Math.max(0, tu - 600), tu));
 export function* coKhoaDuoc(s) {
   for (const { kieu, tu, den } of quet(s)) if (kieu === 'chu') yield [tu, den]; else if (kieu === 'raw' && laBang(s, tu)) { let p = tu; for (const [i, x] of s.slice(tu, den).split(/(\$[^$\n]*\$)/).entries()) { if (!(i % 2)) yield [p, p + x.length]; p += x.length; } }
 }

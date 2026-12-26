@@ -9,6 +9,7 @@ import { search, searchKeymap } from '@codemirror/search';
 import { tags as t } from '@lezer/highlight';
 import { KY, MAU } from './symbols.js';
 import { quet } from './scan.js';
+import { kyHieuDaDung, trongLenh, dongChen, khongDau, TUY_CHON, KET_LUAN } from './suggest.js';
 
 const ngon = StreamLanguage.define({
   startState: () => ({ toan: false, raw: 0, chu: false }),
@@ -36,6 +37,7 @@ const mau = HighlightStyle.define([
   { tag: t.labelName, color: '#1d4ed8' }, { tag: t.macroName, color: '#9333ea' }, { tag: t.string, color: '#0f766e' }, { tag: t.strong, fontWeight: '700' }, { tag: t.link, color: '#1d4ed8', textDecoration: 'underline' },
 ]);
 
+const CHEN = [['đề mục', '=', '= ${Tên mục}'], ['đề mục cấp 2', '==', '== ${Tên mục}'], ['công thức riêng dòng', '$ $', '$ ${} $'], ['gạch đầu dòng', '-', '- ${}'], ['danh sách đánh số', '+', '+ ${}']];
 export function trongToan(s, vi) { // vị trí có nằm trong $…$ không; trả [tu, den] nếu có
   let dau = s.lastIndexOf('\n\n', vi - 1) + 1, mo = -1; const het = s.indexOf('\n\n', vi);
   // dấu $ trong chú thích, mã và chuỗi không phải công thức: xoá trắng. Riêng bảng số liệu nằm trong ``` thì có công thức thật
@@ -53,22 +55,43 @@ export function trongToan(s, vi) { // vị trí có nằm trong $…$ không; tr
   return mo >= 0 && vi > mo ? [mo, s.length] : null;
 }
 
-export function taoSoan(cha, { doi, tha, dan, muc, lenh, conTro }) {
+export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro }) {
   const goiYKhoa = c => {
     const m = c.matchBefore(/[@＠][\p{L}\d_\-.:]*/u); if (!m || (m.from > 0 && /\w/.test(c.state.sliceDoc(m.from - 1, m.from)))) return null;
     return { from: m.from, filter: true, options: muc().map(x => ({ label: '@' + x.khoa, displayLabel: x.khoa, detail: `${x.loai}  ${x.ten || ''}`.slice(0, 60), type: x.loai === 'tài liệu' ? 'text' : 'variable', apply: (v, _, tu, den) => { v.dispatch({ changes: { from: tu, to: den, insert: `@${x.khoa}` }, selection: { anchor: tu + x.khoa.length + 1 }, userEvent: 'input.complete' }); } })), validFor: /^[@＠][\p{L}\d_\-.:]*$/u };
   };
+  const thay = (v, tu, den, x) => v.dispatch({ changes: { from: tu, to: den, insert: x }, selection: { anchor: tu + x.length }, userEvent: 'input.complete' });
+  const chenLenh = (n, sn) => (v, x, tu, den) => { snippet(sn)(v, x, tu, den); if (n === 'status' || /^figs?$/.test(n) && hinh().length) startCompletion(v); }; // ô đầu là tên hình hoặc kết luận: cho chọn luôn
   const goiYLenh = c => {
     const m = c.matchBefore(/[#＃]\w*/); if (!m) return null;
-    return { from: m.from, options: lenh.map(([n, mt, sn]) => ({ label: '#' + n, detail: mt, type: 'function', apply: snippet(sn) })), validFor: /^[#＃]\w*$/ };
+    return { from: m.from, options: lenh.map(([n, mt, sn]) => ({ label: '#' + n, detail: mt, type: 'function', apply: chenLenh(n, sn) })), validFor: /^[#＃]\w*$/ };
   };
   const goiYToan = c => {
-    const s = c.state.doc.toString(); if (!trongToan(s, c.pos)) return null;
-    const m = c.matchBefore(/\\?[A-Za-z][\w.]*|\\/); if (!m || (!c.explicit && m.text.length < 2)) return null;
+    const s = c.state.doc.toString(), cho = trongToan(s, c.pos); if (!cho) return null;
+    const m = c.matchBefore(/\\?[A-Za-z][\w.]*(?:_"\w*)?|\\/) || { from: c.pos, text: '' }; if (!c.explicit && m.text.length < 2) return null;
+    const kep = /_"/.test(m.text), tat = kyHieuDaDung(s, cho[0], m.from), da = tat.filter(x => x.khoa !== m.text), het = s[c.pos] === '"' && kep ? 1 : 0;
+    const dung = m.text.startsWith('\\') ? [] : da.map(x => ({ label: kep ? `${x.goc}_"${x.chi}"` : x.khoa, displayLabel: x.khoa, detail: 'đã dùng', type: 'variable', boost: 2 + Math.min(x.lan, 50) / 10, apply: (v, _, tu, den) => thay(v, tu, den + het, x.chen) }));
+    if (kep || !m.text) return { from: m.from, options: m.text ? dung : [...dung, ...MAU.map(([n, h, sn]) => ({ label: n, detail: h, type: 'function', apply: snippet(sn) })), ...KY.map(([n, h]) => ({ label: n, detail: h, type: 'constant', boost: -1, apply: n + ' ' }))] };
     const lt = m.text.startsWith('\\'), p = lt ? '\\' : '';
     const op = []; for (const [n, h, k] of KY) for (const x of [n, ...(k || '').split(' ')]) if (/^\w/.test(x) && (x === n || lt || x.length > 2)) op.push({ label: p + x, displayLabel: n, detail: h, type: 'constant', apply: n + ' ' });
     for (const [n, h, sn, k] of MAU) for (const x of [n, ...(k || '').split(' ')]) if (x) op.push({ label: p + x, displayLabel: n, detail: h, type: 'function', boost: 1, apply: snippet(sn) });
-    return { from: m.from, options: op, validFor: /^\\?[\w.]*$/ };
+    const roi = da.length < tat.length; // đã gõ đủ một ký hiệu: bỏ nó khỏi danh sách để Enter vẫn xuống dòng, và hỏi lại ở phím sau
+    return { from: m.from, options: [...dung, ...op], validFor: roi ? undefined : x => /^\\?[\w.]*$/.test(x) && !da.some(y => y.khoa === x) };
+  };
+  const goiYDoi = c => { // trong ngoặc của #fig, #tbl, #status: tên hình, kết luận, tuỳ chọn
+    const s = c.state.doc.toString(), k = trongLenh(s, c.state.selection.main.from < c.pos ? c.state.selection.main.from : c.pos); if (!k) return null;
+    if (k.loai === 'doi') {
+      if (!c.explicit && k.tu === c.pos && (!k.du || !/\s/.test(s[c.pos - 1]))) return null;
+      return { from: k.tu, options: TUY_CHON[k.lenh].filter(([n]) => !k.da.includes(n)).map(([n, h, sn]) => ({ label: n, detail: h, type: 'property', apply: snippet(sn) })), validFor: /^[a-z]*$/ };
+    }
+    const chon = c.state.selection.main.from < c.pos, ds = k.lenh === 'status' ? KET_LUAN : hinh(); if (!ds.length) return null;
+    const con = /^[^"\n,()[\]]*(?=")/.exec(s.slice(c.pos))?.[0].length || 0; // sửa tên đã có thì thay cả tên
+    return { from: k.tu, filter: !chon, options: ds.map(x => ({ label: x, type: 'text', apply: (v, _, tu, den) => thay(v, tu, den + con, x) })), ...chon ? {} : { validFor: /^[^"\n]*$/ } };
+  };
+  const goiYChen = c => { // Ctrl+Space ở dòng trống: mọi thứ chèn được
+    if (!c.explicit) return null; const s = c.state.doc.toString(); if (trongToan(s, c.pos)) return null; const k = dongChen(s, c.pos); if (!k) return null;
+    const op = [...CHEN, ...lenh.map(([n, mt, sn]) => [mt, '#' + n, sn, n])].filter(x => khongDau(x[0] + ' ' + x[1]).includes(khongDau(k.loc)));
+    return op.length ? { from: k.tu, filter: false, options: op.map(([ten, h, sn, n]) => ({ label: ten[0].toUpperCase() + ten.slice(1), detail: h, type: 'function', apply: chenLenh(n, sn) })) } : null;
   };
   const dinh = c => /[\p{L}\p{N}]/u.test(c) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c); // Typst không coi * _ đứng giữa một chữ là dấu đậm, nghiêng
   const boc = (a, b) => v => {
@@ -78,9 +101,9 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, conTro }) {
   // tạo lại từ đầu mỗi khi nạp bài khác: lịch sử hoàn tác bắt đầu lại, nên Ctrl+Z không kéo chữ của bài trước vào
   const tao = doc => EditorState.create({ doc, extensions: [
       lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), history(), drawSelection(), dropCursor(), bracketMatching(), closeBrackets(), lintGutter(), search({ top: true }),
-      EditorView.lineWrapping, ngon, syntaxHighlighting(mau), placeholder('Gõ nội dung ở đây. = Tên mục, dòng trống để sang đoạn mới, @ để nhắc tới hình hoặc tài liệu.'),
+      EditorView.lineWrapping, ngon, syntaxHighlighting(mau), placeholder('Gõ nội dung ở đây. = Tên mục, dòng trống để sang đoạn mới, @ để nhắc tới hình hoặc tài liệu, Ctrl+Space để chọn thứ cần chèn.'),
       ngon.data.of({ closeBrackets: { brackets: ['(', '[', '{', '"', '`'] } }),
-      autocompletion({ override: [goiYKhoa, goiYLenh, goiYToan], icons: false, activateOnTyping: true }),
+      autocompletion({ override: [goiYKhoa, goiYLenh, goiYToan, goiYDoi, goiYChen], icons: false, activateOnTyping: true }),
       Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }])),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
       EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng' }),

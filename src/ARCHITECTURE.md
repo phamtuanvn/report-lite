@@ -40,7 +40,7 @@ Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng t�
 
 | Tầng | File | Được làm | Không được làm |
 |---|---|---|---|
-| 1. Thuần | `scan` `latex` `symbols` `model` `ai` `pages` `photo` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
+| 1. Thuần | `scan` `latex` `symbols` `model` `ai` `pages` `photo` `suggest` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
 | 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
 | 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `main` | Đọc và sửa `D`, nối các phần lại | |
 
@@ -78,7 +78,7 @@ lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về 
 - **Chữ giao diện:** viết tiếng Việt trong `src/js` hay `src/index.html`, thêm bản dịch vào `src/i18n/en.txt` (`[js]` hoặc `[html]`). Thiếu hoặc thừa mục thì build dừng.
 - **File JS mới:** tên chỉ gồm chữ, số, gạch dưới. Có gạch ngang thì bước dịch của `build.mjs` bỏ qua file đó. Thêm vào bảng tầng ở trên và bảng trong README.
 - **Trường trong thông tin report:** giá trị mặc định ở `META()` (`model.js`), ô có `name` trùng tên trường trong `#f-tin` (`src/index.html`), truyền qua `sinh` (`model.js`), nhận ở `bao-cao` (`template.typ`). `panels.js` tự đọc và ghi các ô theo `name`.
-- **Lệnh Typst cho người viết:** định nghĩa trong `template.typ`, gợi ý ở `LENH` (`main.js`), danh sách nhận `＃` full-width trong `chuanBi` (`scan.js`, có test so với `LENH`), `src/ai-guide.md`, hai trang `src/i18n/help.*.html`. Chữ của lệnh không được tính vào giới hạn ISSCC thì sửa thêm `demChu` (`scan.js`).
+- **Lệnh Typst cho người viết:** định nghĩa trong `template.typ`, gợi ý ở `LENH` (`main.js`), tuỳ chọn trong ngoặc ở `TUY_CHON` (`suggest.js`), danh sách nhận `＃` full-width trong `chuanBi` (`scan.js`, có test so với `LENH`), `src/ai-guide.md`, hai trang `src/i18n/help.*.html`. Chữ của lệnh không được tính vào giới hạn ISSCC thì sửa thêm `demChu` (`scan.js`).
 - **Khung có sẵn:** các file `<số>-<tên>.<ja|en|vi>.txt` trong `src/templates`, không phải sửa mã. Bản `en` bắt buộc phải có, vì ngôn ngữ nào thiếu thì dùng bản đó. Các dòng `#` ở đầu file giải thích trong `build.mjs`, sai dạng thì build dừng.
 - **Loại hình:** `themHinh` (`main.js`), `accept` của `#i-hinh` (`src/index.html`), `xuLyHinh` và `urlHinh` (`figures.js`).
 - **Ngôn ngữ của report:** `homNay` (`model.js`), `BAN_DAU` và `CT` (`doc.js`), bảng `chu` (`template.typ`), các ô chọn ngôn ngữ trong `src/index.html`, khung trong `src/templates` và mẫu tên file mà `build.mjs` nhận.

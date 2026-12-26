@@ -12,6 +12,7 @@ import * as Q from '../src/js/scan.js';
 import * as TL from '../src/js/model.js';
 import * as AI from '../src/js/ai.js';
 import { latexSangTypst } from '../src/js/latex.js';
+import * as G from '../src/js/suggest.js';
 import { khopMoc, noiSuy } from '../src/js/sync.js';
 
 const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), AN = process.argv[2] === 'en', THUAN = process.argv[2] === 'pure', LOC = THUAN ? '' : process.argv[AN ? 3 : 2] || '';
@@ -150,6 +151,23 @@ await nhom('trích dẫn trong bảng', async () => {
   xet('khoá dính chữ Nhật trong bảng', Q.chuanBi(t, ['a', 'liu', '設計書']).text.includes('@設計書[]に'));
 });
 
+await nhom('gợi ý khi gõ', async () => {
+  const ky = s => { const vi = s.indexOf('|'), t = s.replace('|', ''); return G.kyHieuDaDung(t, t.lastIndexOf('$', vi - 1), vi).map(x => x.chen); };
+  bang('ký hiệu ở trước và sau, dùng nhiều đứng trước', ky('$V_TH$ và $V_GS - V_TH$.\n\n$|$\n\nSau: $g_m$'), ['V_TH', 'V_GS', 'g_m']);
+  bang('công thức chưa đóng không kéo chữ thường vào', ky('$V_GS$\n\n$ | \n\nfile_ten la chu, $g_m$ thi khong'), ['V_GS', 'g_m']);
+  bang('phần đã gõ của chính công thức', ky('$I_D + |$'), ['I_D']);
+  bang('cùng ký hiệu, có và không ngoặc kép: lấy kiểu hay dùng', ky('$V_"out"$ $V_out$ $V_"out"$ $V_n$ $V_"n"$ $|$'), ['V_"out"', 'V_n', 'V_"n"']);
+  bang('bảng thì đọc, khối mã, ghi chú, chuỗi và tổng thì không', ky(`#tbl([c], ${BT}\n$R_L$\t1\n${BT})\n${BT}\n$x_ma$\n${BT}\n// $y_ghi$\n$"a_b" sum_k log_10 mu_n f_i(x)$\n\n$|$`), ['R_L', 'mu_n', 'f_i']);
+  const l = s => { const vi = s.indexOf('|'), k = G.trongLenh(s.replace('|', ''), vi); return k && [k.lenh, k.loai, k.tu, k.du ?? null, k.da ?? null]; };
+  bang('tên hình', [l('#fig("a|'), l('＃fig("|", [c])'), l('#figs(("a.svg", [x]), ("|'), l('#status("|")[x]')], [['fig', 'chuoi', 6, null, null], ['fig', 'chuoi', 6, null, null], ['figs', 'chuoi', 24, null, null], ['status', 'chuoi', 9, null, null]]);
+  bang('tuỳ chọn', [l('#fig("a", [c], |)'), l('#fig("a", [c], w: 60%, fl|)'), l('#fig("a", |)')], [['fig', 'doi', 15, true, []], ['fig', 'doi', 23, true, ['w']], ['fig', 'doi', 10, false, []]]);
+  bang('tuỳ chọn của bảng', [l(`#tbl([a, b], ${BT}\nx | y\n${BT}, |)`.replace('x | y', 'x')), l(`#tbl([c], ${BT}\n, |`)], [['tbl', 'doi', 24, true, []], null]);
+  bang('không phải chỗ gợi ý', [l('#fig("a", [c, |'), l('#fig("a", [c]) và, |'), l('#fig("a", [c], w: |'), l('chữ, |'), l('#tbl("|')], [null, null, null, null, null]);
+  const d = s => { const vi = s.indexOf('|'); return G.dongChen(s.replace('|', ''), vi); };
+  bang('dòng trống', [d('a\n|\nb'), d('a\n  hin|'), d('một câu dài. |'), d(`${BT}\n|\n${BT}`), d('#figs(\n|\n)'), d('a\n|b')], [{ tu: 2, loc: '' }, { tu: 4, loc: 'hin' }, null, null, null, null]);
+  bang('tìm không cần dấu', [G.khongDau('Bảng, Đề mục'), G.khongDau('結果')], ['bang, de muc', '結果']);
+});
+
 // ---------- trong trình duyệt ----------
 if (THUAN) { console.log(`hồi quy, phần thuần: ${qua} qua, ${hong} hỏng`); process.exit(hong ? 1 : 0); }
 const b = await chromium.launch({ channel: 'chrome' }), URLT = pathToFileURL(path.join(R, AN ? 'dist/report-lite-en.html' : 'dist/report-lite.html')).href; trongTrang = true;
@@ -193,6 +211,25 @@ await trang('gõ trong lúc file đang mở', async p => {
 await trang('Ctrl+Z sau khi mở file', async p => {
   await nap(p, { text: 'BAI A' }); await nap(p, { text: 'BAI B' }); await p.evaluate(() => __rl.S.v.focus()); for (let i = 0; i < 3; i++) await p.keyboard.press('Control+z'); bang('vẫn là bài B', await p.evaluate(() => __rl.S.lay()), 'BAI B');
   await p.keyboard.type('q'); await p.keyboard.press('Control+z'); bang('hoàn tác trong bài vẫn chạy', await p.evaluate(() => __rl.S.lay()), 'BAI B'); await p.keyboard.type('@'); bang('ô soạn còn gợi ý và phím sau khi nạp', await p.evaluate(() => !!document.querySelector('.cm-lineNumbers')), true);
+});
+await trang('gợi ý khi gõ trong ô soạn', async p => {
+  const HINH = { 'so-do.svg': { type: 'svg', data: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }, 'do-song.svg': { type: 'svg', data: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' } };
+  const mo = async text => { await nap(p, { text, images: HINH }); await p.evaluate(() => { const v = __rl.S.v; v.focus(); v.dispatch({ selection: { anchor: v.state.doc.length } }); }); };
+  const ds = async () => { await ngu(350); return p.locator('.cm-tooltip-autocomplete li .cm-completionLabel').allInnerTexts(); }, lay = () => p.evaluate(() => __rl.S.lay());
+  await mo('$V_GS - V_TH$ và $V_"out"$\n\n'); await p.keyboard.type('$V_'); let g = await ds(); bang('ký hiệu đã dùng', g.slice(0, 3).sort(), ['V_GS', 'V_TH', 'V_out']);
+  await p.keyboard.type('T'); bang('lọc tiếp', (await ds())[0], 'V_TH'); await p.keyboard.press('Enter'); xet('chèn đúng', (await lay()).endsWith('\n$V_TH'), await lay());
+  await p.keyboard.type(' + V_"'); bang('có ngoặc kép', (await ds()).slice(0, 3).includes('V_out'), true); await p.keyboard.type('o'); await ds(); await p.keyboard.press('Enter'); xet('không thừa ngoặc kép', (await lay()).endsWith('V_TH + V_"out"'), await lay());
+  await mo('$V_GS$ $V_GSX$\n\n'); await p.keyboard.type('$V_GS'); g = await ds(); xet('gõ đủ rồi thì không gợi ý lại chính nó', !g.includes('V_GS'), g);
+  await mo('$V_GS$\n\n'); await p.keyboard.type('$V_GS'); bang('không còn gì thì đóng, Enter xuống dòng', await ds(), []);
+  await mo('$alpha_x p_i$\n\n'); await p.keyboard.type('$pi'); bang('gõ pi vẫn ra pi trước', (await ds())[0], 'pi');
+  await mo(''); await p.keyboard.type('#fig("'); bang('tên hình', (await ds()).sort(), ['do-song.svg', 'so-do.svg']); await p.keyboard.type('so'); await ds(); await p.keyboard.press('Enter'); bang('điền tên hình', await lay(), '#fig("so-do.svg")');
+  await p.keyboard.press('End'); await p.keyboard.press('ArrowLeft'); await p.keyboard.type(', [Chu], '); bang('tuỳ chọn của hình', (await ds()).sort(), ['float', 'h', 'sup', 'w', 'wide'].filter(x => x !== 'sup')); await p.keyboard.type('fl'); await ds(); await p.keyboard.press('Enter'); bang('điền tuỳ chọn', await lay(), '#fig("so-do.svg", [Chu], float: true)');
+  await mo(''); await p.keyboard.type('#fig'); await ds(); await p.keyboard.press('Enter'); bang('chọn #fig xong hiện luôn tên hình', (await ds()).sort(), ['do-song.svg', 'so-do.svg']); await p.keyboard.press('Enter'); xet('thay chữ giữ chỗ', /^#fig\("(so-do|do-song)\.svg", \[[^\]]+\]\)$/.test(await lay()), await lay()); await p.keyboard.press('Tab'); await p.keyboard.type('Ten'); xet('Tab sang chú thích', (await lay()).endsWith('.svg", [Ten])'), await lay());
+  await mo(''); await p.keyboard.type('#status("NO'); bang('kết luận', (await ds())[0], 'NO-GO');
+  await mo('Mot doan.\n\n'); bang('dòng trống không tự hiện', await ds(), []); await p.keyboard.press('Control+Space'); g = await ds(); xet('Ctrl+Space hiện danh sách chèn', g.length >= 12 && g.some(x => NN(/công thức/i, /equation/i).test(x)) && g.some(x => NN(/^bảng/i, /^table/i).test(x)), g);
+  await p.keyboard.press('Escape'); await p.keyboard.type(NN('bang', 'tab')); await p.keyboard.press('Control+Space'); g = await ds(); xet('tìm không dấu', NN(/^bảng/i, /^table/i).test(g[0]), g); await p.keyboard.press('Enter'); xet('chèn bảng', (await lay()).startsWith('Mot doan.\n\n#tbl(['), await lay());
+  await mo('$V_GS$\n\n$ '); await p.keyboard.press('Control+Space'); bang('Ctrl+Space trong công thức trống', (await ds())[0], 'V_GS');
+  if (!await p.isVisible('#giup')) await p.click('[data-t=giup]'); bang('bảng tra công thức', (await p.locator('#bang-toan tr').count()) >= 15, true); const ma = await p.locator('#bang-toan tr td:first-child code').allTextContents(); await nap(p, { text: ma.join('\n\n') }); bang('mọi mẫu trong bảng tra đều dựng được', await loi(p), '');
 });
 await trang('ô đang có con trỏ không giữ chữ của bài trước', async p => {
   await nap(p, { meta: { title: 'BAI A' } }); if (!await p.isVisible('#f-tin')) await p.click('[data-t=tin]'); const o = p.locator('#o-dc input'); await o.nth(4).fill('SECRET A'); await nap(p, { meta: { title: 'BAI B', dauTrang: null, chanTrang: null } });
