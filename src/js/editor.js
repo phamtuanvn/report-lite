@@ -63,6 +63,12 @@ export function trongToan(s, vi) { // vị trí có nằm trong $…$ không; tr
   return mo >= 0 && vi > mo ? [mo, s.length] : null;
 }
 
+// Trả lại, hoàn tác có khi thay cả đoạn một lúc: tính lại theo từng từ trong đoạn đó, để góp ý không lan ra. Chỗ chỉ thêm hay chỉ bớt thì đã đúng sẵn, tính lại có thể nhầm sang chữ giống hệt bên cạnh
+function theoTu(u) {
+  const ds = []; u.changes.iterChanges((a, b, x, y, moi) => { if (a < b && x < y) for (const t of thayDoi(u.startState.sliceDoc(a, b), moi.toString())) ds.push({ from: a + t.from, to: a + t.to, insert: t.insert }); else ds.push({ from: a, to: b, insert: moi }); });
+  return ChangeSet.of(ds, u.startState.doc.length);
+}
+
 export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, bamGopY }) {
   const ngan = new Compartment(); // chỗ gắn phần so với bản cũ
   const goiYKhoa = c => {
@@ -116,7 +122,7 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, ba
       Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }])),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
       EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng' }), ngan.of([]), oGopY,
-      EditorView.updateListener.of(u => { if (u.docChanged) { const tra = u.transactions.some(x => x.isUserEvent('revert') || x.isUserEvent('undo') || x.isUserEvent('redo')); /* trả lại, hoàn tác thay cả đoạn một lúc: tính lại theo từng từ, để góp ý trong đoạn không lan ra */ doi(u.transactions.some(x => x.isUserEvent('nap')), tra ? ChangeSet.of(thayDoi(u.startState.doc.toString(), u.state.doc.toString()), u.startState.doc.length) : u.changes, tra); } if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); }),
+      EditorView.updateListener.of(u => { if (u.docChanged) { const tra = u.transactions.some(x => x.isUserEvent('revert') || x.isUserEvent('undo') || x.isUserEvent('redo')); doi(u.transactions.some(x => x.isUserEvent('nap')), tra ? theoTu(u) : u.changes, tra); } if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); }),
       EditorView.domEventHandlers({
         drop(e, view) { if (e.dataTransfer?.files?.length) { e.preventDefault(); e.stopPropagation(); tha([...e.dataTransfer.files], view.posAtCoords({ x: e.clientX, y: e.clientY })); return true; } },
         paste(e) { return dan(e); },

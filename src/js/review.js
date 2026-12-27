@@ -9,11 +9,17 @@ export const banGoc = d => { const b = d.review.base, images = {}; for (const n 
 // Gọi trước khi thay hay xoá hình n của bài
 export function giuHinh(d, n) { const b = d.review?.base; if (b && d.images[n] && b.imageNames.includes(n) && !Object.hasOwn(b.images, n)) b.images[n] = d.images[n]; }
 
-// Chữ vừa đổi: chuyển chỗ của góp ý theo. dich(vị trí, bên) là mapPos của CodeMirror, s là chữ sau khi đổi, tra: vừa hoàn tác hay trả lại chữ cũ
-export function theoChu(c, dich, s, tra = false) {
-  const trong = c.start === c.end; let a = dich(c.start, 1), b = dich(c.end, -1); if (b <= a) { a = dich(c.start, -1); b = dich(c.end, 1); } // cả cụm bị thay: theo chữ mới
-  if (trong && tra) { a = Math.max(0, a - c.quote.length - 1); b += c.quote.length + 1; } // chữ quay lại có thể lệch một dấu cách
-  if (trong) { const i = s.slice(a, b).indexOf(c.quote); if (c.quote && i >= 0) { a += i; b = a + c.quote.length; } else a = b = dich(c.start, -1); } // cụm đã xoá thì chỉ nhận lại đúng chữ cũ, khi bấm hoàn tác
+// Chữ vừa đổi: chuyển chỗ của góp ý theo. cs là ChangeSet của CodeMirror, s là chữ sau khi đổi, tra: vừa hoàn tác hay trả lại chữ cũ
+export function theoChu(c, cs, s, tra = false) {
+  const dich = (p, ben) => cs.mapPos(p, ben); let a = dich(c.start, 1), b = dich(c.end, -1); if (b <= a) { a = dich(c.start, -1); b = dich(c.end, 1); } // cả cụm bị thay: theo chữ mới
+  if (c.start === c.end) { // cụm đã xoá: chỉ nhận lại đúng chữ cũ, và chữ đó phải nằm trong phần vừa thêm vào chỗ này
+    const L = c.quote.length, p = c.start, moc = dich(p, -1); let gan = -1;
+    if (L) cs.iterChanges((x, x2, y, y2) => {
+      if (y === y2 || p < x - 1 || p > x2 + 1) return; // chữ quay lại có thể lệch một dấu cách
+      for (let i = s.indexOf(c.quote, Math.max(0, y - L + 1)); i >= 0 && i < y2; i = s.indexOf(c.quote, i + 1)) if ((tra || i >= y && i + L <= y2) && (gan < 0 || Math.abs(i - moc) < Math.abs(gan - moc))) gan = i;
+    });
+    a = gan < 0 ? moc : gan; b = gan < 0 ? moc : gan + L;
+  }
   c.start = a; c.end = b; if (b > a) c.quote = s.slice(a, b);
 }
 // Mở file: chữ ở chỗ đã ghi không khớp (file sửa bằng tool khác) thì tìm cụm từ giống nhất ở gần đó

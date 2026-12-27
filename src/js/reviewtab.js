@@ -10,7 +10,9 @@ export function taoReview({ S, SO, doiNhe, moTab }) {
   let vai = 'gop', doiTen = false, dangViet = null; // vai: gop (ai mở file cũng vậy) | duyet (sau khi bấm nút duyệt). dangViet: { loai: moi | tra | sua, c, o: ô gõ }
   const R = () => D.review, o = $('#rv-ten'), nut = $('#cu [data-l=gopy]');
   try { o.value = localStorage[NHO] || ''; } catch { /* bị chặn thì thôi */ } o.oninput = () => { try { localStorage[NHO] = o.value.trim(); } catch { /* bị chặn thì thôi */ } };
-  o.onchange = () => { doiTen = false; ve(); }; $('#rv-doi').onclick = () => { doiTen = true; ve(); o.select(); };
+  // Bấm chuột ra ngoài ô tên: đợi nhả chuột rồi mới vẽ lại, kẻo nút đang bấm bị thay mất giữa chừng
+  let dangBam = false; addEventListener('mousedown', () => { dangBam = true; }, true); addEventListener('mouseup', () => { dangBam = false; }, true);
+  o.onchange = () => { doiTen = false; if (dangBam) addEventListener('mouseup', () => setTimeout(ve), { once: true, capture: true }); else ve(); }; $('#rv-doi').onclick = () => { doiTen = true; ve(); o.select(); };
   const ten = () => { const t = o.value.trim(); if (!t) { bao('Nhập tên của bạn trước, để người khác biết ai góp ý'); o.focus(); } return t; };
   const luc = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString(document.documentElement.lang, { dateStyle: 'short', timeStyle: 'short' }); }, tomTat = s => { const t = s.replace(/\s+/g, ' ').trim(); return t.length > 90 ? t.slice(0, 90) + '…' : t; };
   const toSang = () => S.gopY(R() ? [...R().comments.filter(c => !c.resolved), ...dangViet?.loai === 'moi' ? [dangViet.c] : []].filter(c => c.end > c.start) : []);
@@ -55,7 +57,7 @@ export function taoReview({ S, SO, doiNhe, moTab }) {
   return {
     ve, gopY, batDuyet: () => datVai('duyet'),
     nap() { dangViet = null; if (R()) { for (const c of R().comments) neoLai(c, D.text); vai = 'gop'; SO.hien(true); SO.review(vai); } toSang(); },
-    doiChu(c, tra) { let sang = tra; if (R()) for (const x of [...R().comments, ...dangViet?.loai === 'moi' ? [dangViet.c] : []]) { const mat = x.start === x.end; theoChu(x, (p, b) => c.mapPos(p, b), D.text, tra); sang ||= mat && x.end > x.start; } if (sang) queueMicrotask(toSang); },
+    doiChu(c, tra) { let sang = tra; if (R()) for (const x of [...R().comments, ...dangViet?.loai === 'moi' ? [dangViet.c] : []]) { const mat = x.start === x.end; theoChu(x, c, D.text, tra); sang ||= mat && x.end > x.start; } if (sang) queueMicrotask(toSang); },
     bam(p) { const c = R()?.comments.filter(c => !c.resolved && c.start <= p && c.end >= p).sort((a, b) => a.end - a.start - b.end + b.start)[0]; if (!c) return; moTab(); $$('#rv-ds .nhay').forEach(x => x.classList.remove('nhay')); const t = document.getElementById('gy-' + c.id); t.classList.add('nhay'); t.scrollIntoView({ block: 'nearest' }); },
   };
 }

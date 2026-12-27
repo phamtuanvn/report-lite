@@ -101,7 +101,14 @@ async function luu(khac = false) {
     return true;
   } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); }
 }
-async function moTep(f, h = null) { try { const d = TL.docFile(await f.text()); if (d.template) return await nhapMau(d); if (await boDuoc()) await nap(d, { luu: h }); } catch (e) { bao(e.message); } }
+async function moTep(f, h = null) {
+  try {
+    const d = TL.docFile(await f.text()); if (d.template) return await nhapMau(d);
+    const cu = daSua; if (!await boDuoc()) return; if (!cu || daSua) return await nap(d, { luu: h });
+    let s; try { s = await (h ? await h.getFile() : f).text(); } catch { return; } // vừa lưu xong, có khi vào chính file này: đọc lại. Không đọc lại được nghĩa là file vừa bị ghi, tức là bài đang mở
+    await nap(TL.docFile(s), { luu: h });
+  } catch (e) { bao(e.message); }
+}
 async function chonFile() { // một file report để đọc, không mở vào ô soạn
   try { if (window.showOpenFilePicker) { const [h] = await chonCho('showOpenFilePicker', 'report', { types: LOAIF }); return await h.getFile(); } return await new Promise(r => { const o = el('input', { type: 'file', accept: '.json', onchange: () => r(o.files[0] || null), oncancel: () => r(null) }); o.click(); }); }
   catch (e) { if (e.name !== 'AbortError') bao(e.message); return null; }
