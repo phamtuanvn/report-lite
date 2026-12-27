@@ -46,7 +46,7 @@ const mang = [], loiJS = [];
 async function moTrang() {
   const p = await cx.newPage(); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) mang.push(r.url()); });
   p.on('pageerror', e => loiJS.push(e.message)); p.on('console', m => { if (m.type() === 'error') loiJS.push(m.text()); });
-  await p.goto(URLT); await p.waitForFunction(() => window.__rl?.sanSang || window.__rl?.hong, null, { timeout: 60000 }); return p;
+  await p.goto(URLT); await p.waitForFunction(() => window.__rl?.sanSang || window.__rl?.hong, null, { timeout: 60000 }); await p.evaluate(() => document.querySelectorAll('details.nhom').forEach(d => { d.open = true; })); return p;
 }
 const p = await moTrang(); p.on('download', () => { taiVe++; });
 const cho = async f => { const n = await p.evaluate(() => __rl.lan); await f(); await p.waitForFunction(n => __rl.lan > n, n, { timeout: 30000 }); await p.waitForTimeout(20); };
@@ -131,7 +131,7 @@ await p.evaluate(() => __rl.S.toi(2)); await p.keyboard.type('@eq'); await p.wai
 await p.evaluate(() => { __rl.S.toi(__rl.S.lay().length); const d = new DataTransfer(); d.setData('text/plain', '項目\tTT\nI_DD (µA)\t1.2\nA|B\t-3'); document.querySelector('.cm-content').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }); await cho(() => p.click('#bg-xong')); xet('dán bảng Excel', (await p.evaluate(() => __rl.S.lay())).includes('I\\_DD (µA) | 1.2\nA\\|B | -3'), await p.evaluate(() => __rl.S.lay())); bang('bảng không lỗi', await loi(), '');
 
 // thông tin báo cáo, 3 ngôn ngữ
-await p.click('[data-t=tin]'); for (const [l, c] of [['en', 'Contents'], ['vi', 'Mục lục'], ['ja', '目次']]) { await cho(() => p.selectOption('[name=lang]', l)); bang('ngôn ngữ ' + l, await loi(), ''); xet('nhãn ' + l, (await chu()).includes(c)); }
+await dat('= A\n\nx'); await p.click('[data-t=tin]'); for (const [l, c] of [['en', 'Contents'], ['vi', 'Mục lục'], ['ja', '目次']]) { await cho(() => p.selectOption('[name=lang]', l)); bang('ngôn ngữ ' + l, await loi(), ''); xet('nhãn ' + l, (await chu()).includes(c)); }
 for (const k of ['bia', 'khung', 'mucLuc']) { await cho(() => p.click(`[name=${k}]`)); bang('bật tắt ' + k, await loi(), ''); } await p.fill('[name=title]', 'A "B" \\ #c'); await cho(() => p.fill('[name=mat]', '社外秘')); bang('ký tự lạ trong tiêu đề', await loi(), ''); { const rong = async () => p.evaluate(() => { const e = [...document.querySelectorAll('.trang .tsel')].find(e => /abcdefghijkl/.test(e.textContent)); return Math.round(e.closest('.typst-text').getBoundingClientRect().width); }), r = {};
   await dat('= A\n\nabcdefghijklmnopqrstuvwxyz0123456789'); for (const f of ['arial', 'hep', 'times']) { if (f !== 'times' || r.arial) await cho(() => p.selectOption('[name=fThan]', f)); bang('font thân bài ' + f, await loi(), ''); r[f] = await rong(); } xet('Arial Narrow hẹp hơn Arial 18%', Math.abs(r.hep / r.arial - .82) < .015, JSON.stringify(r));
   for (const f of ['times', 'hep', 'arial']) { await cho(() => p.selectOption('[name=fMuc]', f)); bang('font mục ' + f, await loi(), ''); }

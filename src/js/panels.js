@@ -27,16 +27,19 @@ export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, t
     const [d, c] = dauChan(), gt = [D.meta.dauTrang ?? d, D.meta.chanTrang ?? c]; $('#o-dc').hidden = D.meta.kieu === 'isscc';
     $$('#o-dc input').forEach((e, i) => { if (document.activeElement !== e) e.value = gt[i / 3 | 0][i % 3]; }); $('#dc-goc').hidden = !D.meta.dauTrang && !D.meta.chanTrang;
   }
-  $$('#o-dc input').forEach((e, i) => { e.onfocus = () => { oDC = e; }; e.oninput = ev => { ev.stopPropagation(); const h = i / 3 | 0; D.meta[h ? 'chanTrang' : 'dauTrang'] = $$('#o-dc input').slice(h * 3, h * 3 + 3).map(x => x.value); $('#dc-goc').hidden = false; doiRoi(); }; });
+  $$('#o-dc input').forEach((e, i) => { e.onfocus = () => { oDC = e; }; e.oninput = ev => { ev.stopPropagation(); const h = i / 3 | 0; D.meta[h ? 'chanTrang' : 'dauTrang'] = $$('#o-dc input').slice(h * 3, h * 3 + 3).map(x => x.value); $('#dc-goc').hidden = false; veNhom(); doiRoi(); }; });
   $('#dc-muc').onmousedown = e => e.preventDefault(); $('#dc-muc').onclick = e => { const b = e.target.closest('button'), o = oDC || $('#o-dc input'); if (!b) return; o.focus(); o.setRangeText(b.dataset.k, o.selectionStart, o.selectionEnd, 'end'); o.dispatchEvent(new Event('input', { bubbles: true })); };
-  $('#dc-goc').onclick = () => { D.meta.dauTrang = D.meta.chanTrang = null; document.activeElement?.blur(); veDauChan(); doiRoi(); };
+  $('#dc-goc').onclick = () => { D.meta.dauTrang = D.meta.chanTrang = null; document.activeElement?.blur(); veDauChan(); veNhom(); doiRoi(); };
+  function veNhom() { // giá trị đang dùng, ghi cạnh tên nhóm đang gấp
+    const m = D.meta, ghi = { 'n-font': m.kieu === 'isscc' ? 'Arial Narrow 12 pt' : TL.FONT[m.fThan], 'o-dc': m.dauTrang || m.chanTrang ? 'đã sửa' : '', 'n-dau': [m.dauCheo, m.chimChu, m.chimHinh, m.banQuyen].filter(Boolean).join(', '), 'n-ls': m.lichSu.at(-1)?.[0] || '', 'n-ngoai': m.noiBo }; for (const k in ghi) $(`#${k} summary small`).textContent = ghi[k];
+  }
   function veTin() {
     const f = $('#f-tin'); veDauChan(); $('#o-dau').hidden = !D.meta.dauCheo; $('#o-bq').hidden = $('#b-bq').hidden = D.meta.kieu === 'isscc';
     f.elements.chimHinh.replaceChildren(el('option', { value: '', textContent: Object.keys(D.images).length ? 'Không dùng' : 'Chưa có hình nào trong tab Hình' }), ...Object.keys(D.images).map(n => el('option', { value: n, textContent: n })));
     for (const e of f.elements) if (e.name && document.activeElement !== e) { if (e.type === 'checkbox') e.checked = !!D.meta[e.name]; else e.value = D.meta[e.name] ?? ''; }
-    $('#ky').hidden = !D.meta.khung; $('#o-bia').hidden = D.meta.kieu !== 'mot'; veFont();
+    veNhom(); $('#ky').hidden = !D.meta.khung; $('#o-bia').hidden = D.meta.kieu !== 'mot'; veFont();
     $('#lich-su').replaceChildren(...D.meta.lichSu.map((h, i) => {
-      const o = (k, p, c = '') => el('input', { placeholder: p, value: h[k], className: c, oninput: e => { h[k] = e.target.value; doiRoi(); } });
+      const o = (k, p, c = '') => el('input', { placeholder: p, value: h[k], className: c, oninput: e => { h[k] = e.target.value; veNhom(); doiRoi(); } });
       return el('div', { className: 'dong-ls' }, o(0, 'Bản'), o(1, 'Ngày'), o(3, 'Người sửa'), nutBt('xoa', 'Xoá', () => { D.meta.lichSu.splice(i, 1); doiRoi(); veTin(); }, 'xoa'), o(2, 'Nội dung sửa', 'rong'));
     }));
   }
@@ -72,7 +75,7 @@ export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, t
 
   $('#f-tin').addEventListener('input', e => {
     const x = e.target; if (!x.name) return; const homNayCu = TL.homNay(D.meta.lang); D.meta[x.name] = x.type === 'checkbox' ? x.checked : x.value;
-    if (x.name === 'lang' && D.meta.date === homNayCu) { D.meta.date = TL.homNay(x.value); veTin(); } if (['fThan', 'fMuc', 'kieu', 'lang'].includes(x.name)) veTin(); if (x.name === 'dauCheo') $('#o-dau').hidden = !x.value; if (x.name === 'khung') $('#ky').hidden = !x.checked; capTen(); doiRoi();
+    if (x.name === 'lang' && D.meta.date === homNayCu) { D.meta.date = TL.homNay(x.value); veTin(); } if (['fThan', 'fMuc', 'kieu', 'lang'].includes(x.name)) veTin(); veNhom(); if (x.name === 'dauCheo') $('#o-dau').hidden = !x.value; if (x.name === 'khung') $('#ky').hidden = !x.checked; capTen(); doiRoi();
   });
   $('#b-ls').onclick = () => { const L = D.meta.lichSu; L.push([`${L.length + 1}.0`, TL.homNay(D.meta.lang), L.length ? '' : BAN_DAU[D.meta.lang], D.meta.author]); veTin(); doiRoi(); };
   $('#b-bq').onclick = () => { D.meta.banQuyen = `© {year} ${D.meta.dept ? '{dept}' : D.meta.author ? '{author}' : ''}`.trim() + '. All rights reserved.'; veTin(); doiRoi(); };

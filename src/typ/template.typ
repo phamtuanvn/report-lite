@@ -210,7 +210,7 @@
   if hai or not bia and lich-su.len() < 12 { place(top + center, scope: "parent", float: true, clearance: 7mm, block(width: 100%, align(left, dau-trang))) } else { dau-trang }
   {
     set par(first-line-indent: 0pt, justify: false)
-    if muc-luc { outline(title: t.muc-luc, depth: 3, indent: 1em); if bia { pagebreak() } else { v(2mm) } }
+    if muc-luc { context if query(heading.where(outlined: true)).len() > 0 { outline(title: t.muc-luc, depth: 3, indent: 1em); if not bia { v(2mm) } }; if bia { pagebreak(weak: true) } }
   }
   body
   if soat { soat-rong(if ieee { (210mm - 2 * 14.3mm - 4.3mm) / 2 } else if hai { (210mm - 2 * 18mm - 7mm) / 2 } else { 210mm - 2 * 24mm }) }

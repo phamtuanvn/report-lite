@@ -7,7 +7,8 @@ export const nutBt = (n, title, onclick, them = '') => el('button', { type: 'but
 
 let henToast;
 export const bao = s => { const t = $('#toast'); t.textContent = s; t.classList.add('hien'); clearTimeout(henToast); henToast = setTimeout(() => t.classList.remove('hien'), 3200); };
-export const hoi = (chu, co = 'Đồng ý') => new Promise(r => {
-  const h = $('#h-hoi'); $('#hoi-chu').textContent = chu; $('#hoi-co').textContent = co; let kq = false;
-  $('#hoi-co').onclick = () => { kq = true; h.close(); }; $('#hoi-ko').onclick = () => h.close(); h.onclose = () => r(kq); h.showModal();
+// Hộp hỏi: trả true, false, hoặc 'khac' nếu bấm nút thứ ba. an: việc không làm mất gì, nút làm được chọn sẵn; không thì chọn sẵn nút Thôi để lỡ nhấn Enter cũng không sao
+export const hoi = (chu, co = 'Đồng ý', { an = false, khac = '' } = {}) => new Promise(r => {
+  const h = $('#h-hoi'), nCo = $('#hoi-co'), nKhac = $('#hoi-khac'); $('#hoi-chu').textContent = chu; nCo.textContent = co; nCo.className = an ? 'chinh' : 'nguy'; nKhac.textContent = khac; nKhac.hidden = !khac; let kq = false;
+  nCo.onclick = () => { kq = true; h.close(); }; nKhac.onclick = () => { kq = 'khac'; h.close(); }; $('#hoi-ko').onclick = () => h.close(); h.onclose = () => r(kq); h.showModal(); (an ? nCo : $('#hoi-ko')).focus();
 });

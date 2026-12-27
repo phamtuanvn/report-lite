@@ -17,8 +17,6 @@
 'Cả bài: ' ⇒ 'Whole report: '
 'Công thức chưa đúng' ⇒ 'This equation is not valid yet'
 'Report mới' ⇒ 'New report'
-'Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?' ⇒ 'The open report has unsaved changes. Discard them?'
-'Bỏ thay đổi' ⇒ 'Discard changes'
 'Đã lưu' ⇒ 'Saved'
 'Chưa lưu được: ' ⇒ 'Could not save: '
 Dung lai: typst ⇒ To rebuild: typst
@@ -265,7 +263,6 @@ regexp: 'regex' ⇒ regexp: 'regex'
 'Mở lại' ⇒ 'Reopen'
 'Đã xong' ⇒ 'Resolve'
 'Góp ý này đã có người trả lời. Vẫn xoá?' ⇒ 'This comment has replies. Delete it anyway?'
-'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút dưới đây.' ⇒ 'No comments yet. Select some text in the report, then click the button below.'
 `Còn ${con} góp ý chưa xong` ⇒ `Open comments: ${con}`
 'Đã xong hết góp ý' ⇒ 'All comments resolved'
 'Đã giữ bản gốc trong file. Giờ sửa và góp ý thẳng vào bài' ⇒ 'The original is kept in the file. You can now edit and comment'
@@ -277,6 +274,17 @@ regexp: 'regex' ⇒ regexp: 'regex'
 `Đã sửa ${ds.length} chỗ` ⇒ `Changes made: ${ds.length}`
 'Bài của bạn đã đổi sau khi gửi đi, nên các chỗ đó cũng nằm trong danh sách' ⇒ 'Your report changed after you sent it, so those places are listed too'
 'Trả lại' ⇒ 'Undo change'
+'Report đang mở có thay đổi chưa lưu.' ⇒ 'The open report has unsaved changes.'
+'Không lưu' ⇒ "Don't save"
+`Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `Changes not reviewed yet: ${con}. The full PDF prints the text as it is now.`
+So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì được mở ra để bạn duyệt từng chỗ, lưu thì vẫn ghi vào file của bạn. ⇒ Is “${f.name}” older or newer than the open report? A newer version opens for you to review each change, and saving still writes to your own file.
+'Bản mới hơn' ⇒ 'Newer'
+'Bản cũ hơn' ⇒ 'Older'
+'đã sửa' ⇒ 'customized'
+'Thôi duyệt' ⇒ 'Stop reviewing changes'
+'Duyệt các chỗ sửa' ⇒ 'Accept or reject changes…'
+'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'No comments yet. Select some text, then click Comment in the toolbar.'
+`Đã xong (${roi.length})` ⇒ `Resolved (${roi.length})`
 
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
@@ -454,18 +462,11 @@ Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì s�
 Tiêu đề hai dòng ⇒ Two-row header
 Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ An empty cell in the first row joins the cell on its left, one in the second row joins the cell above
 Đặt trên trang ngang ⇒ Put on a landscape page
-Bài đang mở là bản mới. Chọn một bản cũ để xem đã đổi gì, giữ hay bỏ từng chỗ. ⇒ The open report is the new version. Choose an old one to see what changed, then keep or undo each change.
-So với file cũ… ⇒ Compare with an old file…
 So với lần lưu trước ⇒ Compare with the last save
-Người khác gửi lại bản đã sửa ⇒ Someone sent back an edited copy
-Bản của họ được mở ra để bạn duyệt. Duyệt xong bấm Lưu thì ghi vào file của bạn. ⇒ Their copy opens for you to review. Saving afterwards writes to your own file.
-Mở bản đã sửa… ⇒ Open the edited copy…
 Giữ mọi chỗ đã đổi ⇒ Keep every change
 Nhận hết ⇒ Accept all
 Trả phần chữ về bản cũ. Ctrl+Z để quay lại ⇒ Put the old text back. Ctrl+Z to undo
 Bỏ hết ⇒ Reject all
-Gửi người không dùng tool này ⇒ For people without this tool
-PDF đánh dấu thay đổi… ⇒ PDF with changes marked…
 Chữ thêm màu xanh gạch chân, chữ bỏ màu đỏ gạch ngang. ⇒ Added text is blue and underlined, removed text is red and struck through.
 Thôi so ⇒ Stop comparing
 Góp ý, xem chỗ đã sửa, so với bản cũ ⇒ Comment, see changes, compare with an old version
@@ -473,13 +474,17 @@ Review ⇒ Review
 Tên của bạn ⇒ Your name
 Tool giữ bản gốc trong file, bạn sửa và góp ý thẳng vào bài. Người nhận mở file là thấy từng chỗ. ⇒ The app keeps the original in the file while you edit and comment. Whoever opens the file sees every change.
 Bắt đầu review ⇒ Start review
-Sửa bài và ghi góp ý. Chỗ mình sửa có thể trả lại chữ cũ ⇒ Edit and comment. You can undo any of your changes
-Người góp ý ⇒ Reviewer
-Nhận hoặc bỏ từng chỗ người khác sửa ⇒ Accept or reject each change others made
 Góp ý ⇒ Comments
-Góp ý chỗ đang chọn ⇒ Comment on selection
 Chỗ đã sửa ⇒ Changes
 Hiện chữ cũ trong ô soạn ⇒ Show old text in the editor
 So với bản khác ⇒ Compare with another version
 Kết thúc review ⇒ End review
 Góp ý chỗ đang chọn (Ctrl+Alt+M) ⇒ Comment on selection (Ctrl+Alt+M)
+Font, cỡ chữ ⇒ Fonts and size
+Tên của bạn: ⇒ Your name:
+Đổi ⇒ Change
+Chọn một bản cũ để xem đã đổi gì, hoặc bản người khác gửi lại để duyệt từng chỗ. ⇒ Choose an older version to see what changed, or a copy someone sent back to review each change.
+So với file khác… ⇒ Compare with another file…
+Gửi cho người không dùng tool này: bấm Xuất PDF, chọn PDF đánh dấu thay đổi. ⇒ For people without this tool: click Export PDF and choose PDF with changes marked.
+PDF đánh dấu thay đổi ⇒ PDF with changes marked
+<span>Góp ý ⇒ Comment

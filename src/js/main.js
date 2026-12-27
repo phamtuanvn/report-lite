@@ -74,7 +74,7 @@ async function nap(d, { luu = null, sua = false } = {}) { // chuẩn bị xong h
   SO.tat(); doiBai(d); tepLuu = luu; AI.quen(); hinhXL.clear(); for (const [n, x] of xl) hinhXL.set(n, x);
   S.nap(D.text); D.text = S.lay(); hienLoi([]); lanDau = true; RV.nap(); if (D.review && B.tab() !== 'so') B.moTab('so'); B.veBang(); capTen(); sua ? danhDauSua() : danhDauLuu(); N.ghi(); E.hen(0);
 }
-const boDuoc = async () => !daSua || hoi('Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?', 'Bỏ thay đổi');
+const boDuoc = async () => !daSua || (async () => { const k = await hoi('Report đang mở có thay đổi chưa lưu.', 'Lưu', { an: true, khac: 'Không lưu' }); return k === 'khac' || k && !!await luu(); })();
 const LOAIF = [{ description: 'Report Lite', accept: { 'application/json': ['.json'] } }];
 const taiVe = (b, ten) => { const a = el('a', { href: URL.createObjectURL(b), download: ten }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
 let hangKem = Promise.resolve(), thoiKem = null; // thoiKem: file report mà người dùng đã bấm thôi, khỏi hỏi lại mỗi lần lưu
@@ -83,7 +83,7 @@ async function ghiKem(D, tep) { // file report đã lưu xong; phần này hỏn
   try {
     const ds = banSao(D, tep.name); let tm = await timThuMuc(tep), chu = `Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó.`;
     while (!tm) { // hỏi bằng nút bấm, vì trình duyệt chỉ mở hộp chọn thư mục ngay sau một lần bấm
-      if (!await hoi(chu, 'Chọn thư mục')) { thoiKem = tep; return bao('Đã lưu report, không kèm chữ và hình'); }
+      if (!await hoi(chu, 'Chọn thư mục', { an: true })) { thoiKem = tep; return bao('Đã lưu report, không kèm chữ và hình'); }
       try { tm = await chonThuMuc(tep); chu = `Thư mục vừa chọn không chứa ${tep.name}. Chọn lại?`; } catch (e) { if (e.name !== 'AbortError') throw e; }
     }
     await ghiBanSao(tm, tep.name, ds); bao(`Đã lưu, kèm ${ten}`);
@@ -136,7 +136,7 @@ async function xuatISSCC() { // tên file không chứa tiêu đề hay số tà
   try { for (const [phan, t] of ds) { const b = await dungPDF({ phan }); if (!b) return; if (tm) await viet(await tm.getFileHandle(t, { create: true }), b); else taiVe(b, t); } bao(`Đã lưu ${ds.map(x => x[1]).join(', ')}`); } catch (e) { bao('Chưa lưu được: ' + e.message); }
 }
 async function xuat(x) {
-  $('#h-pdf').close(); if (hongBai && x !== 'typ') return bao('Còn lỗi trong bài nên chưa xuất được PDF'); if (x === 'isscc') return xuatISSCC(); const ten = TL.tenFile(D);
+  $('#h-pdf').close(); if (x === 'so') return SO.xuatPDF(); if (hongBai && x !== 'typ') return bao('Còn lỗi trong bài nên chưa xuất được PDF'); if (x === 'isscc') return xuatISSCC(); const ten = TL.tenFile(D);
   if (x === 'typ') return luuRa(ten + '.zip', { description: 'ZIP', accept: { 'application/zip': ['.zip'] } }, async () => {
     const g = TL.sinh(D), t = { 'main.typ': g.main, 'refs.bib': g.tep['/refs.bib'], 'README.txt': 'Dung lai: typst compile --root . main.typ\nCan font: BIZ UDMincho, BIZ UDGothic, Tinos, Arimo, TeX Gyre Heros Cn, TeX Gyre Termes Math, DejaVu Sans Mono, Cousine, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro.\n' };
     t['THIRD-PARTY-LICENSES.txt'] = await giaiChu('d-giay-phep'); await E.cho(); const mau = E.tepMau(); for (const k in mau) t[k.slice(1)] = mau[k];
@@ -217,7 +217,7 @@ const X = taoXem($('#xem'), {
 });
 let henTro;
 const S = taoSoan($('#soan'), {
-  doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); RV.doiChu(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
+  doi(tuNap, c, tra) { D.text = S.lay(); thayDoi.push(c); RV.doiChu(c, tra); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
   tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), bamGopY: p => RV.bam(p), hinh: () => Object.keys(D.images),
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
@@ -267,7 +267,7 @@ for (const k of KEO) {
   k.addEventListener('scroll', () => { if (benKeo !== k) return; cancelAnimationFrame(khungKeo); khungKeo = requestAnimationFrame(keoTheo); });
 }
 const AI = taoTabAI({ S, dsLoi: () => dsLoi });
-const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, doiNhe, veLai: () => { B.veBang(); capTen(); } });
+const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, doiNhe, batDuyet: () => RV.batDuyet(), veLai: () => { B.veBang(); capTen(); } });
 const RV = taoReview({ S, SO, doiNhe, moTab: () => { if (B.tab() !== 'so') B.moTab('so'); } });
 const B = taoBang({ S, veAI: AI.veAI, veSo: () => { SO.veSo(); RV.ve(); }, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
 gacTK({ xongTK() { B.veBang(); doiRoi(); }, datBai: s => S.dat(s) });
@@ -297,8 +297,8 @@ $('#b-gp').onclick = async () => { $('#gp-chu').textContent = await giaiChu('d-g
 $('#c-troi').checked = !!cx.troi; $('#c-troi').onchange = e => nho({ troi: e.target.checked }); $('#b-hinh').onclick = () => $('#tep-hinh').click();
 $('#tep-hinh').onchange = e => { themHinh([...e.target.files]); e.target.value = ''; }; $('#tep-mo').onchange = e => { moTep(e.target.files[0]); e.target.value = ''; };
 $('#b-tk-nb').onclick = () => moTK('noibo'); $('#b-tk-web').onclick = () => moTK('web'); $('#b-tk-bib').onclick = () => moBib();
-$('#b-moi').onclick = () => moMoi({ boDuoc, nap, luuRa, moTep }); $('#b-mo').onclick = mo; $('#b-luu').onclick = () => luu(); $('#b-luu-khac').onclick = () => luu(true);
-$('#b-pdf').onclick = () => { $('#x-isscc').hidden = D.meta.kieu !== 'isscc'; const m = D.meta, co = [m.dauCheo, m.chimChu, m.chimHinh].filter(Boolean); $('#pdf-dau').hidden = !co.length; $('#pdf-dau').textContent = `PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.`; $('#h-pdf').showModal(); }; $('#h-pdf').onclick = e => { const b = e.target.closest('[data-x]'); if (b) xuat(b.dataset.x); };
+$('#b-moi').onclick = () => moMoi({ boDuoc, luuRa, moTep, async nap(d) { await nap(d); if (B.tab() !== 'tin') B.moTab('tin'); $('#f-tin').elements.title.select(); } }); $('#b-mo').onclick = mo; $('#b-luu').onclick = () => luu(); $('#b-luu-khac').onclick = () => luu(true);
+$('#b-pdf').onclick = () => { $('#x-isscc').hidden = D.meta.kieu !== 'isscc'; const m = D.meta, co = [m.dauCheo, m.chimChu, m.chimHinh].filter(Boolean); $('#pdf-dau').hidden = !co.length; $('#pdf-dau').textContent = `PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.`; const con = SO.con(); $('#x-so').hidden = !SO.coDoi(); $('#pdf-so').hidden = !con; $('#pdf-so').textContent = `Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.`; $('#h-pdf').showModal(); }; $('#h-pdf').onclick = e => { const b = e.target.closest('[data-x]'); if (b) xuat(b.dataset.x); };
 $$('[data-dong]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 $('#z-tru').onclick = () => X.phong(X.zoom() / 1.15); $('#z-cong').onclick = () => X.phong(X.zoom() * 1.15); $('#z-vua').onclick = () => X.phong(1);
 addEventListener('keydown', e => {
@@ -323,6 +323,9 @@ function gacVach(vach, bat, veCu) { // bat(): gọi lúc bắt đầu kéo, tr�
 }
 gacVach($('#vach'), () => { const t = $('#trai'), x0 = t.getBoundingClientRect().left, tong = t.offsetWidth + $('#phai').offsetWidth; return x => chia(Math.min(tong - 240, Math.max(260, x - x0)) / tong); }, () => chia(.5));
 gacVach($('#vach-bang'), () => { const x0 = $('#bang').getBoundingClientRect().left; return x => { rongBang(x - x0); rongBang($('#bang').offsetWidth); }; }, () => rongBang(null)); // nhớ bề rộng thật sau khi style.css đã kẹp
+
+// Trợ giúp: mục đầu để mở, các mục sau gấp lại
+for (const h of $$('#giup > h3').slice(1)) { const d = el('details', { className: 'nhom' }, el('summary', {}, ...h.childNodes)); h.before(d); for (let x = h.nextSibling; x && x.nodeName !== 'H3' && x.id !== 'phien-ban'; x = h.nextSibling) d.append(x); h.remove(); }
 
 window.__rl = { hop: (cu, tho) => (tho ? hopTho : hopBai)(cu, D), lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hinhXL, NGHI: E.NGHI, goi: E.goi, get thay() { return E.thay; }, lan: 0 }; // móc cho test
 (async () => {

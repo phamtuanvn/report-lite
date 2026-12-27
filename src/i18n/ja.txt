@@ -16,8 +16,6 @@
 'Cả bài: ' ⇒ '報告書全体: '
 'Công thức chưa đúng' ⇒ '数式に誤りがあります'
 'Report mới' ⇒ '新しい報告書'
-'Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?' ⇒ '開いている報告書に未保存の変更があります。変更を破棄しますか？'
-'Bỏ thay đổi' ⇒ '変更を破棄'
 'Đã lưu' ⇒ '保存しました'
 'Chưa lưu được: ' ⇒ '保存できませんでした: '
 Dung lai: typst ⇒ 再ビルド: typst
@@ -264,7 +262,6 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 'Mở lại' ⇒ '再開'
 'Đã xong' ⇒ '解決済みにする'
 'Góp ý này đã có người trả lời. Vẫn xoá?' ⇒ 'このコメントには返信があります。削除しますか？'
-'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút dưới đây.' ⇒ 'コメントはまだありません。本文の一部を選択して、下のボタンを押してください。'
 `Còn ${con} góp ý chưa xong` ⇒ `未解決のコメント: ${con} 件`
 'Đã xong hết góp ý' ⇒ 'コメントはすべて解決済みです'
 'Đã giữ bản gốc trong file. Giờ sửa và góp ý thẳng vào bài' ⇒ '原文をファイルに保管しました。本文を直接修正し、コメントを付けられます'
@@ -276,6 +273,17 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 `Đã sửa ${ds.length} chỗ` ⇒ `変更した箇所: ${ds.length} 件`
 'Bài của bạn đã đổi sau khi gửi đi, nên các chỗ đó cũng nằm trong danh sách' ⇒ '送付後に自分の報告書も変更されているため、その箇所も一覧に含まれます'
 'Trả lại' ⇒ '元に戻す'
+'Report đang mở có thay đổi chưa lưu.' ⇒ '開いている報告書に未保存の変更があります。'
+'Không lưu' ⇒ '保存しない'
+`Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `未確認の変更が ${con} 件あります。通常の PDF は現在の本文のまま出力されます。`
+So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì được mở ra để bạn duyệt từng chỗ, lưu thì vẫn ghi vào file của bạn. ⇒ 「${f.name}」は、開いている報告書より古い版ですか、新しい版ですか？ 新しい版の場合は、開いて変更を 1 か所ずつ確認できます。保存先は自分のファイルのままです。
+'Bản mới hơn' ⇒ '新しい版'
+'Bản cũ hơn' ⇒ '古い版'
+'đã sửa' ⇒ '変更あり'
+'Thôi duyệt' ⇒ '変更の確認をやめる'
+'Duyệt các chỗ sửa' ⇒ '変更を承認・却下…'
+'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'コメントはまだありません。本文の一部を選択し、ツールバーの「コメント」を押してください。'
+`Đã xong (${roi.length})` ⇒ `解決済み (${roi.length})`
 
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
@@ -453,18 +461,11 @@ Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì s�
 Tiêu đề hai dòng ⇒ 見出しを 2 行にする
 Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ 1 行目の空のセルは左のセルと、2 行目の空のセルは上のセルと結合されます
 Đặt trên trang ngang ⇒ 横向きのページに置く
-Bài đang mở là bản mới. Chọn một bản cũ để xem đã đổi gì, giữ hay bỏ từng chỗ. ⇒ 開いている報告書を新版とします。旧版を選ぶと変更箇所が表示され、1 か所ずつ承認または却下できます。
-So với file cũ… ⇒ 旧版のファイルと比較…
 So với lần lưu trước ⇒ 前回保存した版と比較
-Người khác gửi lại bản đã sửa ⇒ 修正版を受け取ったとき
-Bản của họ được mở ra để bạn duyệt. Duyệt xong bấm Lưu thì ghi vào file của bạn. ⇒ 修正版を開いて内容を確認します。確認後に保存すると、自分のファイルに書き込まれます。
-Mở bản đã sửa… ⇒ 修正版を開く…
 Giữ mọi chỗ đã đổi ⇒ すべての変更を残す
 Nhận hết ⇒ すべて承認
 Trả phần chữ về bản cũ. Ctrl+Z để quay lại ⇒ 本文を旧版に戻します。Ctrl+Z で取り消せます
 Bỏ hết ⇒ すべて却下
-Gửi người không dùng tool này ⇒ このツールを使わない人へ送る
-PDF đánh dấu thay đổi… ⇒ 変更箇所付き PDF…
 Chữ thêm màu xanh gạch chân, chữ bỏ màu đỏ gạch ngang. ⇒ 追加した文字は青の下線、削除した文字は赤の取り消し線で示します。
 Thôi so ⇒ 比較を終了
 Góp ý, xem chỗ đã sửa, so với bản cũ ⇒ コメント、変更箇所の確認、旧版との比較
@@ -472,13 +473,17 @@ Review ⇒ レビュー
 Tên của bạn ⇒ お名前
 Tool giữ bản gốc trong file, bạn sửa và góp ý thẳng vào bài. Người nhận mở file là thấy từng chỗ. ⇒ 原文をファイル内に保管したまま、本文を直接修正し、コメントを付けられます。受け取った人はファイルを開くだけで、変更箇所をすべて確認できます。
 Bắt đầu review ⇒ レビューを開始
-Sửa bài và ghi góp ý. Chỗ mình sửa có thể trả lại chữ cũ ⇒ 本文の修正とコメント。自分の変更は元に戻せます
-Người góp ý ⇒ レビュー担当
-Nhận hoặc bỏ từng chỗ người khác sửa ⇒ 他の人の変更を 1 か所ずつ承認または却下
 Góp ý ⇒ コメント
-Góp ý chỗ đang chọn ⇒ 選択箇所にコメント
 Chỗ đã sửa ⇒ 変更箇所
 Hiện chữ cũ trong ô soạn ⇒ 編集欄に元の文章を表示
 So với bản khác ⇒ 別の版と比較
 Kết thúc review ⇒ レビューを終了
 Góp ý chỗ đang chọn (Ctrl+Alt+M) ⇒ 選択箇所にコメント (Ctrl+Alt+M)
+Font, cỡ chữ ⇒ フォントと文字サイズ
+Tên của bạn: ⇒ お名前：
+Đổi ⇒ 変更
+Chọn một bản cũ để xem đã đổi gì, hoặc bản người khác gửi lại để duyệt từng chỗ. ⇒ 旧版を選ぶと変更箇所を確認でき、返送された修正版を選ぶと変更を 1 か所ずつ確認できます。
+So với file khác… ⇒ 別のファイルと比較…
+Gửi cho người không dùng tool này: bấm Xuất PDF, chọn PDF đánh dấu thay đổi. ⇒ このツールを使わない人に送るときは、「PDF 書き出し」から変更箇所付き PDF を選んでください。
+PDF đánh dấu thay đổi ⇒ 変更箇所付き PDF
+<span>Góp ý ⇒ コメント
