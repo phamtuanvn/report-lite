@@ -75,7 +75,7 @@
 #let bao-cao(
   kieu: "mot",
   title: "", subtitle: "", author: "", dept: "", date: "", id: "", mat: "",
-  lang: "ja", font-than: "times", font-muc: "arial", co: "thuong", muc-luc: true, bia: false,
+  lang: "ja", font-than: "times", font-muc: "arial", rieng: (:), co: "thuong", muc-luc: true, bia: false,
   khung: false, duyet: "", kiem: "", lich-su: (), ngoai: false, nop: false, noibo: (), dau-trang: none, chan-trang: none, dau: (cheo: "", mau: "do", dam: "vua", chim: "", hinh: ""), ban-quyen: "", nam: "", soat: false, body,
 ) = {
   if kieu == "isscc" { return isscc(title: title, ngoai: ngoai, noibo: noibo, nop: nop, tren: lop-tren(dau, (title: title, no: id, date: date, author: "", dept: "", rev: "", conf: mat, year: nam)), duoi: lop-duoi(dau), [#par[*#title*]\[Placeholder for Author List\]\ \[Placeholder for Affiliations\]
@@ -88,10 +88,15 @@
   // Tiếng Nhật: dấu câu như “ ” … lấy từ font Nhật. Ngôn ngữ khác: font Latin trước, font Nhật chỉ cho chữ Nhật
   // du: font thay cho chữ Hy Lạp mà latin không có (Ω, Δ…), không thì chúng lấy từ font Nhật và rộng cả ô
   let ghep = (latin, du, nhat) => if ja { ((name: latin, covers: "latin-in-cjk"), nhat, latin, du) } else { (latin, du, nhat) }
-  let ho = (nhat, x) => ghep((times: "Tinos", arial: "Arimo", hep: "TeX Gyre Heros", plexs: "IBM Plex Serif", plex: "IBM Plex Sans", bvn: "Be Vietnam Pro").at(x), if x in ("times", "plexs") { "Tinos" } else { "Arimo" }, nhat) // hep: cùng bề rộng chữ với Arial Narrow
-  let than = ho(if font-than in ("times", "plexs") { "BIZ UDMincho" } else { "BIZ UDGothic" }, font-than)
+  // rieng: font người dùng tự thêm. Font đó có chữ Nhật thì chữ Nhật và dấu câu cũng lấy từ nó
+  let co-chan = x => x in ("times", "plexs") or rieng.at(x, default: (chan: false)).chan
+  // Font đó thiếu ế, ữ… thì Typst tách dấu ra khỏi chữ chứ không đổi font, nên phải nói rõ là chữ tiếng Việt lấy từ font có sẵn. Trong report tiếng Nhật, dấu câu vẫn lấy từ font Nhật (như latin-in-cjk)
+  let tru(ten, them) = (name: ten, covers: regex("[^\u{1ea0}-\u{1ef9}ĂăĐđĨĩŨũƠơƯư" + them + "]"))
+  let ho = (nhat, x) => { let f = rieng.at(x, default: (ten: "Arimo", ja: false, vi: true)); let du = if co-chan(x) { "Tinos" } else { "Arimo" }; let ten = if f.vi { f.ten } else { tru(f.ten, "") }
+    if f.ja { (ten, du, nhat) } else if ja and not f.vi { (tru(f.ten, "\u{b7}\u{2013}\u{2014}\u{2018}\u{2019}\u{201c}\u{201d}\u{2025}-\u{2027}"), tru(nhat, ""), du) } else { ghep((times: "Tinos", arial: "Arimo", hep: "TeX Gyre Heros", plexs: "IBM Plex Serif", plex: "IBM Plex Sans", bvn: "Be Vietnam Pro").at(x, default: ten), du, nhat) } } // hep: cùng bề rộng chữ với Arial Narrow
+  let than = ho(if co-chan(font-than) { "BIZ UDMincho" } else { "BIZ UDGothic" }, font-than)
   // chú thích, đầu trang, chữ đậm: theo font tiêu đề mục, trừ khi đó là font có chân thì dùng font không chân đi cùng. Cỡ 13 thì giữ đúng font đã chọn, vì văn bản kiểu đó dùng Times cả bài
-  let goth = if ieee { than } else { ho(if to and font-muc in ("times", "plexs") { "BIZ UDMincho" } else { "BIZ UDGothic" }, if to { font-muc } else { (times: "arial", plexs: "plex").at(font-muc, default: font-muc) }) }
+  let goth = if ieee { than } else { ho(if to and co-chan(font-muc) { "BIZ UDMincho" } else { "BIZ UDGothic" }, if to { font-muc } else { (times: "arial", plexs: "plex").at(font-muc, default: font-muc) }) }
   let muc = ho("BIZ UDGothic", font-muc)
   let muc-dc = (title: title, no: id, date: date, author: author, dept: dept, year: nam, rev: if lich-su.len() > 0 { lich-su.last().first() } else { "" }, conf: if mat != "" { text(fill: rgb("#b91c1c"), weight: "bold", mat) } else { "" })
   set document(title: title, author: if author == "" { () } else { author })
@@ -137,7 +142,7 @@
   show regex("[○◎●△▲□■◇◆☆★]"): set text(font: "BIZ UDGothic") // dấu chấm điểm kiểu Nhật: đủ một ô chữ, không lấy từ font Latin
   // Dấu ： ； nằm giữa ô chữ, mà Typst ép dòng thì chỉ cắt bên phải nên dính vào chữ sau: đóng hộp để không bị ép. \u{2060}: không cho đứng đầu dòng
   show regex("[：；]"): it => if ja { "\u{2060}" + box(width: 1em, align(left, it)) } else { it }
-  show regex("\d–\d"): it => if ja { text(font: if font-than in ("times", "plexs") { "Tinos" } else { "Arimo" }, it) } else { it } // 28–31: gạch của font Nhật ngắn và cao
+  show regex("\d–\d"): it => if ja { text(font: if co-chan(font-than) { "Tinos" } else { "Arimo" }, it) } else { it } // 28–31: gạch của font Nhật ngắn và cao
   show raw.where(block: true): set par(leading: .65em)
   show raw.where(block: true): block.with(fill: luma(246), inset: 8pt, radius: 2pt, width: 100%)
   set list(indent: 1em); set enum(indent: 1em)

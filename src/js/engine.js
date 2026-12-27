@@ -9,7 +9,8 @@ export const giaiChu = async id => new TextDecoder().decode(await giai(id));
 
 // tt(s): ghi dòng trạng thái; hinh: Map tên hình → { dat }; dangGo(): đang gõ dở bằng IME;
 // dungMot(gui): dựng một lần rồi vẽ, trả kết quả của worker, hoặc null nếu bài đã đổi thành bài khác
-export function taoEngine({ tt, hinh, dangGo, dungMot }) {
+// layFont(): font người dùng tự thêm, đọc lại mỗi lần mở engine
+export function taoEngine({ tt, hinh, dangGo, dungMot, layFont }) {
   let May = null, so = 0, ok = false, tepMau, cuoi = null; // cuoi: bài dựng lần cuối, để dựng nóng engine dự bị
   let ngung = false; // engine hỏng liên tiếp nên thôi; lần dựng hay lần xuất kế tiếp thì thử lại
   function moMay() { // một worker cùng những gì nó đang giữ
@@ -27,8 +28,9 @@ export function taoEngine({ tt, hinh, dangGo, dungMot }) {
   async function napMay(M) {
     const [compiler, renderer] = await Promise.all([giai('d-compiler'), giai('d-renderer')]);
     const fonts = await Promise.all([...document.querySelectorAll('script[id^="d-font-"]')].map(x => giai(x.id)));
+    let rieng = []; try { rieng = await layFont(); } catch (e) { console.warn(e); }
     if (!tepMau) { const t = JSON.parse(await giaiChu('d-tep')); for (const k in t) if (t[k].b64) t[k] = b64(t[k].b64); tepMau = t; }
-    const k = await M.goi({ viec: 'khoi-dong', compiler, renderer, fonts, tep: tepMau }, [compiler.buffer, renderer.buffer, ...fonts.map(f => f.buffer)]); if (k.hong) throw new Error(k.hong);
+    const k = await M.goi({ viec: 'khoi-dong', compiler, renderer, fonts, rieng, tep: tepMau }, [compiler.buffer, renderer.buffer, ...fonts.map(f => f.buffer), ...rieng.map(f => f.data.buffer)]); if (k.hong) throw new Error(k.hong);
   }
   const goi = (...a) => May.goi(...a), gui = (m, g) => { if (m.viec === 'dung') cuoi = g; return May.gui(m, g); };
   async function khoiDong() {

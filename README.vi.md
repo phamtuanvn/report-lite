@@ -25,7 +25,7 @@ Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](exampl
 - Bố cục 1 cột (báo cáo) hoặc 2 cột: tiếng Anh, tiếng Việt theo kiểu IEEE journal, tiếng Nhật theo bài 2段組 của học hội.
 - Bản thảo ISSCC theo quy định 2027: hình tự dồn về trang 6 ô, có trang tự kiểm giới hạn, xuất đúng 2 PDF để nộp. Quy định đổi thì sửa `src/typ/isscc.typ`, riêng giới hạn số ký tự ở `src/js/model.js`.
 - Viết cùng AI chat: tab AI soạn lời nhắc kèm hướng dẫn cú pháp (`src/ai-guide.md`), nhận câu trả lời dán về và đổi Markdown, LaTeX sang cú pháp của tool. Tool không tự gọi mạng.
-- Font chọn riêng cho thân bài và tiêu đề: Times, Arial, Arial Narrow, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro, đều đủ dấu tiếng Việt. Bố cục 1 cột có thêm cỡ 13 pt, giãn dòng 1.5.
+- Font chọn riêng cho thân bài và tiêu đề: Times, Arial, Arial Narrow, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro, đều đủ dấu tiếng Việt. Thêm được font riêng từ file TTF, OTF, TTC; font thêm vào chỉ lưu trong trình duyệt, không kèm trong file report. Bố cục 1 cột có thêm cỡ 13 pt, giãn dòng 1.5.
 - Đầu trang, chân trang đặt được 3 ô trái, giữa, phải.
 - Đóng dấu chéo cả trang (DRAFT, 執筆中…), watermark bằng chữ lặp hoặc hình, dòng bản quyền ở chân trang. 2 PDF nộp ISSCC không bao giờ có dấu.
 - Review ngay trong file: người góp ý sửa thẳng và ghi góp ý, người viết nhận hoặc bỏ từng chỗ, trả lời góp ý.
@@ -79,6 +79,7 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/js/templates.js` | Mẫu riêng của người dùng |
 | `src/js/sidecar.js` | Thư mục `.files` sinh kèm khi lưu |
 | `src/js/figures.js`, `dom.js` | Đọc và xử lý hình; hàm nhỏ dựng giao diện |
+| `src/js/fonts.js` | Font người dùng tự thêm, giữ trong trình duyệt |
 | `src/js/lastdir.js` | Nhớ thư mục dùng lần cuối cho hộp mở, lưu, xuất |
 | `src/js/preview.js`, `editor.js`, `equation.js` | Trang xem, ô soạn, hộp công thức |
 | `src/js/main.js` | Ghép lại: dựng trang, mở lưu xuất, bảng số liệu, nút và phím |

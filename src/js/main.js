@@ -3,6 +3,7 @@ import { D, doiBai, hinhXL, coKhoa, khoaMoi, CT } from './doc.js';
 import { taoSoan, trongToan } from './editor.js';
 import { taoXem } from './preview.js';
 import { khopMoc, noiSuy } from './sync.js';
+import { docFont, layFont, themFont, xoaFont } from './fonts.js';
 import { chonCho, guiTep, nhanTep } from './lastdir.js';
 import { taoCongThuc } from './equation.js';
 import { zip } from './zip.js';
@@ -28,7 +29,7 @@ let tepLuu = null, daSua = false;
 
 // ---------- dựng trang ----------
 const tt = s => { $('#tt').textContent = s; };
-const E = taoEngine({ tt, hinh: hinhXL, dangGo: () => S.dangGo(), dungMot });
+const E = taoEngine({ tt, hinh: hinhXL, dangGo: () => S.dangGo(), dungMot, layFont });
 let lanDau = true, canVe = false, hongBai = false, choChon = false; // canVe: trang đang cũ hơn bài; choChon: bài có lỗi nhưng đang chọn dở trong danh sách gợi ý, nên chưa báo
 const tuDung = () => { if (cx.tay) { canVe = true; $('#b-dung').classList.add('cho'); } else E.hen(); }; // cx.tay: chỉ dựng khi bấm
 let thayDoi = []; // các chỗ gõ thêm từ lúc bắt đầu dựng, để vị trí lỗi trỏ đúng chỗ
@@ -41,7 +42,7 @@ async function dungMot(gui) {
   hongBai = !k.duoc; $('#xem').classList.toggle('cu', hongBai); $('#b-dung').classList.remove('cho'); canVe = !k.ve;
   if (k.duoc && !k.ve) tt('');
   else if (k.duoc) {
-    const v = X.ve(k.ve), dich = $$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')), tran = [...TL.congThucTran(dich.find(h => h?.startsWith('rl-tran:')), chu), ...TL.bangTran(dich, chu)]; if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
+    const v = X.ve(k.ve), dich = $$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')), tran = [...TL.congThucTran(dich.find(h => h?.startsWith('rl-tran:')), chu), ...TL.bangTran(dich, chu), ...TL.fontThieu(bai.meta).map(f => ({ tu: null, den: null, loi: `Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin`, goc: `font not found: ${f}`, muc: 'warning', sua: null, noi: '' }))]; if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
     tt(g.soChu != null ? `Khoảng ${g.soChu.toLocaleString('en')} / ${g.soChuMax.toLocaleString('en')} ký tự` : ''); $('#so-trang').title = `dựng ${Math.round(k.ms)} ms`;
   } else tt(`${loi.length} lỗi`);
   window.__rl.lan = (window.__rl.lan || 0) + 1; return k;
@@ -146,7 +147,7 @@ async function xuatISSCC() { // tên file không chứa tiêu đề hay số tà
 async function xuat(x) {
   $('#h-pdf').close(); if (x === 'so') return SO.xuatPDF(); if (hongBai && x !== 'typ') return bao('Còn lỗi trong bài nên chưa xuất được PDF'); if (x === 'isscc') return xuatISSCC(); const ten = TL.tenFile(D);
   if (x === 'typ') return luuRa(ten + '.zip', { description: 'ZIP', accept: { 'application/zip': ['.zip'] } }, async () => {
-    const g = TL.sinh(D), t = { 'main.typ': g.main, 'refs.bib': g.tep['/refs.bib'], 'README.txt': 'Dung lai: typst compile --root . main.typ\nCan font: BIZ UDMincho, BIZ UDGothic, Tinos, Arimo, TeX Gyre Heros Cn, TeX Gyre Termes Math, DejaVu Sans Mono, Cousine, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro.\n' };
+    const g = TL.sinh(D), t = { 'main.typ': g.main, 'refs.bib': g.tep['/refs.bib'], 'README.txt': 'Dung lai: typst compile --root . main.typ\nCan font: BIZ UDMincho, BIZ UDGothic, Tinos, Arimo, TeX Gyre Heros Cn, TeX Gyre Termes Math, DejaVu Sans Mono, Cousine, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro' + [D.meta.fThan, D.meta.fMuc].map(TL.hoFont).filter((x, i, a) => x && a.indexOf(x) === i).map(x => ', ' + x).join('') + '.\n' };
     t['THIRD-PARTY-LICENSES.txt'] = await giaiChu('d-giay-phep'); await E.cho(); const mau = E.tepMau(); for (const k in mau) t[k.slice(1)] = mau[k];
     for (const [n, h] of hinhXL) t['images/' + n] = h.dat;
     return zip(t);
@@ -277,7 +278,15 @@ for (const k of KEO) {
 const AI = taoTabAI({ S, dsLoi: () => dsLoi });
 const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, doiNhe, batDuyet: () => RV.batDuyet(), veLai: () => { B.veBang(); capTen(); } });
 const RV = taoReview({ S, SO, doiNhe, moTab: () => { if (B.tab() !== 'so') B.moTab('so'); } });
-const B = taoBang({ S, veAI: AI.veAI, veSo: () => { SO.veSo(); RV.ve(); }, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
+const B = taoBang({ S, veAI: AI.veAI, veSo: () => { SO.veSo(); RV.ve(); }, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh, boFont });
+async function doiFont(f) { // thêm hay xoá font xong thì mở lại engine: Typst chỉ nhận font lúc khởi động
+  const b = $('#b-font'); if (b.disabled) return; b.disabled = true; try { await E.cho(); if (await f()) { tt('Đang nạp font…'); await E.khoiDong(); } } catch (e) { console.warn(e); bao(e.message || String(e)); } finally { b.disabled = false; B.veTin(); E.hen(0); }
+}
+const nhanFont = files => doiFont(async () => {
+  const { them, loi } = await themFont(files, async data => { const k = await E.goi({ viec: 'font', data }); if (k.hong) throw new Error(k.hong); return k; });
+  bao([them.length ? `Đã thêm font ${them.join(', ')}. Chọn ở ô font bên trên` : '', ...loi].filter(Boolean).join('\n')); return them.length;
+});
+function boFont(ids) { return doiFont(async () => { await xoaFont(ids); return true; }); }
 gacTK({ xongTK() { B.veBang(); doiRoi(); }, datBai: s => S.dat(s) });
 const C = taoCongThuc($('#h-ct'), { veThu, khoaMoi, coKhoa, chen({ s, rieng, nh, sua }) {
   if (sua) S.thay(sua.tu, sua.den, rieng ? `$ ${s} $` : `$${s}$`); else if (rieng) S.chenKhoi(`$ ${s} $ <${nh || khoaMoi('eq')}>`); else S.chen(`$${s}$`);
@@ -303,7 +312,7 @@ $$('input[list]').forEach(o => gacChon(o, 'Chọn mục có sẵn'));
 $('#f-tin').onsubmit = $('#f-tk').onsubmit = e => e.preventDefault();
 $('#b-gp').onclick = async () => { $('#gp-chu').textContent = await giaiChu('d-giay-phep'); $('#h-gp').showModal(); $('#gp-chu').scrollTop = 0; };
 $('#c-troi').checked = !!cx.troi; $('#c-troi').onchange = e => nho({ troi: e.target.checked }); $('#b-hinh').onclick = () => $('#tep-hinh').click();
-$('#tep-hinh').onchange = e => { themHinh([...e.target.files]); e.target.value = ''; }; $('#tep-mo').onchange = e => { moTep(e.target.files[0]); e.target.value = ''; };
+$('#tep-hinh').onchange = e => { themHinh([...e.target.files]); e.target.value = ''; }; $('#b-font').onclick = () => $('#tep-font').click(); $('#tep-font').onchange = e => { nhanFont([...e.target.files]); e.target.value = ''; }; $('#tep-mo').onchange = e => { moTep(e.target.files[0]); e.target.value = ''; };
 $('#b-tk-nb').onclick = () => moTK('noibo'); $('#b-tk-web').onclick = () => moTK('web'); $('#b-tk-bib').onclick = () => moBib();
 $('#b-moi').onclick = () => moMoi({ boDuoc, luuRa, moTep, async nap(d) { await nap(d); if (B.tab() !== 'tin') B.moTab('tin'); $('#f-tin').elements.title.select(); } }); $('#b-mo').onclick = mo; $('#b-luu').onclick = () => luu(); $('#b-luu-khac').onclick = () => luu(true);
 $('#b-pdf').onclick = () => { $('#x-isscc').hidden = D.meta.kieu !== 'isscc'; const m = D.meta, co = [m.dauCheo, m.chimChu, m.chimHinh].filter(Boolean); $('#pdf-dau').hidden = !co.length; $('#pdf-dau').textContent = `PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.`; const con = SO.con(); $('#x-so').hidden = !SO.coDoi(); $('#pdf-so').hidden = !con; $('#pdf-so').textContent = `Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.`; $('#h-pdf').showModal(); }; $('#h-pdf').onclick = e => { const b = e.target.closest('[data-x]'); if (b) xuat(b.dataset.x); };
@@ -338,7 +347,7 @@ for (const h of $$('#giup > h3').slice(1)) { const d = el('details', { className
 window.__rl = { hop: (cu, tho) => (tho ? hopTho : hopBai)(cu, D), lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hinhXL, NGHI: E.NGHI, goi: E.goi, get thay() { return E.thay; }, lan: 0 }; // móc cho test
 (async () => {
   try {
-    let d, sua = false, con = 0, loi;
+    let d, sua = false, con = 0, loi; try { await docFont(); } catch (e) { console.warn(e); }
     try { ({ d, sua, con, loi } = await N.doc()); } catch (e) { console.warn(e); }
     const coNhap = !!d; let doi = null; try { doi = JSON.parse(sessionStorage[DOI] || 'null'); delete sessionStorage[DOI]; } catch { /* bị chặn thì thôi */ }
     if (!d || doi && !sua && !doi.tep && d.text === (await baiMau(doi.cu)).text) d = await baiMau(TL.MAC); // còn nguyên bài mẫu thì đổi sang bài mẫu của ngôn ngữ mới

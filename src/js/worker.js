@@ -1,16 +1,20 @@
 import { createTypstCompiler, createTypstRenderer } from '@myriaddreamin/typst.ts';
+import { TypstFontResolverBuilder } from '@myriaddreamin/typst-ts-web-compiler';
 import { tachTrang } from './pages.js';
 import { loadFonts } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 for (const k of ['error', 'log', 'warn']) { const g = console[k]; console[k] = (...a) => { if (!/ProxyAccessModel|deprecated parameters/.test(String(a[0]))) g.apply(console, a); }; } // ồn vô hại của typst.ts
 let c, r; const enc = new TextEncoder(); const cho = Promise.resolve(); let hang = cho;
 const VEC = 0, PDF = 1;
 const nap = ({ dat = {}, bo = [] }) => { for (const k of bo) c.unmapShadow(k); for (const k in dat) c.mapShadow(k, typeof dat[k] === 'string' ? enc.encode(dat[k]) : dat[k]); };
+// Font người dùng thêm: chỉ khai thông tin, Typst cần tới mới lấy cả file. Font nào hỏng thì bỏ font đó, app vẫn mở được
+const napRieng = f => async (_, { builder }) => { try { await builder.add_lazy_font({ info: f.info, conditions: [{ t: 'Sha256', v: f.id }] }, () => f.data); } catch (e) { console.warn(e); } };
 async function xuLy(m) {
   if (m.viec === 'khoi-dong') {
-    c = createTypstCompiler(); await c.init({ getModule: () => ({ module_or_path: m.compiler }), beforeBuild: [loadFonts(m.fonts, { assets: false })] });
+    c = createTypstCompiler(); await c.init({ getModule: () => ({ module_or_path: m.compiler }), beforeBuild: [loadFonts(m.fonts, { assets: false }), ...m.rieng.map(napRieng)] });
     r = createTypstRenderer(); await r.init({ getModule: () => ({ module_or_path: m.renderer }) });
     nap({ dat: m.tep }); return {};
   }
+  if (m.viec === 'font') { const b = new TypstFontResolverBuilder(); try { const k = b.get_font_info(m.data); return { info: k.info, id: k.conditions[0].v }; } finally { b.free(); } }
   nap(m); const duong = m.duong || '/main.typ'; c.addSource(duong, m.main);
   const t0 = performance.now();
   const k = await c.compile({ mainFilePath: duong, format: m.viec === 'pdf' ? PDF : VEC, diagnostics: 'full' });

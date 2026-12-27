@@ -285,6 +285,20 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Duyệt các chỗ sửa' ⇒ 'Accept or reject changes…'
 'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'No comments yet. Select some text, then click Comment in the toolbar.'
 `Đã xong (${roi.length})` ⇒ `Resolved (${roi.length})`
+'Đang nạp font…' ⇒ 'Loading fonts…'
+`Đã thêm font ${them.join(', ')}. Chọn ở ô font bên trên` ⇒ `Font added: ${them.join(', ')}. Choose it in the font boxes above`
+`Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin` ⇒ `The font “${f}” is not on this computer, so the page uses the default font. Add it in the Info tab`
+`${h} (máy này chưa có)` ⇒ `${h} (not on this computer)`
+'chữ đậm' ⇒ 'bold'
+'chữ nghiêng' ⇒ 'italic'
+'dấu tiếng Việt' ⇒ 'Vietnamese letters'
+'Không có: ' ⇒ 'Missing: '
+'Xoá font' ⇒ 'Remove the font'
+`Font ${ten} đang dùng trong bài. Vẫn xoá?` ⇒ `The report uses the font ${ten}. Remove it anyway?`
+'không đọc được. Font cần là file TTF, OTF hoặc TTC' ⇒ 'cannot be read. Use a TTF, OTF or TTC file'
+'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại' ⇒ 'is a variable font, which Typst cannot use yet. Download the static version of the font and add that'
+`font ${san.family} đã có sẵn` ⇒ `the font ${san.family} is already built in`
+'không có chữ cái Latin' ⇒ 'has no Latin letters'
 
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
@@ -488,3 +502,5 @@ So với file khác… ⇒ Compare with another file…
 Gửi cho người không dùng tool này: bấm Xuất PDF, chọn PDF đánh dấu thay đổi. ⇒ For people without this tool: click Export PDF and choose PDF with changes marked.
 PDF đánh dấu thay đổi ⇒ PDF with changes marked
 <span>Góp ý ⇒ Comment
+Font chỉ lưu trong trình duyệt này, không kèm trong file report ⇒ The font is kept in this browser only and is not saved in the report file
+Thêm font từ máy… ⇒ Add a font file…

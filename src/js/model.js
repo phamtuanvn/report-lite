@@ -4,6 +4,24 @@ export const MAC = globalThis.document?.documentElement.lang || 'vi'; // report 
 export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '' });
 export const FONT = { times: 'Times', arial: 'Arial', hep: 'Arial Narrow', plexs: 'IBM Plex Serif', plex: 'IBM Plex Sans', bvn: 'Be Vietnam Pro' }; // tên trong code → tên hiện ra; tên trong file report ở fileformat.js; font thật ở ho trong template.typ
+// Font người dùng tự thêm (fonts.js): giá trị là 'custom:<họ font>', trong code và trong file report như nhau. RIENG: họ font → { ten, ids, chan, ja, vi, dam, nghieng }, chỉ có những font đang có trong trình duyệt này
+export const RIENG = new Map(), LA_RIENG = /^custom:(\S.{0,199})$/;
+export const hoFont = x => LA_RIENG.exec(x)?.[1], tenFont = x => FONT[x] ?? hoFont(x) ?? x;
+const CO_SAN = ['Tinos', 'Arimo', 'Cousine', 'BIZ UDMincho', 'BIZ UDGothic', 'Be Vietnam Pro', 'IBM Plex Sans', 'IBM Plex Serif', 'DejaVu Sans Mono', 'TeX Gyre Heros', 'TeX Gyre Heros Cn', 'TeX Gyre Termes Math'].map(x => x.toLowerCase());
+const VIET = String.fromCodePoint(0x103, 0x111, 0x1a1, 0x1b0, 0x1ea3, 0x1eb7, 0x1ed7, 0x1ef1, 0x1ef9, 0x110, 0x1ec4); // chữ có dấu, viết bằng mã vì bước dịch tìm chữ Việt trong code
+const fontDung = (x, thay) => hoFont(x) && !RIENG.has(hoFont(x)) ? thay : x;
+export const fontThieu = m => m.kieu === 'isscc' ? [] : [...new Set([m.fThan, m.kieu === 'hai' && m.lang !== 'ja' ? '' : m.fMuc].map(hoFont).filter(x => x && !RIENG.has(x)))];
+export const phuChu = (cov, chu) => [...chu].every(c => { let p = 0; const n = c.codePointAt(0); for (let i = 0; i < cov.length; i++) { p += cov[i]; if (n < p) return i % 2 === 1; } return false; }); // coverage của Typst: số mã bỏ qua, số mã có, xen nhau
+export function soatFont(info) { // lý do không nhận file font, hoặc ''
+  if (!info.length) return 'không đọc được. Font cần là file TTF, OTF hoặc TTC'; if (info.some(i => /VARIABLE/.test(i.flags))) return 'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại';
+  const san = info.find(i => CO_SAN.includes(i.family.toLowerCase())); if (san) return `font ${san.family} đã có sẵn`; if (!info.some(i => phuChu(i.coverage, 'AZaz09'))) return 'không có chữ cái Latin'; return '';
+}
+export function gomFont(ds) { // ds: [{ id, info }] → Map như RIENG
+  const ra = new Map(); for (const { id, info } of ds) for (const i of info) {
+    const f = ra.get(i.family) || { ten: i.family, ids: [], chan: false, ja: false, vi: false, dam: false, nghieng: false }; ra.set(i.family, f); if (!f.ids.includes(id)) f.ids.push(id);
+    f.chan ||= /\bSERIF/.test(i.flags); f.ja ||= phuChu(i.coverage, 'あア日本語'); f.vi ||= phuChu(i.coverage, VIET); f.dam ||= i.variant.weight >= 600; f.nghieng ||= i.variant.style !== 'normal';
+  } return ra;
+}
 export const BAN = 2; // số bản của định dạng file, chỉ khai ở đây
 export const moi = () => ({ format: 'report-lite', version: BAN, meta: META(), text: '', refs: [], images: {} });
 
@@ -16,7 +34,7 @@ export function docFile(s) {
   if (cu && !d.meta.fThan) [d.meta.fThan, d.meta.fMuc] = cu; if (d.meta) delete d.meta.font;
   const goc = META(), meta = { ...goc, ...d.meta }, laDT = x => !!x && typeof x === 'object' && !Array.isArray(x), hong = p => { throw new Error('File report bị hỏng ở phần ' + p); };
   for (const k in goc) if (meta[k] == null) meta[k] = goc[k]; if (!['mot', 'hai', 'isscc'].includes(meta.kieu)) meta.kieu = 'mot';
-  for (const k of ['fThan', 'fMuc']) if (!Object.hasOwn(FONT, meta[k])) meta[k] = goc[k]; if (meta.co !== 'to') meta.co = goc.co;
+  for (const k of ['fThan', 'fMuc']) if (!Object.hasOwn(FONT, meta[k]) && !(typeof meta[k] === 'string' && LA_RIENG.test(meta[k]))) meta[k] = goc[k]; if (meta.co !== 'to') meta.co = goc.co;
   const refs = d.refs ?? [], images = d.images ?? {}; if (typeof d.text !== 'string') hong('text'); if (d.meta != null && !laDT(d.meta)) hong('meta');
   if (!Array.isArray(meta.lichSu) || !meta.lichSu.every(Array.isArray)) hong('history'); for (const k of ['dauTrang', 'chanTrang']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) hong(tenFileCua(k));
   if (!Array.isArray(refs) || !refs.every(r => laDT(r) && typeof r.key === 'string' && (r.type === 'bib' ? laDT(r.f) && typeof r.f.title === 'string' : ['web', 'noibo'].includes(r.type)))) hong('refs');
@@ -85,10 +103,11 @@ const QUANG_CAO = /\b(new|advanced|novel|high-performance|high-speed)\b/gi; // t
 export function sinh(d, { ngoai = false, phan = 'tat', soat = false } = {}) { // phan: chỉ cho bản thảo ISSCC, xem isscc.typ. soat: trang xem trước tìm công thức dài hơn cột, xem soat-rong ở template.typ
   const m = d.meta; const khoa = [...nhan(d.text).map(x => x.khoa), ...d.refs.map(r => r.key)];
   const { text, ve } = chuanBi(d.text, khoa); const dung = new Set(); const td = trichDan(text); for (const k of td) { const x = d.refs.find(r => r.key === k || r.key === k.replace(/[.:]+$/, '')); if (x) dung.add(x.key); }
+  const fThan = fontDung(m.fThan, 'times'), fMuc = fontDung(m.fMuc, 'arial'), rieng = [...new Set([fThan, fMuc])].filter(hoFont);
   const mien = (m.noiBo || '').split(/[\s,;]+/).filter(Boolean);
   const chimHinh = d.images[m.chimHinh] ? m.chimHinh : '', coDau = phan === 'tat' && (m.dauCheo || m.chimChu || chimHinh); // 2 PDF nộp ISSCC không bao giờ có dấu
   const dauC = coDau ? `, dau: (cheo: ${q(m.dauCheo)}, mau: ${q(m.dauMau)}, dam: ${q(m.dauDam)}, chim: ${q(m.chimChu)}, hinh: ${q(chimHinh)})` : '';
-  const dau = `#import "/template.typ": *\n#show: bao-cao.with(title: ${q(m.title)}, subtitle: ${q(m.subtitle)}, author: ${q(m.author)}, dept: ${q(m.dept)}, date: ${q(m.date)}, id: ${q(m.id)}, mat: ${q(m.mat)}, lang: ${q(m.lang)}, font-than: ${q(m.fThan)}, font-muc: ${q(m.fMuc)}, co: ${q(m.co)}, kieu: ${q(m.kieu)}, muc-luc: ${!!m.mucLuc}, bia: ${!!m.bia}, khung: ${!!m.khung}, duyet: ${q(m.duyet)}, kiem: ${q(m.kiem)}, lich-su: ${mang(m.lichSu.filter(h => h.some(x => x)).map(h => mang(h.map(q))))}, ngoai: ${ngoai}, nop: ${phan !== 'tat'}, ${soat ? 'soat: true, ' : ''}noibo: ${mang(mien.map(q))}${m.dauTrang ? `, dau-trang: ${mang(m.dauTrang.map(q))}` : ''}${m.chanTrang ? `, chan-trang: ${mang(m.chanTrang.map(q))}` : ''}${dauC}, ban-quyen: ${q((m.banQuyen || '').replace(/\(c\)/gi, '©'))}, nam: ${q(/\d{4}/.exec(m.date)?.[0] || new Date().getFullYear())})\n`;
+  const dau = `#import "/template.typ": *\n#show: bao-cao.with(title: ${q(m.title)}, subtitle: ${q(m.subtitle)}, author: ${q(m.author)}, dept: ${q(m.dept)}, date: ${q(m.date)}, id: ${q(m.id)}, mat: ${q(m.mat)}, lang: ${q(m.lang)}, font-than: ${q(fThan)}, font-muc: ${q(fMuc)}${rieng.length ? `, rieng: (${rieng.map(x => { const f = RIENG.get(hoFont(x)); return `${q(x)}: (ten: ${q(f.ten)}, chan: ${f.chan}, ja: ${f.ja}, vi: ${f.vi}), `; }).join('')})` : ''}, co: ${q(m.co)}, kieu: ${q(m.kieu)}, muc-luc: ${!!m.mucLuc}, bia: ${!!m.bia}, khung: ${!!m.khung}, duyet: ${q(m.duyet)}, kiem: ${q(m.kiem)}, lich-su: ${mang(m.lichSu.filter(h => h.some(x => x)).map(h => mang(h.map(q))))}, ngoai: ${ngoai}, nop: ${phan !== 'tat'}, ${soat ? 'soat: true, ' : ''}noibo: ${mang(mien.map(q))}${m.dauTrang ? `, dau-trang: ${mang(m.dauTrang.map(q))}` : ''}${m.chanTrang ? `, chan-trang: ${mang(m.chanTrang.map(q))}` : ''}${dauC}, ban-quyen: ${q((m.banQuyen || '').replace(/\(c\)/gi, '©'))}, nam: ${q(/\d{4}/.exec(m.date)?.[0] || new Date().getFullYear())})\n`;
   const refs = d.refs.filter(r => dung.has(r.key)); const bib = []; const muc = [];
   for (const r of refs) {
     if (r.type === 'bib' && !LOAI.has(r.loai) && r.f.url || r.type === 'bib' && r.loai === 'misc' && r.f.url) muc.push(`tk-web(<${r.key}>, ${q(tron(r.f.title))}, author: ${q(tron(r.f.author || r.f.organization || '').replace(/ and /g, ', '))}, url: ${q(r.f.url.replace(/\\_/g, '_'))}, date: ${q(r.f.urldate || r.f.year)})`);

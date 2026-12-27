@@ -284,6 +284,20 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Duyệt các chỗ sửa' ⇒ '変更を承認・却下…'
 'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'コメントはまだありません。本文の一部を選択し、ツールバーの「コメント」を押してください。'
 `Đã xong (${roi.length})` ⇒ `解決済み (${roi.length})`
+'Đang nạp font…' ⇒ 'フォントを読み込み中…'
+`Đã thêm font ${them.join(', ')}. Chọn ở ô font bên trên` ⇒ `フォント ${them.join(', ')} を追加しました。上のフォント欄で選べます`
+`Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin` ⇒ `この PC にフォント「${f}」がないため、既定のフォントで表示しています。「情報」タブで追加できます`
+`${h} (máy này chưa có)` ⇒ `${h}（この PC にはありません）`
+'chữ đậm' ⇒ '太字'
+'chữ nghiêng' ⇒ '斜体'
+'dấu tiếng Việt' ⇒ 'ベトナム語の文字'
+'Không có: ' ⇒ 'なし: '
+'Xoá font' ⇒ 'フォントを削除'
+`Font ${ten} đang dùng trong bài. Vẫn xoá?` ⇒ `フォント ${ten} はこの報告書で使われています。削除しますか？`
+'không đọc được. Font cần là file TTF, OTF hoặc TTC' ⇒ '読み込めません。TTF、OTF、TTC のファイルを使ってください'
+'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại' ⇒ 'バリアブルフォントのため Typst では使えません。static 版をダウンロードして追加してください'
+`font ${san.family} đã có sẵn` ⇒ `フォント ${san.family} は最初から入っています`
+'không có chữ cái Latin' ⇒ 'ラテン文字が入っていません'
 
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
@@ -487,3 +501,5 @@ So với file khác… ⇒ 別のファイルと比較…
 Gửi cho người không dùng tool này: bấm Xuất PDF, chọn PDF đánh dấu thay đổi. ⇒ このツールを使わない人に送るときは、「PDF 書き出し」から変更箇所付き PDF を選んでください。
 PDF đánh dấu thay đổi ⇒ 変更箇所付き PDF
 <span>Góp ý ⇒ コメント
+Font chỉ lưu trong trình duyệt này, không kèm trong file report ⇒ フォントはこのブラウザーにだけ保存され、報告書ファイルには入りません
+Thêm font từ máy… ⇒ フォントファイルを追加…

@@ -8,14 +8,23 @@ import { quet } from './scan.js';
 import { giuHinh } from './review.js';
 import * as TL from './model.js';
 
-// S: ô soạn; veAI(): vẽ tab AI; nho(x): nhớ cách xem; doiRoi(): báo bài đã đổi; capTen(): tên bài đổi; luuRa: hộp lưu file; chenHinh(n), thayHinh(n)
-export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh }) {
+// S: ô soạn; veAI(): vẽ tab AI; nho(x): nhớ cách xem; doiRoi(): báo bài đã đổi; capTen(): tên bài đổi; luuRa: hộp lưu file; chenHinh(n), thayHinh(n); boFont(ids): xoá font đã thêm
+export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh, boFont }) {
   let tab = null;
   function moTab(t) { tab = tab === t ? null : t; nho({ tab }); $('#bang').hidden = !tab; $('#bang').scrollTop = 0; $$('#tab button').forEach(b => b.classList.toggle('chon', b.dataset.t === tab)); $$('#bang section').forEach(s => { s.hidden = s.dataset.t !== tab; }); veBang(); }
+  // Font người dùng thêm: một dòng trong hai ô chọn cho mỗi họ font, và danh sách để xoá. Report dùng font mà máy này chưa có thì vẫn giữ tên trong ô chọn
+  function veRieng() {
+    const m = D.meta, co = [...TL.RIENG.values()].sort((a, b) => a.ten.localeCompare(b.ten));
+    for (const o of ['fThan', 'fMuc']) { const s = $(`[name=${o}]`); for (const x of [...s.options]) if (TL.hoFont(x.value)) x.remove();
+      s.append(...co.map(f => el('option', { value: 'custom:' + f.ten, textContent: f.ten + (m.lang === 'ja' && !f.ja ? o === 'fThan' && f.chan ? ' + 明朝' : ' + ゴシック' : '') }))); const h = TL.hoFont(m[o]); if (h && !TL.RIENG.has(h)) s.append(el('option', { value: m[o], textContent: `${h} (máy này chưa có)` })); s.value = m[o]; }
+    const nhom = new Map(); for (const f of co) { const k = f.ids.join(); nhom.set(k, [...(nhom.get(k) || []), f]); } // một file .ttc có vài họ font, xoá thì mất cả
+    $('#ds-font').replaceChildren(...[...nhom.values()].map(n => { const ten = n.map(f => f.ten).join(', '), f = n[0], thieuGi = [f.dam ? '' : 'chữ đậm', f.nghieng ? '' : 'chữ nghiêng', m.lang === 'vi' && !f.vi ? 'dấu tiếng Việt' : ''].filter(Boolean);
+      return el('div', { className: 'dong-font' }, el('span', {}, ten, thieuGi.length ? el('small', { textContent: 'Không có: ' + thieuGi.join(', ') }) : null), nutBt('xoa', 'Xoá font', async () => { if (n.some(f => [m.fThan, m.fMuc].includes('custom:' + f.ten)) && !await hoi(`Font ${ten} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; boFont([...new Set(n.flatMap(f => f.ids))]); }, 'xoa')); }));
+  }
   function veFont() { // tên font theo ngôn ngữ report: tiếng Nhật cần thêm font cho chữ Nhật đi kèm
-    const m = D.meta, ja = m.lang === 'ja', isscc = m.kieu === 'isscc'; $('#o-co').hidden = m.kieu !== 'mot'; for (const o of ['o-font', 'o-mucluc', 'o-khung']) $('#' + o).hidden = isscc; $('#x-isscc').hidden = !isscc;
+    const m = D.meta, ja = m.lang === 'ja', isscc = m.kieu === 'isscc'; $('#o-co').hidden = m.kieu !== 'mot'; for (const o of ['o-font', 'o-rieng', 'o-mucluc', 'o-khung']) $('#' + o).hidden = isscc; $('#x-isscc').hidden = !isscc;
     if (isscc) { $('#ky').hidden = true; $('#font-y').textContent = 'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.'; return; }
-    for (const o of ['fThan', 'fMuc']) for (const x of $(`[name=${o}]`).options) x.textContent = TL.FONT[x.value] + (ja ? ' + ' + (o === 'fThan' && ['times', 'plexs'].includes(x.value) ? '明朝' : 'ゴシック') : '');
+    for (const o of ['fThan', 'fMuc']) for (const x of $(`[name=${o}]`).options) if (TL.FONT[x.value]) x.textContent = TL.FONT[x.value] + (ja ? ' + ' + (o === 'fThan' && ['times', 'plexs'].includes(x.value) ? '明朝' : 'ゴシック') : '');
     const ieee = m.kieu === 'hai' && !ja; $('#o-muc').hidden = ieee;
     const y = m.fThan === 'hep' ? 'ISSCC yêu cầu bản thảo dùng Arial Narrow.' : m.fThan === 'times' && ieee ? 'Như IEEE journal.' : m.fThan === 'times' && m.fMuc === 'arial' ? 'Như tiêu chuẩn IEEE và báo cáo kỹ thuật Nhật thường gặp.' : m.fThan === 'times' && m.fMuc === 'times' && ja ? 'Như bản thảo của 電子情報通信学会.' : '';
     $('#font-y').textContent = [y, ja ? 'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' : ''].filter(Boolean).join(' ');
@@ -31,10 +40,10 @@ export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, t
   $('#dc-muc').onmousedown = e => e.preventDefault(); $('#dc-muc').onclick = e => { const b = e.target.closest('button'), o = oDC || $('#o-dc input'); if (!b) return; o.focus(); o.setRangeText(b.dataset.k, o.selectionStart, o.selectionEnd, 'end'); o.dispatchEvent(new Event('input', { bubbles: true })); };
   $('#dc-goc').onclick = () => { D.meta.dauTrang = D.meta.chanTrang = null; document.activeElement?.blur(); veDauChan(); veNhom(); doiRoi(); };
   function veNhom() { // giá trị đang dùng, ghi cạnh tên nhóm đang gấp
-    const m = D.meta, ghi = { 'n-font': m.kieu === 'isscc' ? 'Arial Narrow 12 pt' : TL.FONT[m.fThan], 'o-dc': m.dauTrang || m.chanTrang ? 'đã sửa' : '', 'n-dau': [m.dauCheo, m.chimChu, m.chimHinh, m.banQuyen].filter(Boolean).join(', '), 'n-ls': m.lichSu.at(-1)?.[0] || '', 'n-ngoai': m.noiBo }; for (const k in ghi) $(`#${k} summary small`).textContent = ghi[k];
+    const m = D.meta, ghi = { 'n-font': m.kieu === 'isscc' ? 'Arial Narrow 12 pt' : TL.tenFont(m.fThan), 'o-dc': m.dauTrang || m.chanTrang ? 'đã sửa' : '', 'n-dau': [m.dauCheo, m.chimChu, m.chimHinh, m.banQuyen].filter(Boolean).join(', '), 'n-ls': m.lichSu.at(-1)?.[0] || '', 'n-ngoai': m.noiBo }; for (const k in ghi) $(`#${k} summary small`).textContent = ghi[k];
   }
   function veTin() {
-    const f = $('#f-tin'); veDauChan(); $('#o-dau').hidden = !D.meta.dauCheo; $('#o-bq').hidden = $('#b-bq').hidden = D.meta.kieu === 'isscc';
+    const f = $('#f-tin'); veRieng(); veDauChan(); $('#o-dau').hidden = !D.meta.dauCheo; $('#o-bq').hidden = $('#b-bq').hidden = D.meta.kieu === 'isscc';
     f.elements.chimHinh.replaceChildren(el('option', { value: '', textContent: Object.keys(D.images).length ? 'Không dùng' : 'Chưa có hình nào trong tab Hình' }), ...Object.keys(D.images).map(n => el('option', { value: n, textContent: n })));
     for (const e of f.elements) if (e.name && document.activeElement !== e) { if (e.type === 'checkbox') e.checked = !!D.meta[e.name]; else e.value = D.meta[e.name] ?? ''; }
     veNhom(); $('#ky').hidden = !D.meta.khung; $('#o-bia').hidden = D.meta.kieu !== 'mot'; veFont();

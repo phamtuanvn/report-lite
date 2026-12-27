@@ -23,6 +23,7 @@ A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All
 - Type equations directly, build them in a visual editor, or paste LaTeX (Ctrl+M).
 - Cite BibTeX entries, web pages and internal documents (SharePoint links, network drives, report numbers).
 - Click New to start from a template: evaluation, design, feasibility study, failure analysis, design review, technical survey or two-column paper. You can also save your own templates and share them as `.template.json` files.
+- Choose from six built-in font families, or add your own TTF, OTF or TTC files. Fonts you add stay in your browser and are not saved in the report file.
 - Write reports in English, Japanese or Vietnamese. Two-column English and Vietnamese reports follow the IEEE journal style, and Japanese ones follow the style of Japanese academic societies.
 - Prepare ISSCC manuscripts under the 2027 rules, with a page that checks the limits and an export of the two PDFs to submit. Always check the official rules before you submit.
 - Work with any AI chat: the AI tab writes a prompt that explains the syntax, then converts the Markdown or LaTeX answer you paste back. The app itself never calls an AI service.

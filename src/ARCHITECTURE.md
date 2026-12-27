@@ -21,6 +21,7 @@ Bảng tầng ở mục 3 được `tests/regression.mjs` đọc và kiểm tron
 | `cx` | `main.js` | Cách xem, bảng đang mở và bề rộng của nó, tỉ lệ chia, có lưu kèm chữ và hình không (localStorage `report-lite-xem`) | không |
 | Bản nháp | `drafts.js` | IndexedDB `report-lite`, mỗi cửa sổ một bản, giữ bằng Web Locks | bản sao của `D` |
 | Mẫu riêng | `templates.js` | IndexedDB `report-lite-templates` | cùng định dạng file report, thêm trường `template` |
+| Font người dùng thêm | `fonts.js` | IndexedDB `report-lite-fonts`: `info` là thông tin Typst đọc được, `data` là cả file | chỉ tên font: `custom:<họ font>` |
 | Thư mục dùng lần cuối | `lastdir.js` | IndexedDB `report-lite-last-dir`: `report` cho mở và lưu, `xuat` cho xuất | không |
 | Thư mục `.files` | `sidecar.js` | `text.txt` và `figs/` sinh lại mỗi lần lưu, nếu bật. IndexedDB `report-lite-folders` nhớ thư mục đã được phép ghi | bản sao để xem, không đọc ngược |
 
@@ -41,7 +42,7 @@ Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng t�
 | Tầng | File | Được làm | Không được làm |
 |---|---|---|---|
 | 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `diff` `pages` `photo` `review` `suggest` `sync` `table` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
-| 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` `wordpaste` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
+| 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `fonts` `combo` `editor` `equation` `preview` `wordpaste` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
 | 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `compare` `reviewtab` `main` | Đọc và sửa `D`, nối các phần lại | |
 
 Tại sao: tầng 1 là phần khó viết đúng (quét nguồn, đổi LaTeX, sinh mã Typst, dịch lỗi). Tách khỏi giao diện thì thử được bằng `node tests/regression.mjs pure`, không cần dựng và không cần Chrome.
@@ -85,7 +86,8 @@ lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về 
 - **Loại hình:** `themHinh` (`main.js`), `accept` của `#i-hinh` (`src/index.html`), `xuLyHinh` và `urlHinh` (`figures.js`).
 - **Ngôn ngữ của report:** `homNay` (`model.js`), `BAN_DAU` và `CT` (`doc.js`), bảng `chu` (`template.typ`), các ô chọn ngôn ngữ trong `src/index.html`, khung trong `src/templates` và mẫu tên file mà `build.mjs` nhận.
 - **Ngôn ngữ giao diện:** `src/i18n/<mã>.txt`, `help.<mã>.html`, mã trong `NGON_NGU` (`build.mjs`), một `option` của `#c-nn` (`src/index.html`).
-- **Font chọn được cho report:** file tĩnh trong `src/fonts` (Typst không dùng được font biến thiên), `FONT` (`model.js`), `ho` (`template.typ`), `option` của `fThan`, `fMuc` (`src/index.html`), danh sách font trong README của zip (`main.js`). Thử đủ dấu tiếng Việt và chữ Hy Lạp.
+- **Font chọn được cho report:** file tĩnh trong `src/fonts` (Typst không dùng được font biến thiên), `FONT` (`model.js`), `ho` (`template.typ`), `option` của `fThan`, `fMuc` (`src/index.html`), danh sách font trong README của zip (`main.js`). Thử đủ dấu tiếng Việt và chữ Hy Lạp. Thêm tên vào cả `CO_SAN` (`model.js`), để người dùng không thêm trùng.
+- **Font người dùng tự thêm:** `RIENG` (`model.js`) giữ những font trình duyệt này đang có, `sinh` đưa thông tin của chúng vào `rieng` (`template.typ`). Font thiếu thì `sinh` thay bằng font mặc định, `fontThieu` báo, còn tên trong report giữ nguyên. Typst chỉ nhận font lúc khởi động nên thêm hay xoá font là mở lại engine.
 - **Font, gói npm, đổi bản typst.ts:** khai giấy phép trong `src/licenses` (README.vi.md, mục Dựng lại). Thiếu thì build dừng.
 
 Sửa lỗi: thêm nhóm vào `tests/regression.mjs` và xem nó hỏng trên bản cũ trước, rồi mới sửa. Tính năng thì thử trong `tests/run.mjs` hoặc `tests/regression.mjs`; cả hai chạy trên bản Việt và bản Anh.
