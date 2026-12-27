@@ -1,10 +1,10 @@
 // node examples/build.mjs [tên] : dựng lại PDF và ảnh trang của các bài trong examples/ bằng chính app (cần npm run build trước, và Chrome)
 import { chromium } from 'playwright-core'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { docFile } from '../src/js/model.js';
-const E = path.dirname(fileURLToPath(import.meta.url)), url = pathToFileURL(path.join(E, '../dist/report-lite-en.html')).href, loc = process.argv[2] || '', DUOI = '.report.json';
+const E = path.dirname(fileURLToPath(import.meta.url)), url = pathToFileURL(path.join(E, '../dist/report-lite.html')).href, loc = process.argv[2] || '', DUOI = '.report.json';
 const ANH = { 'ldo-sky130.en': 3, 'ktc-noise.vi': 1, 'failure-analysis.ja': 1 }; // bài → trang chụp làm ảnh cho README
 const b = await chromium.launch({ channel: 'chrome' }); let hong = 0;
 for (const f of fs.readdirSync(E).filter(x => x.endsWith(DUOI) && x.includes(loc))) {
-  const ten = f.slice(0, -DUOI.length), p = await b.newPage({ viewport: { width: 1500, height: 940 }, deviceScaleFactor: 1.5 }); await p.goto(url); await p.waitForFunction(() => window.__rl?.sanSang);
+  const ten = f.slice(0, -DUOI.length), p = await b.newPage({ locale: 'en-US', viewport: { width: 1500, height: 940 }, deviceScaleFactor: 1.5 }); await p.goto(url); await p.waitForFunction(() => window.__rl?.sanSang);
   if (ten === 'rc-filter.en') { await p.waitForTimeout(1500); await p.screenshot({ path: path.join(E, 'images/app.png') }); } // màn hình lần đầu mở app
   const lan = await p.evaluate(() => __rl.lan);
   await p.evaluate(d => __rl.nap(d), docFile(fs.readFileSync(path.join(E, f), 'utf8')));

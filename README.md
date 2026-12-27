@@ -12,7 +12,7 @@ Write technical reports as plain text and get a PDF with a fixed layout. It is a
 
 A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All examples, with files you can open in the app, are in [`examples/`](examples/).
 
-**To use it:** download `report-lite-en.html` (English interface) or `report-lite.html` (Vietnamese interface) from [Releases](../../releases/latest) and open it in Chrome or Edge. Both versions read the same report files. A sample report is open when you start, and the Help tab lists the commands.
+**To use it:** download `report-lite.html` from [Releases](../../releases/latest) and open it in Chrome or Edge. The interface is in English, Japanese and Vietnamese: it starts in your browser's language, and you can switch at the top right. A sample report is open when you start, and the Help tab lists the commands.
 
 ## Features
 
@@ -37,7 +37,7 @@ You need Node.js, and Chrome for the tests.
 
 ```
 npm install
-npm run build     # writes the two HTML files to dist/
+npm run build     # writes dist/report-lite.html
 npm test          # builds, then runs all tests in Chrome
 ```
 

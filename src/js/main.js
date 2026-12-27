@@ -3,7 +3,7 @@ import { D, doiBai, hinhXL, coKhoa, khoaMoi, CT } from './doc.js';
 import { taoSoan, trongToan } from './editor.js';
 import { taoXem } from './preview.js';
 import { khopMoc, noiSuy } from './sync.js';
-import { chonCho } from './lastdir.js';
+import { chonCho, guiTep, nhanTep } from './lastdir.js';
 import { taoCongThuc } from './equation.js';
 import { zip } from './zip.js';
 import { gacChon } from './combo.js';
@@ -42,7 +42,7 @@ const doiCho = (x, c) => { x.tu = c.mapPos(x.tu, 1); x.den = Math.max(x.tu, c.ma
 let dsLoi = [];
 function hienLoi(ds) {
   S.loi(ds); dsLoi = ds; $('#ai-loi').hidden = !ds.some(x => x.tu != null); const o = $('#loi'), tr = S.lay(); o.hidden = !ds.length;
-  const cho = x => x.tu != null ? `Dòng ${tr.slice(0, x.tu).split('\n').length}: ` : /refs|enja|citegeist/.test(x.noi) ? 'Danh sách tham khảo: ' : 'Mẫu: ';
+  const cho = x => x.tu != null ? `Dòng ${tr.slice(0, x.tu).split('\n').length}: ` : /refs|enja|citegeist/.test(x.noi) ? 'Danh sách tham khảo: ' : 'Cả bài: ';
   o.replaceChildren(...ds.slice(0, 20).map(x => el('div', {}, el('a', { title: x.goc, textContent: cho(x) + x.loi, onclick: () => x.tu != null && S.toi(x.tu, x.den) }), x.sua && x.tu != null ? el('button', { textContent: x.sua.ten, onclick: () => S.lay().slice(x.tu, x.den) === x.chu ? S.thay(x.tu, x.den, x.sua.thay) : bao('Chỗ này đã đổi. Chờ dựng lại rồi sửa') }) : null)));
 }
 async function veThu(s) {
@@ -266,7 +266,16 @@ const coTep = e => e.dataTransfer?.types.includes('Files'); let sauKeo = 0; cons
 addEventListener('dragenter', e => { if (coTep(e)) { sauKeo++; $('#tha').hidden = false; } }); addEventListener('dragleave', e => { if (coTep(e) && --sauKeo <= 0) hetKeo(); });
 addEventListener('dragover', e => { if (coTep(e)) e.preventDefault(); }); document.addEventListener('drop', hetKeo, true);
 addEventListener('drop', e => { if (e.defaultPrevented || !e.dataTransfer?.files.length) return; e.preventDefault(); themHinh([...e.dataTransfer.files]); });
-addEventListener('beforeunload', e => { if (daSua) { N.ghiGap(); e.preventDefault(); } });
+// Đổi ngôn ngữ giao diện: mỗi ngôn ngữ là một bản mã riêng trong cùng file (xem build.mjs), nên cất bài vào bản nháp rồi tải lại trang
+const DOI = 'report-lite-doi-nn', NN = document.documentElement.lang; let dangDoi = false; $('#c-nn').value = NN;
+$('#c-nn').onchange = async e => {
+  const o = e.target; o.disabled = true;
+  try {
+    await hangKem; await N.ghi(); if (nhapHong) throw new Error('Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file');
+    sessionStorage[DOI] = JSON.stringify({ cu: NN, tep: tepLuu && await guiTep(tepLuu) }); localStorage['report-lite-lang'] = o.value; dangDoi = true; location.reload();
+  } catch (e) { o.value = NN; o.disabled = false; bao(e.message); }
+};
+addEventListener('beforeunload', e => { if (daSua && !dangDoi) { N.ghiGap(); e.preventDefault(); } });
 function gacVach(vach, bat, veCu) { // bat(): gọi lúc bắt đầu kéo, trả hàm nhận vị trí ngang của chuột; veCu(): nhấp đúp
   vach.onpointerdown = e => { const keo = bat(); vach.setPointerCapture(e.pointerId); vach.onpointermove = m => keo(m.clientX); vach.onpointerup = vach.onpointercancel = () => { vach.onpointermove = null; }; }; vach.ondblclick = veCu;
 }
@@ -278,8 +287,9 @@ window.__rl = { lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hin
   try {
     let d, sua = false, con = 0, loi;
     try { ({ d, sua, con, loi } = await N.doc()); } catch (e) { console.warn(e); }
-    const coNhap = !!d; if (!d) d = await baiMau(TL.MAC);
-    $('#phien-ban').textContent = $('#d-ban').textContent; await nap(d, { sua }); if (cx.tab) B.moTab(cx.tab); await E.khoiDong(); await E.dung(); if (loi) bao('Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' + loi.message);
-    else if (con) bao(`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem`); else if (coNhap && sua) bao('Đã mở lại bản nháp chưa lưu'); window.__rl.sanSang = true;
+    const coNhap = !!d; let doi = null; try { doi = JSON.parse(sessionStorage[DOI] || 'null'); delete sessionStorage[DOI]; } catch { /* bị chặn thì thôi */ }
+    if (!d || doi && !sua && !doi.tep && d.text === (await baiMau(doi.cu)).text) d = await baiMau(TL.MAC); // còn nguyên bài mẫu thì đổi sang bài mẫu của ngôn ngữ mới
+    $('#phien-ban').textContent = $('#d-ban').textContent; await nap(d, { sua, luu: doi?.tep ? await nhanTep(doi.tep) : null }); if (cx.tab) B.moTab(cx.tab); await E.khoiDong(); await E.dung(); if (loi) bao('Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' + loi.message);
+    else if (con) bao(`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem`); else if (coNhap && sua && !doi) bao('Đã mở lại bản nháp chưa lưu'); window.__rl.sanSang = true;
   } catch (e) { console.error(e); tt('Không khởi động được: ' + (e.message || e)); window.__rl.hong = String(e.stack || e); }
 })();

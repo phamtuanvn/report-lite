@@ -1,4 +1,4 @@
-// Gộp mọi thứ thành một file HTML cho mỗi ngôn ngữ giao diện: dist/report-lite.html (Việt), dist/report-lite-en.html (Anh)
+// Gộp mọi thứ thành một file dist/report-lite.html, có đủ giao diện Anh, Nhật, Việt
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -20,7 +20,7 @@ function tuDien(f) {
   const d = { js: [], html: new Map() }, dung = new Set(); let phan;
   for (const l of doc(f).toString().split(/\r?\n/)) {
     if (!l || l.startsWith('//')) continue; if (/^\[\w+\]$/.test(l)) { phan = l.slice(1, -1); continue; }
-    const [a, b, thua] = l.split(' ⇒ '); if (b == null || thua != null) throw new Error(`${f}: dòng sai: ${l}`);
+    const [a, b, thua] = l.split(' ⇒ '); if (b == null || thua != null || (phan === 'html' && b.startsWith('<'))) throw new Error(`${f}: dòng sai: ${l}`);
     if (phan === 'js') d.js.push([a, b]); else d.html.set(a, b);
   }
   d.js.sort((a, b) => b[0].length - a[0].length);
@@ -94,13 +94,21 @@ const chung = [
   `<script>Object.defineProperty(document, 'currentScript', { value: { src: 'file:///x.js' }, configurable: true })</script>`, // MathLive đòi biết URL của chính nó
   `<script>${an(doc('node_modules/mathlive/mathlive.min.js').toString())}\nMathfieldElement.fontsDirectory = null; MathfieldElement.soundsDirectory = null; delete document.currentScript;</script>`,
 ];
-fs.mkdirSync(p('dist'), { recursive: true });
-for (const [nn, ra] of [['vi', 'report-lite.html'], ['en', 'report-lite-en.html']]) {
-  const td = nn === 'vi' ? null : tuDien(`src/i18n/${nn}.txt`); let html = doc('src/index.html').toString();
-  if (td) html = td.html(html).replace('<html lang="vi">', `<html lang="${nn}">`);
-  const chinh = await goi('src/js/main.js', td); td?.xong();
-  const data = [...chung, kho('d-giay-phep', Buffer.from(gomGiayPhep(R, goiDung, fonts))), `<script>${an(chinh)}</script>`].join('\n');
-  html = html.replace('<!--GIUP-->', () => doc(`src/i18n/help.${nn}.html`).toString().trim()).replace('/*CSS*/', () => css).replace('<!--DATA-->', () => data);
-  fs.writeFileSync(p('dist', ra), html); console.log(`dist/${ra} ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB`);
+// Mỗi ngôn ngữ giao diện có phần trang (ui-…) và mã (js-…) đã dịch sẵn, nằm trong thẻ text. Đoạn mã ở đầu trang chọn ngôn ngữ rồi mở đúng một bộ; engine, font, mẫu dùng chung
+const NGON_NGU = ['en', 'ja', 'vi'], [, dauTrang, thanTrang] = /^([\s\S]*?<body>\n)([\s\S]*)<!--DATA-->/.exec(doc('src/index.html').toString().replace(/\r\n/g, '\n'));
+const goc = f => doc(f).toString().split(/\r?\n/).flatMap(l => l.startsWith('//') ? [] : [l.split(' ⇒ ')[0]]).filter(Boolean).sort(), EN = goc('src/i18n/en.txt');
+const ui = [], js = [];
+for (const nn of NGON_NGU) {
+  const f = `src/i18n/${nn}.txt`, td = nn === 'vi' ? null : tuDien(f);
+  if (td) { const g = goc(f), lech = [...EN.filter(x => !g.includes(x)), ...g.filter(x => !EN.includes(x))]; if (lech.length) throw new Error(`${f} và en.txt khác nhau ở các dòng:\n${lech.join('\n')}`); } // chữ Việt không dấu bị sót thì chỉ nhận ra được ở đây
+  let html = thanTrang; if (td) html = td.html(html); html = html.replace('<!--GIUP-->', () => doc(`src/i18n/help.${nn}.html`).toString().trim());
+  if (/<\/?script|<!--/i.test(html)) throw new Error('phần trang không được có thẻ script hay chú thích HTML');
+  js.push(`<script type="text/plain" id="js-${nn}">${an(await goi('src/js/main.js', td))}</script>`); ui.push(`<script type="text/plain" id="ui-${nn}">${html}</script>`); td?.xong();
 }
+const chonNN = `<script>{ const co = ${JSON.stringify(NGON_NGU)}; let l; try { l = localStorage['report-lite-lang']; } catch {}
+if (!co.includes(l)) l = navigator.languages.map(x => x.slice(0, 2).toLowerCase()).find(x => co.includes(x)) || 'en';
+document.documentElement.lang = l; document.currentScript.insertAdjacentHTML('beforebegin', document.getElementById('ui-' + l).textContent); }</script>`;
+const chayNN = `<script>{ const s = document.createElement('script'); s.textContent = document.getElementById('js-' + document.documentElement.lang).textContent; for (const e of document.querySelectorAll('[id^="ui-"],[id^="js-"]')) e.remove(); document.body.append(s); }</script>`;
+const trang = [dauTrang.replace('/*CSS*/', () => css) + ui.join('\n'), chonNN, ...chung, kho('d-giay-phep', Buffer.from(gomGiayPhep(R, goiDung, fonts))), ...js, chayNN, '</body></html>\n'].join('\n');
+fs.mkdirSync(p('dist'), { recursive: true }); fs.writeFileSync(p('dist/report-lite.html'), trang); console.log(`dist/report-lite.html ${(Buffer.byteLength(trang) / 1e6).toFixed(1)} MB`);
 fs.copyFileSync(p('src/ai-guide.md'), p('dist/report-lite-ai-guide.md')); // bản rời, để đính kèm vào AI chat

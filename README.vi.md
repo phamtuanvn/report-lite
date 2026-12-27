@@ -12,7 +12,7 @@ Viết báo cáo kỹ thuật bằng text, layout cố định, ra PDF. Một fi
 
 Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](examples/README.md).
 
-**Dùng:** tải `report-lite.html` (giao diện tiếng Việt) hoặc `report-lite-en.html` (tiếng Anh) ở trang [Releases](../../releases/latest), rồi mở bằng Chrome hoặc Edge. File report dùng chung cho cả 2 bản. Bài mẫu mở sẵn, tab Trợ giúp có bảng lệnh.
+**Dùng:** tải `report-lite.html` ở trang [Releases](../../releases/latest), rồi mở bằng Chrome hoặc Edge. Giao diện có tiếng Việt, Anh và Nhật: lần đầu theo ngôn ngữ của trình duyệt, đổi ở góc trên bên phải. Bài mẫu mở sẵn, tab Trợ giúp có bảng lệnh.
 
 - Trái gõ text, phải là trang A4 đúng như PDF. Hình, bảng, công thức, mục, tài liệu tham khảo tự đánh số.
 - Kéo thả hình SVG, PNG, JPG vào bài. Thả lại file trùng tên thì hình cập nhật.
@@ -37,8 +37,8 @@ CSP trong file HTML chặn mọi kết nối mạng. Bản nháp tự lưu trong
 
 ```
 npm install
-npm run build     # ra 2 file trong dist/
-npm test          # dựng rồi chạy cùng lúc bộ chung và bộ hồi quy, trên cả bản Việt lẫn bản Anh, trong Chrome thật
+npm run build     # ra dist/report-lite.html
+npm test          # dựng rồi chạy cùng lúc bộ chung và bộ hồi quy, trên cả giao diện Việt lẫn Anh, trong Chrome thật
 node tests/regression.mjs pure   # hồi quy phần không cần trình duyệt; thay "pure" bằng một phần tên nhóm để chạy riêng nhóm đó
 node tests/heavy.mjs <thư mục svg> <thư mục ra>   # thử nặng
 node tests/memory.mjs                               # RAM khi gõ lâu
@@ -52,6 +52,8 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/typ/links.typ` | Bỏ link nội bộ khi gửi ra ngoài |
 | `src/js/ai.js`, `src/ai-guide.md` | Lời nhắc và đọc câu trả lời của AI chat |
 | `src/js/scan.js` | Quét nguồn, tự sửa chỗ hay vấp trước khi đưa cho Typst |
+| `src/js/suggest.js` | Tìm xem chỗ con trỏ cần gợi ý gì |
+| `src/js/fileformat.js` | Tên trường tiếng Anh trong file report ↔ tên trong code |
 | `src/js/latex.js` | LaTeX → Typst |
 | `src/js/svg.js` | Nhập SVG: nướng CSS, đổi font, bỏ script |
 | `src/js/sync.js` | Khớp chữ trên trang với chữ trong bài, để hai bên cuộn theo nhau |

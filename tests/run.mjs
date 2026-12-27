@@ -1,4 +1,4 @@
-// npm test: chạy tool thật trong Chrome, mở từ file://. `node tests/run.mjs en` là bản tiếng Anh
+// npm test: chạy tool thật trong Chrome, mở từ file://. `node tests/run.mjs en` là giao diện tiếng Anh
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { docTraLoi } from '../src/js/ai.js';
 import { coViet } from '../src/i18n/has-vietnamese.mjs';
 
 const EN = process.argv[2] === 'en', T = (vi, en) => EN ? en : vi;
-const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), URLT = pathToFileURL(path.join(R, T('dist/report-lite.html', 'dist/report-lite-en.html'))).href, RA = path.join(R, 'tests/out', T('vi', 'en'));
+const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), URLT = pathToFileURL(path.join(R, 'dist/report-lite.html')).href, RA = path.join(R, 'tests/out', T('vi', 'en'));
 fs.mkdirSync(RA, { recursive: true });
 let hong = 0, qua = 0;
 const xet = (ten, dk, them = '') => { if (dk) qua++; else { hong++; console.log('HỎNG', ten, them); } };
@@ -39,7 +39,7 @@ bang('AI: đúng cú pháp thì giữ nguyên', docTraLoi('= A <a>\n\n*x* và $V
 bang('AI: Markdown', docTraLoi('## 1. Results\n\nThe **gain** is $\\frac{g_m}{C_C}$, see [doc](https://a.b/c).\n\n### 1.1 Sub\n\n* one\n* two\n\n1. x\n2. y\n\n---\n\n$$V_{out} = 2$$\n\n**Table 1: Corners**\n\n| A | B |\n|---|:-:|\n| 1 | 2 |\n'), `= Results\n\nThe *gain* is $(g_m)/(C_C)$, see #link("https://a.b/c")[doc].\n\n== Sub\n\n- one\n- two\n\n+ x\n+ y\n\n$ V_"out" = 2 $\n\n#tbl([Corners], ${RT}\nA | B\n1 | 2\n${RT})`);
 
 // ---- trong trình duyệt ----
-const b = await chromium.launch({ channel: 'chrome' }), cx = await b.newContext({ viewport: { width: 1500, height: 900 }, acceptDownloads: true });
+const b = await chromium.launch({ channel: 'chrome' }), cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: T('vi-VN', 'en-US'), acceptDownloads: true });
 await cx.addInitScript(() => { window.__luu = []; const tay = n => ({ name: n, getFile: async () => ({ size: 1 }), createWritable: async () => { let b; return { write: async x => { b = x; }, close: async () => { const u = new Uint8Array(await new Blob([b]).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); window.__luu.push([n, btoa(s)]); } }; } });
   window.showSaveFilePicker = async o => window.__huy ? Promise.reject(new DOMException('huỷ', 'AbortError')) : tay(o.suggestedName); window.showDirectoryPicker = async () => ({ getFileHandle: async (n, o) => { if (!o?.create) throw new DOMException('không có', 'NotFoundError'); return tay(n); } }); });
 const mang = [], loiJS = [];

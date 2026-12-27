@@ -14,7 +14,7 @@
 `${loi.length} lỗi` ⇒ `${loi.length} error${loi.length === 1 ? '' : 's'}`
 `Dòng ${ ⇒ `Line ${
 'Danh sách tham khảo: ' ⇒ 'References: '
-'Mẫu: ' ⇒ 'Template: '
+'Cả bài: ' ⇒ 'Whole report: '
 'Công thức chưa đúng' ⇒ 'This equation is not valid yet'
 'Report mới' ⇒ 'New report'
 'Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?' ⇒ 'The open report has unsaved changes. Discard them?'
@@ -219,8 +219,12 @@ Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ That folder
 Đã lưu report, không kèm chữ và hình ⇒ Report saved, without text and figures
 Đã lưu report, nhưng chưa ghi được chữ và hình:  ⇒ Report saved, but text and figures could not be written: 
 `Đã lưu, kèm ${ten}` ⇒ `Saved, with ${ten}`
+'Phase noise' ⇒ 'Phase noise'
+regexp: 'regex' ⇒ regexp: 'regex'
+'Ngày xem' ⇒ 'Accessed'
 
 [html]
+Ngôn ngữ giao diện ⇒ Interface language
 Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ On every save, regenerate a .files folder next to the report with text.txt and figs, for viewing without this tool
 Lưu kèm chữ và hình ⇒ Save text and figures too
 Font thân bài ⇒ Body font
@@ -390,3 +394,5 @@ PDF gửi ra ngoài ⇒ PDF for external use
 Bỏ link tới tài liệu nội bộ. Tên và số tài liệu nội bộ vẫn còn, hãy tự xem lại ⇒ Removes links to internal documents. Their titles and numbers stay, so check them yourself
 Thư mục Typst (.zip) ⇒ Typst folder (.zip)
 Để dựng lại bằng Typst thường, không cần tool này ⇒ To rebuild with plain Typst, without this tool
+<span id="nh-link">Link ⇒ Link
+<label data-k="url">Link ⇒ Link

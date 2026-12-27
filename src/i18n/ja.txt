@@ -1,0 +1,397 @@
+// Bản tiếng Nhật, cùng dạng với en.txt và phải có đúng các dòng gốc như en.txt (build.mjs kiểm).
+[js]
+'Đồng ý' ⇒ 'OK'
+'khởi động lại' ⇒ '再起動'
+'Đang dựng…' ⇒ 'プレビューを作成中…'
+'Engine không dựng được: ' ⇒ 'エンジンでプレビューを作成できませんでした: '
+'Engine gặp sự cố, đang khởi động lại…' ⇒ 'エンジンに問題が発生したため、再起動しています…'
+'Engine không khởi động lại được' ⇒ 'エンジンを再起動できませんでした'
+'Không dựng được: ' ⇒ 'プレビューを作成できませんでした: '
+'Chỗ này đã đổi. Chờ dựng lại rồi sửa' ⇒ 'この箇所は変更されています。次の更新を待ってから修正してください'
+'Hình bị hỏng, đang để khung trống' ⇒ '図のファイルが壊れているため、空の枠を表示しています'
+`dựng ${ ⇒ `作成 ${
+`${loi.length} lỗi` ⇒ `エラー ${loi.length} 件`
+`Dòng ${ ⇒ `行 ${
+'Danh sách tham khảo: ' ⇒ '参考文献: '
+'Cả bài: ' ⇒ '報告書全体: '
+'Công thức chưa đúng' ⇒ '数式に誤りがあります'
+'Report mới' ⇒ '新しい報告書'
+'Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?' ⇒ '開いている報告書に未保存の変更があります。変更を破棄しますか？'
+'Bỏ thay đổi' ⇒ '変更を破棄'
+'Đã lưu' ⇒ '保存しました'
+'Chưa lưu được: ' ⇒ '保存できませんでした: '
+Dung lai: typst ⇒ 再ビルド: typst
+Can font: ⇒ 必要なフォント:
+'Đang xuất PDF…' ⇒ 'PDF を書き出しています…'
+'Còn lỗi trong bài nên chưa xuất được PDF' ⇒ '本文にエラーがあるため、PDF を書き出せませんでした'
+'_gui-ngoai' ⇒ '_社外向け'
+`Đã lưu ${ ⇒ `保存しました: ${
+`Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `このフォルダーには ${cu.join(', ')} がすでにあります。上書きしますか？`
+'Ghi đè' ⇒ '上書き'
+'File hình không đọc được' ⇒ '画像ファイルを読み込めません'
+: chỉ nhận SVG, PNG, JPG` ⇒ : 使える形式は SVG、PNG、JPG です`
+`Đã cập nhật hình ${n}` ⇒ `図 ${n} を更新しました`
+'Bản' ⇒ '版'
+'Ngày' ⇒ '日付'
+'Nội dung sửa' ⇒ '改訂内容'
+'Người sửa' ⇒ '担当'
+'Xoá' ⇒ '削除'
+`Chèn ${canhNhau.length} hình cạnh nhau` ⇒ `図 ${canhNhau.length} 点を横に並べて挿入`
+'Đánh dấu từ 2 hình để chèn cạnh nhau' ⇒ '2 つ以上の図を選ぶと、横に並べて挿入できます'
+'Đặt cạnh hình khác' ⇒ 'ほかの図と並べる'
+'nhiều hình cạnh nhau' ⇒ '図を横に並べる'
+'Chưa dùng trong bài' ⇒ '本文で未使用'
+'Chèn' ⇒ '挿入'
+'Tải hình gốc về máy, để sửa bằng tool vẽ' ⇒ '編集用に元の図をダウンロード'
+`Hình ${n} đang dùng trong bài. Vẫn xoá?` ⇒ `図 ${n} は本文で使われています。削除しますか？`
+'Paper, sách' ⇒ '論文・書籍'
+'Nội bộ' ⇒ '社内資料'
+'Chưa nhắc trong bài nên chưa in' ⇒ '本文で未引用のため、印刷されません'
+'Nhắc tới' ⇒ '引用'
+'Sửa' ⇒ '編集'
+'Tài liệu này đang được nhắc trong bài. Vẫn xoá?' ⇒ 'この文献は本文で引用されています。削除しますか？'
+'Chưa có mục nào. Gõ = rồi dấu cách và tên mục.' ⇒ '見出しがありません。= と空白に続けて見出しを入力してください。'
+'Trang web' ⇒ 'Web ページ'
+'Tài liệu nội bộ' ⇒ '社内資料'
+'Điền tên tài liệu' ⇒ 'タイトルを入力してください'
+`Tên gọi “${k}” đã dùng` ⇒ `参照名「${k}」はすでに使われています`
+`Tên gọi “${nh}” đã dùng` ⇒ `参照名「${nh}」はすでに使われています`
+'Mẫu của tôi' ⇒ '自分のひな形'
+`Đã có mẫu tên “${ten}”. Thay bằng bản mới?` ⇒ `「${ten}」という名前のひな形があります。置き換えますか？`
+'Thay mẫu' ⇒ '置き換え'
+'Không cất được mẫu trong trình duyệt này: ' ⇒ 'このブラウザーにひな形を保存できませんでした: '
+`Đã thêm mẫu “${ten}” vào nút Mới` ⇒ `ひな形「${ten}」を「新規」に追加しました`
+'Điền tên mẫu' ⇒ 'ひな形の名前を入力してください'
+'Xuất mẫu ra file' ⇒ 'ひな形をファイルに書き出す'
+'Xoá mẫu' ⇒ 'ひな形を削除'
+`Xoá mẫu “${m.name}”? Report đã tạo từ mẫu không bị ảnh hưởng.` ⇒ `ひな形「${m.name}」を削除しますか？ このひな形から作った報告書には影響しません。`
+'Dán BibTeX' ⇒ 'BibTeX を貼り付け'
+'Sửa BibTeX' ⇒ 'BibTeX を編集'
+'Lưu' ⇒ '保存'
+'Thêm' ⇒ '追加'
+'Đang sửa một tài liệu nên chỉ để lại một mục' ⇒ '1 件の文献を編集中です。項目は 1 つだけにしてください'
+'Không thấy mục BibTeX nào (dạng @article{…})' ⇒ 'BibTeX の項目が見つかりません（@article{…} の形式）'
+`Đã thêm ${ds.length} tài liệu. Gõ @ để nhắc tới` ⇒ `${ds.length} 件の文献を追加しました。@ を入力すると引用できます`
+'hình' ⇒ '図'
+'bảng' ⇒ '表'
+${tên file} ⇒ ${ファイル名}
+[${chú thích}] ⇒ [${キャプション}]
+${Thông số | TT | SS} ⇒ ${項目 | TT | SS}
+${Giá trị | 1 | 2} ⇒ ${値 | 1 | 2}
+'khung nhấn ý' ⇒ '強調枠'
+'liên kết' ⇒ 'リンク'
+[${tên}] ⇒ [${文字}]
+'sang trang' ⇒ '改ページ'
+'chú thích chân trang' ⇒ '脚注'
+'tài liệu' ⇒ '文献'
+dan-${i}.png ⇒ pasted-${i}.png
+'Không khởi động được: ' ⇒ '起動できませんでした: '
+'Đã mở lại bản nháp chưa lưu' ⇒ '未保存の下書きを開きました'
+'Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' ⇒ '読み込めない下書きがあります（ブラウザー内に残しています）: '
+`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `未保存の下書きがほかに ${con} 件あります。Report Lite をもう 1 つ開くと確認できます`
+`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${la.join(', ')}` ⇒ `本文に入れました。変換できなかった LaTeX コマンド: ${la.join(', ')}`
+'song song' ⇒ ''
+'khoảng trắng' ⇒ '空白'
+'khoảng trắng nhỏ' ⇒ '狭い空白'
+(${tử})/(${mẫu}) ⇒ (${分子})/(${分母})
+'phân số' ⇒ 'fraction 分数'
+'căn' ⇒ 'square 根号'
+'tổng' ⇒ 'total 総和'
+'int tích phân' ⇒ 'int 積分'
+'giới hạn' ⇒ 'limit 極限'
+'trung bình bar' ⇒ 'mean average bar 平均'
+'đạo hàm theo thời gian' ⇒ 'derivative 時間微分'
+'left| trị tuyệt đối' ⇒ 'left| magnitude 絶対値'
+'hệ' ⇒ 'piecewise 場合分け'
+'pmatrix ma trận' ⇒ 'pmatrix matrix 行列'
+'tai-diem' ⇒ 'at-point'
+'đạo hàm tại điểm làm việc eval' ⇒ 'derivative operating eval 動作点'
+'"${chữ}"' ⇒ '"${文字}"'
+'mathrm chữ thường' ⇒ 'mathrm plain 立体'
+'Phân số' ⇒ '分数'
+'Căn' ⇒ '根号'
+'Tổng' ⇒ '総和'
+'Tích phân' ⇒ '積分'
+'Trung bình' ⇒ '平均'
+'Tại điểm làm việc' ⇒ '動作点での値'
+'Hệ' ⇒ '場合分け'
+'Ma trận' ⇒ '行列'
+'Dòng MOS' ⇒ 'MOS の電流'
+'Nhiễu nhiệt' ⇒ '熱雑音'
+'Vòng kín' ⇒ '閉ループ'
+'Chưa hiểu: ' ⇒ '解釈できません: '
+'giữ nhãn cũ' ⇒ '変更なし'
+'Thay công thức' ⇒ '数式を置き換え'
+'Gõ nội dung ở đây. = Tên mục, dòng trống để sang đoạn mới, @ để nhắc tới hình hoặc tài liệu, Ctrl+Space để chọn thứ cần chèn.' ⇒ 'ここに本文を入力します。= で見出し、空行で段落、@ で図や文献の参照、Ctrl+Space で挿入候補の一覧。'
+'đã dùng' ⇒ '使用済み'
+${Tên mục} ⇒ ${見出し}
+'đề mục' ⇒ '見出し'
+'đề mục cấp 2' ⇒ '見出し（レベル 2）'
+'công thức riêng dòng' ⇒ '別行の数式'
+'gạch đầu dòng' ⇒ '箇条書き'
+'danh sách đánh số' ⇒ '番号付きリスト'
+'Tìm' ⇒ '検索'
+'Thay bằng' ⇒ '置換後'
+'tiếp' ⇒ '次へ'
+'trước' ⇒ '前へ'
+'tất cả' ⇒ 'すべて選択'
+'thay' ⇒ '置換'
+'thay hết' ⇒ 'すべて置換'
+'phân biệt hoa thường' ⇒ '大文字と小文字を区別'
+'cả từ' ⇒ '単語単位'
+'đóng' ⇒ '閉じる'
+'File SVG không đọc được' ⇒ 'SVG ファイルを読み込めません'
+'Hình có phần chữ kiểu HTML mà engine không vẽ được, nên đã chuyển cả hình sang ảnh PNG.' ⇒ 'この図にはエンジンで描けない HTML 形式の文字があるため、図全体を PNG に変換しました。'
+'Hình có hiệu ứng (bộ lọc SVG): nét sẽ thành ảnh điểm trong PDF.' ⇒ 'この図は SVG フィルター効果を使っているため、PDF ではビットマップになります。'
+'Không chuyển được hình sang PNG' ⇒ '図を PNG に変換できませんでした'
+'Trình duyệt không vẽ được hình này' ⇒ 'ブラウザーでこの図を描画できません'
+'File không phải report của Report Lite' ⇒ 'Report Lite の報告書ファイルではありません'
+'File này do bản Report Lite mới hơn lưu' ⇒ 'このファイルは、より新しい Report Lite で保存されています'
+'BibTeX thiếu dấu } ở mục @' ⇒ 'BibTeX の閉じ括弧 } がありません: @'
+'Có mục BibTeX không có khoá' ⇒ 'キーのない BibTeX 項目があります'
+`Mục ${key} thiếu title` ⇒ `項目 ${key} に title がありません`
+`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${than.slice(p).trim().slice(0, 40)}”` ⇒ `項目 ${key || '@' + m[1]}: 「${than.slice(p).trim().slice(0, 40)}」以降を読み取れません`
+'File report bị hỏng ở phần ' ⇒ '報告書ファイルの次の部分が壊れています: '
+`Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”` ⇒ `参照名「${m[1]}」の図、表、数式、文献が見つかりません`
+`Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${m[1]}」が複数の箇所で使われています。重複しない名前に変更してください`
+`“${m[1]}” không phải ký hiệu. Nếu là chữ thường, đặt trong ngoặc kép: "${m[1]}"` ⇒ `「${m[1]}」は記号ではありません。普通の文字なら引用符で囲んでください: "${m[1]}"`
+`Đổi thành "${m[1]}"` ⇒ `"${m[1]}" に変更`
+`Không có lệnh “#${m[1]}”` ⇒ `「#${m[1]}」というコマンドはありません`
+'Mở ngoặc hoặc dấu $ mà chưa đóng' ⇒ '括弧または $ が閉じられていません'
+'Thiếu dấu ngoặc kép đóng "' ⇒ '引用符 " が閉じられていません'
+'Thừa dấu đóng ngoặc' ⇒ '閉じ括弧が多すぎます'
+'Mở dấu ` mà chưa đóng' ⇒ '` が閉じられていません'
+`Chưa có hình “${m[1].replace(/^.*[\\/]/, '')}”. Kéo file vào trang` ⇒ `図「${m[1].replace(/^.*[\\/]/, '')}」がありません。ファイルをこの画面にドロップしてください`
+'Chưa có hình này. Kéo file vào trang' ⇒ 'この図がありません。ファイルをこの画面にドロップしてください'
+'Chỗ này không có số nên không tham chiếu được' ⇒ '番号のない箇所なので参照できません'
+`Lệnh thiếu phần “${m[1]}”` ⇒ `コマンドに必要な引数「${m[1]}」がありません`
+`Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${i}) が段の幅を超えています。改行したい位置に \\ を入れてください`
+'Thiếu nội dung sau dấu # hoặc trong công thức' ⇒ '# の後ろ、または数式の中に内容がありません'
+'ô trống' ⇒ '空欄'
+'nhãn' ⇒ 'ラベル'
+'mục' ⇒ '見出し'
+'công thức' ⇒ '数式'
+'Trang trắng' ⇒ '白紙'
+'Chỉ có phần đầu trang' ⇒ '報告書の表題部分だけ'
+'Bài mẫu' ⇒ '見本'
+'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết' ⇒ '図、表、数式、参考文献の書き方を確認できます'
+'Thay' ⇒ '差し替え'
+'Chọn file đã sửa để thế vào hình này' ⇒ 'この図と差し替える編集済みファイルを選びます'
+`Hình thay phải cùng loại .${duoi(n)}` ⇒ `差し替えるファイルも .${duoi(n)} 形式にしてください`
+'tóm tắt đầu bài' ⇒ 'あらまし（要旨）'
+'kết luận nổi bật, tự đổi màu' ⇒ '結論枠（色は自動）'
+'từ khoá' ⇒ 'キーワード'
+'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.' ⇒ 'ISSCC 2027 の書式: Arial Narrow 12 pt、図は別ページにまとめます。査読は匿名のため、作成者、部署、文書番号、日付、機密区分は印刷されません。'
+`Khoảng ${ ⇒ `約 ${
+${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en')} 文字`
+`Phạm vi: cả bài (${soDong(doan)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `範囲: 報告書全体（${soDong(doan)} 行）。一部だけ送るときは、その部分を選択してください。`
+`Phạm vi: đoạn đang bôi đen (${soDong(doan)} dòng).` ⇒ `範囲: 選択した部分（${soDong(doan)} 行）。`
+`Lời nhắc dài khoảng ${ ⇒ `依頼文は約 ${
+ ký tự. AI chat nào giới hạn độ dài thì gửi từng đoạn.` ⇒  文字です。長さに制限のある AI チャットでは、分けて送ってください。`
+'Ghi yêu cầu cho AI trước đã' ⇒ '「追加の指示」に依頼内容を入力してください'
+'Đã chép. Dán vào AI chat rồi mang câu trả lời về đây' ⇒ 'コピーしました。AI チャットに貼り付け、回答をこのタブに貼り付けてください'
+'Chưa có câu trả lời nào để dán' ⇒ '貼り付ける回答がまだありません'
+'Đoạn đã chép không còn y nguyên trong bài. Hãy bôi đen chỗ cần thay, hoặc dùng Chèn tại con trỏ' ⇒ 'コピーした部分が本文で変更されています。置き換える部分を選択するか、「カーソル位置に挿入」を使ってください'
+'Chưa chép đoạn nào. Dùng Chèn tại con trỏ' ⇒ 'まだ何もコピーしていません。「カーソル位置に挿入」を使ってください'
+'Đã đưa vào bài. Ctrl+Z để quay lại' ⇒ '本文に入れました。Ctrl+Z で元に戻せます'
+'Đã chép lỗi. Dán vào cùng cuộc chat đó' ⇒ 'エラーをコピーしました。同じチャットに貼り付けてください'
+'Không dùng' ⇒ '使わない'
+'Chưa có hình nào trong tab Hình' ⇒ '「図」タブに図がまだありません'
+`PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `PDF に次の表示が入ります: ${co.join(', ')}。正式版では、書き出す前に「情報」タブで消してください。`
+'Chưa lưu' ⇒ '未保存'
+'Chọn mục có sẵn' ⇒ '一覧から選ぶ'
+'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ 'このブラウザーに下書きを保存できませんでした。Ctrl+S でファイルに保存してください'
+'Bản nháp vẫn tự giữ trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ '下書きはこのブラウザーに自動保存されています。Ctrl+S でファイルに保存できます'
+'Chưa có tài liệu nào. Paper thì dán BibTeX, còn lại chọn Nội bộ hoặc Web.' ⇒ '文献がまだありません。論文は BibTeX を貼り付け、それ以外は「社内資料」か「Web」を選んでください。'
+'Bảng sẽ hiện ở đây' ⇒ 'ここに表が表示されます'
+`Trang ${i} / ${n}` ⇒ `${i} / ${n} ページ`
+'ISSCC yêu cầu bản thảo dùng Arial Narrow.' ⇒ 'ISSCC の原稿では Arial Narrow が指定されています。'
+'Như IEEE journal.' ⇒ 'IEEE の論文誌と同じ組み合わせです。'
+'Như tiêu chuẩn IEEE và báo cáo kỹ thuật Nhật thường gặp.' ⇒ 'IEEE 規格や日本の一般的な技術報告書と同じ組み合わせです。'
+'Như bản thảo của 電子情報通信学会.' ⇒ '電子情報通信学会の原稿と同じ組み合わせです。'
+'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' ⇒ '英数字には前のフォント、日本語には後のフォントを使います。'
+Report Lite tự sinh lại thư mục này mỗi lần lưu ⇒ このフォルダーは、次のファイルを保存するたびに Report Lite が作り直します:
+. Chỉ để xem: sửa ở đây thì lần lưu sau sẽ mất, và không vào report. ⇒ 。閲覧専用です。ここでの変更は次の保存で失われ、報告書には反映されません。
+Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó. ⇒ ${ten} を同じ場所に作成するため、${tep.name} があるフォルダーを選んでください。
+Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ 選んだフォルダーに ${tep.name} がありません。選び直しますか？
+'Chọn thư mục' ⇒ 'フォルダーを選ぶ'
+Đã lưu report, không kèm chữ và hình ⇒ 報告書を保存しました（閲覧用フォルダーは作成していません）
+Đã lưu report, nhưng chưa ghi được chữ và hình:  ⇒ 報告書は保存しましたが、閲覧用フォルダーを作成できませんでした: 
+`Đã lưu, kèm ${ten}` ⇒ `保存しました（${ten} も更新）`
+'Phase noise' ⇒ '位相雑音'
+regexp: 'regex' ⇒ regexp: '正規表現'
+'Ngày xem' ⇒ '参照日'
+
+[html]
+Ngôn ngữ giao diện ⇒ 表示言語
+Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ 保存のたびに、閲覧用の .files フォルダー（text.txt と figs）を報告書と同じ場所に作り直します
+Lưu kèm chữ và hình ⇒ 閲覧用フォルダーも保存
+Font thân bài ⇒ 本文のフォント
+Cỡ chữ ⇒ 文字サイズ
+10.5 pt, gọn ⇒ 10.5 pt、標準
+13 pt, giãn dòng 1.5 ⇒ 13 pt、行間 1.5
+Font tiêu đề mục ⇒ 見出しのフォント
+Tự cập nhật trang ⇒ プレビューを自動更新
+Tắt đi nếu máy yếu hoặc bài quá dài ⇒ パソコンが遅いときや報告書がとても長いときはオフにします
+Cập nhật trang ⇒ プレビューを更新
+Chỉ ô soạn ⇒ 編集画面のみ
+Ô soạn và trang ⇒ 編集画面とプレビュー
+Chỉ trang ⇒ プレビューのみ
+Mở (Ctrl+O) ⇒ 開く (Ctrl+O)
+Lưu (Ctrl+S) ⇒ 保存 (Ctrl+S)
+Lưu thành file khác (Ctrl+Shift+S) ⇒ 別名で保存 (Ctrl+Shift+S)
+Đóng ⇒ 閉じる
+Đóng bảng này ⇒ このパネルを閉じる
+Viết cùng AI chat ⇒ AI チャットを使って書く
+Viết cùng AI ⇒ AI を使って書く
+Tool không nối mạng nên không tự gọi AI. Chép lời nhắc sang Copilot hoặc AI chat khác, rồi dán câu trả lời về đây. ⇒ このツールはネットワークに接続せず、AI を呼び出しません。依頼文を Copilot などの AI チャットにコピーし、回答をここに貼り付けてください。
+1. Chép lời nhắc ⇒ 1. 依頼文をコピー
+Việc cần AI làm ⇒ AI への依頼内容
+Viết thành đoạn từ gạch ý ⇒ 箇条書きから文章を作る
+Sửa câu chữ, giữ nguyên ý ⇒ 意味を変えずに文章を直す
+Rút ngắn ⇒ 短くする
+Viết kết luận ⇒ 結論を書く
+Dịch sang tiếng Nhật ⇒ 日本語に翻訳
+Dịch sang tiếng Anh ⇒ 英語に翻訳
+Dịch sang tiếng Việt ⇒ ベトナム語に翻訳
+Soát lỗi, chỗ thiếu, chỗ mâu thuẫn ⇒ 誤り、不足、矛盾を確認
+Việc khác, tự ghi bên dưới ⇒ その他（下に記入）
+Yêu cầu thêm, nếu có ⇒ 追加の指示（任意）
+Kèm hướng dẫn cú pháp (bỏ chọn nếu chat này đã có) ⇒ 記法の説明を付ける（このチャットに送信済みなら外す）
+Chép lời nhắc ⇒ 依頼文をコピー
+Nội dung report sẽ ra khỏi máy này khi bạn dán vào AI chat. Chỉ dùng AI mà công ty cho phép. Tên và link tài liệu nội bộ ở tab Tham khảo không được chép theo, nhưng chữ trong bài thì có. ⇒ AI チャットに貼り付けると、報告書の内容が外部サービスに送信されます。会社が許可した AI だけを使ってください。「文献」タブの社内資料の名前とリンクはコピーされませんが、本文はコピーされます。
+2. Dán câu trả lời ⇒ 2. 回答を貼り付け
+Dán cả câu trả lời cũng được, tool tự lấy phần cần dùng ⇒ 回答全体を貼り付けて構いません。必要な部分だけを取り出します
+Thay đoạn đã chép ⇒ コピーした部分を置き換え
+Chèn tại con trỏ ⇒ カーソル位置に挿入
+Ctrl+Z để quay lại bản trước. ⇒ Ctrl+Z で前の状態に戻せます。
+Chép lỗi để AI sửa ⇒ エラーをコピーして AI に直してもらう
+Đóng dấu, bản quyền ⇒ 透かし・著作権表示
+Dấu chéo cả trang ⇒ 斜めの透かし文字
+BẢN NHÁP ⇒ 下書き
+Màu dấu ⇒ 透かしの色
+Đỏ ⇒ 赤
+Xám ⇒ 灰色
+Xanh ⇒ 青
+Độ đậm ⇒ 濃さ
+Nhạt ⇒ 薄い
+Trung bình ⇒ 普通
+Đậm rõ ⇒ 濃い
+Watermark chữ nhỏ, lặp khắp trang ⇒ 小さな透かし文字（全面に繰り返し）
+Watermark bằng hình, nằm dưới chữ ⇒ 透かし画像（文字の背面）
+Dòng bản quyền ở chân trang ⇒ フッターの著作権表示
+Điền mẫu © ⇒ © の定型文を入力
+Kiểu trang ⇒ ページの体裁
+Bố cục ⇒ レイアウト
+1 cột, báo cáo ⇒ 1 段組（報告書）
+2 cột, kiểu bài báo IEEE ⇒ 2 段組（論文形式）
+Bản thảo ISSCC ⇒ ISSCC 原稿
+2 PDF để nộp ISSCC ⇒ ISSCC 提出用 PDF（2 ファイル）
+manuscript.pdf là phần chữ, figures.pdf là trang hình. Không có trang tự kiểm và danh sách tham khảo ⇒ manuscript.pdf は本文、figures.pdf は図のページです。セルフチェックページと参考文献は含みません
+Gửi ra ngoài ⇒ 社外向け
+Chọn hoặc kéo thả hình vào đây ⇒ 図を選ぶか、ここにドロップ
+SVG, PNG, JPG. Thả file trùng tên thì hình được cập nhật. ⇒ SVG、PNG、JPG。同じ名前のファイルをドロップすると図が更新されます。
+Thêm tài liệu nội bộ ⇒ 社内資料を追加
+Nội bộ ⇒ 社内資料
+Thêm trang web ⇒ Web ページを追加
+Mục mới (= tên mục) ⇒ 新しい見出し（= 見出し）
+In đậm (Ctrl+B) ⇒ 太字 (Ctrl+B)
+In nghiêng (Ctrl+I) ⇒ 斜体 (Ctrl+I)
+Hình lên đầu hoặc cuối trang, chữ lấp vào chỗ trống ⇒ 図をページの上か下に置き、空いた所を本文で埋めます
+Chèn kiểu hình trôi, đỡ khoảng trắng ⇒ 挿入時に図をページの上下へ配置（余白を減らす）
+Chèn hình ⇒ 図を挿入
+Chèn bảng, dán được từ Excel ⇒ 表を挿入（Excel から貼り付け可）
+Công thức (Ctrl+M) ⇒ 数式 (Ctrl+M)
+Nhắc tới hình, bảng, công thức, tài liệu (@) ⇒ 図、表、数式、文献を参照 (@)
+Chèn link ⇒ リンクを挿入
+Khung nhấn ý ⇒ 強調枠
+Bài đang có lỗi. Đây là bản đúng gần nhất ⇒ 報告書にエラーがあります。エラー発生前の内容を表示しています
+Thu nhỏ ⇒ 縮小
+Phóng to ⇒ 拡大
+Khi in ra ⇒ プレビュー
+Tên gọi ⇒ 参照名
+Report mới ⇒ 新しい報告書
+Mới ⇒ 新規
+Mở ⇒ 開く
+Lưu ⇒ 保存
+Lưu thành… ⇒ 別名で保存…
+Xuất PDF ⇒ PDF 書き出し
+Thông tin ⇒ 情報
+Hình ⇒ 図
+<span id="nh-hinh">Hình ⇒ 図
+Tham chiếu ⇒ 参照
+Khung ý ⇒ 強調枠
+Tham khảo ⇒ 文献
+Mục lục ⇒ アウトライン
+Trợ giúp ⇒ ヘルプ
+Thông tin báo cáo ⇒ 報告書の情報
+Tiêu đề ⇒ タイトル
+Tiêu đề phụ ⇒ サブタイトル
+Người viết ⇒ 作成者
+Bộ phận ⇒ 部署
+Số tài liệu ⇒ 文書番号
+Ngày ⇒ 日付
+Mức bảo mật ⇒ 機密区分
+Đầu trang, chân trang ⇒ ヘッダーとフッター
+Trái ⇒ 左
+Giữa ⇒ 中央
+Phải ⇒ 右
+Đầu ⇒ ヘッダー
+Chân ⇒ フッター
+Trang ⇒ ページ
+Tổng số trang ⇒ 総ページ数
+Bản sửa đổi ⇒ 版
+Bấm vào một ô rồi chọn mục để chèn, hoặc gõ chữ bất kỳ. Để trống thì không in. ⇒ 欄をクリックして項目を選ぶか、文字を入力します。空欄は印刷されません。
+Về mặc định ⇒ 既定に戻す
+Ngôn ngữ ⇒ 報告書の言語
+Có mục lục ⇒ 目次を付ける
+Trang bìa riêng ⇒ 表紙を付ける
+Khung Duyệt · Kiểm tra · Lập ⇒ 承認・確認・作成の欄
+Người duyệt ⇒ 承認者
+Người kiểm tra ⇒ 確認者
+Lịch sử sửa đổi ⇒ 改訂履歴
+Thêm bản ⇒ 改訂を追加
+Tên miền nội bộ, để bỏ link khi gửi ngoài ⇒ 社内ドメイン（社外向け PDF でリンクを外す）
+Gõ ⇒ 本文で
+trong bài để nhắc tới. Danh sách cuối bài tự đánh số, chỉ in tài liệu đã nhắc. ⇒ と入力すると引用できます。末尾の一覧は自動で番号が付き、引用した文献だけが印刷されます。
+Mục ⇒ 見出し
+Bảng ⇒ 表
+Công thức ⇒ 数式
+Đậm ⇒ 太字
+Nghiêng ⇒ 斜体
+Kéo để chỉnh bề rộng bảng, nhấp đúp để về như cũ ⇒ ドラッグでパネルの幅を調整、ダブルクリックで元に戻す
+Kéo để chỉnh bề rộng, nhấp đúp để chia đôi ⇒ ドラッグで幅を調整、ダブルクリックで半分ずつにする
+Vừa khung ⇒ 幅に合わせる
+Đang khởi động… ⇒ 起動中…
+Thả hình hoặc file report vào đây ⇒ 図または報告書ファイルをここにドロップ
+LaTeX (dán vào đây cũng được) ⇒ LaTeX（ここに貼り付け可）
+Mã trong bài ⇒ 本文に入るコード
+Riêng dòng, có số ⇒ 別行、番号付き
+Trong dòng ⇒ 文中
+Thôi ⇒ キャンセル
+Chèn ⇒ 挿入
+Chú thích ⇒ キャプション
+Dán từ Excel, hoặc gõ mỗi dòng một hàng, cột cách nhau bằng | ⇒ Excel から貼り付けるか、1 行ずつ入力し、列を | で区切ります
+Dòng đầu là tiêu đề ⇒ 1 行目を見出し行にする
+Tên tài liệu ⇒ タイトル
+Người viết / đơn vị ⇒ 作成者・組織
+Tên gọi trong bài (@…) ⇒ 本文での参照名 (@…)
+Dán BibTeX ⇒ BibTeX を貼り付け
+Lưu report đang mở làm mẫu ⇒ 開いている報告書をひな形として保存
+Nhập mẫu từ file ⇒ ファイルからひな形を読み込む
+Lưu làm mẫu ⇒ ひな形として保存
+Tên mẫu ⇒ ひな形の名前
+Ghi chú, nếu có ⇒ メモ（任意）
+Mẫu giữ cả chữ, hình và mọi thiết lập của report. Khi tạo report từ mẫu: ngày là hôm nay, số tài liệu để trống, lịch sử sửa đổi bắt đầu lại. ⇒ ひな形には本文、図、報告書のすべての設定が入ります。ひな形から作った報告書では、日付は当日、文書番号は空欄、改訂履歴は初版からになります。
+Mẫu nằm trong trình duyệt của máy này. Muốn giữ lâu hoặc chia cho người khác thì xuất ra file. ⇒ ひな形はこのパソコンのブラウザー内に保存されます。長く残すときや人に渡すときは、ファイルに書き出してください。
+Dán được nhiều mục một lần. IEEE Xplore và Google Scholar đều có nút xuất BibTeX. ⇒ 複数の項目をまとめて貼り付けられます。IEEE Xplore と Google Scholar のどちらでも BibTeX を書き出せます。
+Thêm ⇒ 追加
+Xuất ⇒ 書き出し
+Giấy phép ⇒ ライセンス
+Bản đầy đủ ⇒ 通常版（社内資料へのリンクあり）
+PDF gửi ra ngoài ⇒ 社外向け PDF
+Bỏ link tới tài liệu nội bộ. Tên và số tài liệu nội bộ vẫn còn, hãy tự xem lại ⇒ 社内資料へのリンクを外します。資料名と番号は残るので、内容を確認してください
+Thư mục Typst (.zip) ⇒ Typst フォルダー (.zip)
+Để dựng lại bằng Typst thường, không cần tool này ⇒ このツールなしで、通常の Typst から PDF を作るためのファイル一式
+<span id="nh-link">Link ⇒ リンク
+<label data-k="url">Link ⇒ リンク（URL）

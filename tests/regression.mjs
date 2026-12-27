@@ -64,6 +64,7 @@ await nhom('tự sửa trước khi dựng', async () => {
   bang('chú thích lồng nhau', Q.nhan('/* a /* b */ <x> */ = T <y>').map(x => x.khoa), ['y']);
 });
 await nhom('nhãn bắt đầu bằng số', async () => { bang('nhận ra', Q.nhan('$ x $ <1a>').map(x => x.khoa), ['1a']); bang('đếm khoá có dấu chấm', Q.demChu('@liu.2010 x', k => k === 'liu.2010').chu, '[1] x'); });
+await nhom('lỗi tham chiếu chỗ không có số', async () => { for (const s of ['cannot reference text', 'cannot reference heading without numbering']) bang(s, TL.dichLoi({ duong: '', vung: '', loi: s, muc: 'error' }, {}).loi, 'Chỗ này không có số nên không tham chiếu được'); });
 await nhom('câu trả lời AI', async () => {
   const f = AI.docTraLoi;
   bang('số trong tiêu đề là nội dung', f('## 3 dB bandwidth\n\na\n\n## 1.8 V supply\n\nb\n\n## 2026 results'), '= 3 dB bandwidth\n\na\n\n= 1.8 V supply\n\nb\n\n= 2026 results');
@@ -133,6 +134,7 @@ await nhom('tên font trong mẫu có thật', async () => { // Typst không bá
   for (const f of ['src/typ/template.typ', 'src/typ/isscc.typ', 'src/typ/ieee.typ', 'src/js/main.js']) for (const m of doc(f).matchAll(/"((?:IBM|Be |Cousine|TeX|BIZ|DejaVu|Tinos|Arimo|Times|Arial|Heros|Termes)[\w ]*)"|font: \(?"([^"]+)"/g)) { const t = m[1] ?? m[2]; if (!co.includes(t)) la.push(f + ': ' + t); }
   bang('tên lạ', la, []);
 });
+await nhom('trang trợ giúp ba ngôn ngữ cùng một bảng công thức', async () => { const f = l => [...doc(`src/i18n/help.${l}.html`).split('id="bang-toan"')[1].split('</table>')[0].matchAll(/<code>(\$.*?)<\/code>/g)].map(m => m[1]); bang('ja', f('ja'), f('en')); bang('vi', f('vi'), f('en')); xet('có mẫu', f('en').length > 30); });
 await nhom('nhận ra chữ Việt chưa dịch', async () => {
   const { coViet } = await import('../src/i18n/has-vietnamese.mjs'); for (const s of ['Xuất', 'Mở', 'Mới', 'Hết', 'Tổng', 'Nhắc tới', 'Mất kết nối', 'Đã lưu', 'Sửa', 'Xoá', 'Lỗi']) xet(s, coViet(s) && coViet(s.normalize('NFD'))); for (const s of ['Export', '社内資料', 'naïve', 'µ ± ×']) xet('không phải: ' + s, !coViet(s));
 });
@@ -183,7 +185,7 @@ await nhom('gợi ý khi gõ', async () => {
 
 // ---------- trong trình duyệt ----------
 if (THUAN) { console.log(`hồi quy, phần thuần: ${qua} qua, ${hong} hỏng`); process.exit(hong ? 1 : 0); }
-const b = await chromium.launch({ channel: 'chrome' }), URLT = pathToFileURL(path.join(R, AN ? 'dist/report-lite-en.html' : 'dist/report-lite.html')).href; trongTrang = true;
+const b = await chromium.launch({ channel: 'chrome' }), URLT = pathToFileURL(path.join(R, 'dist/report-lite.html')).href; trongTrang = true;
 const NN = (vi, en) => AN ? en : vi; // chữ giao diện khác nhau giữa 2 bản
 // Đĩa giả: hộp thoại lưu ghi vào __dia, hộp thoại mở đọc __mo
 const gia = () => {
@@ -193,7 +195,7 @@ const gia = () => {
   const G = Worker; window.Worker = class extends G { postMessage(m, t) { if (window.__hongW && m.viec === 'dung') return void setTimeout(() => this.onmessage({ data: { so: m.so, hong: 'giả' } }), 5); if (window.__cham && m.viec === 'pdf') { const c = window.__cham; window.__cham = 0; return void setTimeout(() => super.postMessage(m, t), c); } super.postMessage(m, t); } };
 };
 const moTrang = async cx => { const p = await cx.newPage(); await p.goto(URLT); await p.waitForFunction(() => window.__rl?.sanSang || window.__rl?.hong, null, { timeout: 60000 }); return p; };
-const trang = (ten, f) => nhom(ten, async () => { const cx = await b.newContext({ viewport: { width: 1500, height: 900 } }); await cx.addInitScript(gia); try { await f(await moTrang(cx), cx); } finally { await cx.close(); } });
+const trang = (ten, f) => nhom(ten, async () => { const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }); await cx.addInitScript(gia); try { await f(await moTrang(cx), cx); } finally { await cx.close(); } });
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 const cho = async (p, f) => { const n = await p.evaluate(() => __rl.lan); await f(); await p.waitForFunction(n => __rl.lan > n, n, { timeout: 20000 }); await ngu(20); };
 const nap = (p, d) => cho(p, () => p.evaluate(d => { const x = structuredClone(__rl.lay()); Object.assign(x.meta, { lang: 'vi', kieu: 'mot', title: '', mucLuc: false, khung: false, bia: false, lichSu: [], id: '' }, d.meta); return __rl.nap({ ...x, text: 'x', refs: [], images: {}, ...d, meta: x.meta }); }, d));
@@ -224,6 +226,34 @@ await trang('gõ trong lúc file đang mở', async p => {
 await trang('Ctrl+Z sau khi mở file', async p => {
   await nap(p, { text: 'BAI A' }); await nap(p, { text: 'BAI B' }); await p.evaluate(() => __rl.S.v.focus()); for (let i = 0; i < 3; i++) await p.keyboard.press('Control+z'); bang('vẫn là bài B', await p.evaluate(() => __rl.S.lay()), 'BAI B');
   await p.keyboard.type('q'); await p.keyboard.press('Control+z'); bang('hoàn tác trong bài vẫn chạy', await p.evaluate(() => __rl.S.lay()), 'BAI B'); await p.keyboard.type('@'); bang('ô soạn còn gợi ý và phím sau khi nạp', await p.evaluate(() => !!document.querySelector('.cm-lineNumbers')), true);
+});
+await trang('ba ngôn ngữ trong một file', async (p0, cx0) => {
+  await cx0.close(); const { coViet } = await import('../src/i18n/has-vietnamese.mjs');
+  const mo = async locale => { const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale }); await cx.addInitScript(gia); return [await moTrang(cx), cx]; };
+  const nn = p => p.evaluate(() => [document.documentElement.lang, document.querySelector('#c-nn').value, document.querySelector('#b-moi').innerText.trim(), __rl.lay().meta.lang]);
+  for (const [l, k] of [['ja-JP', ['ja', 'ja', '新規', 'ja']], ['en-GB', ['en', 'en', 'New', 'en']], ['vi-VN', ['vi', 'vi', 'Mới', 'vi']], ['de-DE', ['en', 'en', 'New', 'en']]]) { const [p, cx] = await mo(l); bang('mở lần đầu ' + l, await nn(p), k); bang('bài mẫu không lỗi ' + l, await loi(p), ''); await cx.close(); }
+  const [p, cx] = await mo('ja-JP'), hoi = []; p.on('dialog', d => { hoi.push(d.type()); d.accept(); });
+  const doi = async l => { await p.selectOption('#c-nn', l); await p.waitForFunction(l => document.documentElement.lang === l && window.__rl?.sanSang, l, { timeout: 60000 }); };
+  for (let i = 0; i < await p.locator('#tab button').count(); i++) await p.locator('#tab button').nth(i).click();
+  const sot = await p.evaluate(coViet => { coViet = eval(coViet); const ra = []; for (const e of document.querySelectorAll('header *, main *, footer *, dialog *')) { if (e.closest('#soan, #xem, option, script, style')) continue; for (const n of e.childNodes) if (n.nodeType === 3 && coViet(n.data)) ra.push(n.data); for (const a of ['title', 'placeholder']) if (coViet(e.getAttribute(a) || '')) ra.push(e.getAttribute(a)); } return ra; }, String(coViet)); bang('bản Nhật không sót chữ Việt', sot, []);
+  const ngay = async nut => { await p.click('#tab [data-t=tk]:not(.chon)').catch(() => {}); await p.click(nut); const s = await p.innerText('#h-tk label:has([name=date])'); await p.click('#h-tk .dau-hop [data-dong]'); return s.trim(); }; p.setDefaultTimeout(5000);
+  bang('nhãn ngày: trang web là ngày xem, còn lại là ngày', [await ngay('#b-tk-web'), await ngay('#b-tk-nb'), (await p.locator('[data-t=tin] label:has([name=date])').textContent()).trim()], ['参照日', '日付', '日付']); p.setDefaultTimeout(30000);
+  await doi('en'); bang('chưa sửa gì thì bài mẫu theo ngôn ngữ mới', await nn(p), ['en', 'en', 'New', 'en']);
+  await nap(p, { text: 'CHUA LUU', meta: { title: 'BAI', lang: 'ja' }, images: { 'a.svg': { type: 'svg', data: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' } } }); await p.evaluate(() => __rl.S.chen('z')); await doi('vi');
+  bang('giữ bài chưa lưu, chữ, hình, ngôn ngữ của bài', await p.evaluate(() => [__rl.lay().text.includes('CHUA LUU'), __rl.lay().text.includes('z'), Object.keys(__rl.lay().images), __rl.lay().meta.lang, document.querySelector('#tinh-trang').textContent]), [true, true, ['a.svg'], 'ja', 'Chưa lưu']); bang('không hỏi gì', hoi, []);
+  const q = await moTrang(cx); bang('cửa sổ sau nhớ ngôn ngữ đã chọn', (await nn(q))[0], 'vi'); await q.close();
+  await p.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('đầy', 'QuotaExceededError'); }; }); await p.selectOption('#c-nn', 'en'); await ngu(800); bang('không giữ được nháp thì không đổi', [await nn(p), await toast(p)], [['vi', 'vi', 'Mới', 'ja'], 'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file']);
+  await cx.close();
+});
+await nhom('đổi ngôn ngữ vẫn nhớ file đang mở', async () => { // handle thật của trình duyệt (OPFS), chỉ có trên http
+  const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
+  await cx.addInitScript(() => { window.showSaveFilePicker = async () => { window.__hoi = (window.__hoi || 0) + 1; return (await navigator.storage.getDirectory()).getFileHandle('bai.report.json', { create: true }); }; });
+  try {
+    const p = await cx.newPage(), xong = () => p.waitForFunction(() => window.__rl?.sanSang, null, { timeout: 60000 }), tep = () => p.evaluate(async () => (await (await (await navigator.storage.getDirectory()).getFileHandle('bai.report.json')).getFile()).text()); await p.goto('http://localhost/x'); await xong();
+    await nap(p, { text: 'MOT' }); await p.keyboard.press('Control+s'); await p.waitForFunction(() => window.__hoi === 1); await ngu(400);
+    await p.selectOption('#c-nn', 'ja'); await p.waitForFunction(() => document.documentElement.lang === 'ja' && window.__rl?.sanSang, null, { timeout: 60000 }); bang('tên file còn', [await p.innerText('#ten-file'), await p.innerText('#tinh-trang')], ['bai.report.json', '保存しました']);
+    await p.evaluate(() => __rl.S.chen('HAI')); await p.keyboard.press('Control+s'); await ngu(600); xet('lưu thẳng vào file cũ, không hỏi lại', !await p.evaluate(() => window.__hoi) && (await tep()).includes('HAI'), await p.evaluate(() => window.__hoi));
+  } finally { await cx.close(); }
 });
 await trang('gợi ý khi gõ trong ô soạn', async p => {
   const HINH = { 'so-do.svg': { type: 'svg', data: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' }, 'do-song.svg': { type: 'svg', data: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' } };
@@ -367,7 +397,7 @@ await trang('xuống dòng trong ô của bảng', async p => { // <br> từng b
   await nap(p, { text: '' }); await p.click('[data-l=bang]'); await p.fill('#bg-dl', 'k\tv\nh\t"EXMOT\nEX ""HAI"""\nBA\tBON'); bang('hộp bảng: số hàng', await p.locator('#bg-xem tr').count(), 3); await cho(p, () => p.click('#bg-xong')); bang('Excel: không lỗi', await loi(p), ''); xet('Excel: mã đúng', (await p.evaluate(() => __rl.S.lay())).includes('h | EXMOT \\ EX "HAI"\nBA | BON'), await p.evaluate(() => __rl.S.lay()));
 });
 await nhom('hộp mở, lưu, xuất nhớ thư mục', async () => { // file thật của trình duyệt (OPFS), như nhóm lưu kèm
-  const cx = await b.newContext({ viewport: { width: 1500, height: 900 } }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
+  const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
   await cx.addInitScript(() => { window.__hop = []; const tep = async (o, ten) => { __hop.push([o.id, o.startIn?.name ?? null]); if (window.__hong && o.startIn) { throw new TypeError('chỗ cũ mất'); } if (window.__huy) throw new DOMException('huỷ', 'AbortError'); return (await navigator.storage.getDirectory()).getFileHandle(ten || window.__ten, { create: true }); };
     window.showSaveFilePicker = o => tep(o); window.showOpenFilePicker = async o => [await tep(o)]; });
   const mo = async () => { const p = await cx.newPage(); p.on('dialog', d => d.accept()); await p.goto('http://localhost/x'); await p.waitForFunction(() => window.__rl?.sanSang, null, { timeout: 60000 }); return p; };
@@ -474,7 +504,7 @@ await trang('font và cỡ chữ cho tiếng Việt', async p => {
 });
 
 await nhom('lưu kèm chữ và hình', async () => { // thư mục thật của trình duyệt (OPFS) chỉ có trên http, nên mở trang qua một địa chỉ localhost giả
-  const cx = await b.newContext({ viewport: { width: 1500, height: 900 } }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
+  const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
   await cx.addInitScript(() => { window.__chon = []; window.__hop = 0; const g = () => navigator.storage.getDirectory(), d = async ten => { let h = await g(); for (const x of ten.split('/')) h = await h.getDirectoryHandle(x, { create: true }); return h; };
     window.showSaveFilePicker = async () => (await d('a/b')).getFileHandle(window.__ten, { create: true }); window.showDirectoryPicker = async () => { __hop++; const x = __chon.shift(); if (!x) throw new DOMException('huỷ', 'AbortError'); return d(x); };
     window.__cay = async () => { const ra = {}; const di = async (h, p) => { for await (const [n, x] of h.entries()) x.kind === 'file' ? ra[p + n] = await (await x.getFile()).text() : await di(x, p + n + '/'); }; await di(await d('a'), ''); return ra; };

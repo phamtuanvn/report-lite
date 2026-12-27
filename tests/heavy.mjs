@@ -1,7 +1,7 @@
 // node tests/heavy.mjs <thư mục chứa svg> <thư mục ra> : thử nặng, không nằm trong npm test
 import { chromium } from 'playwright-core'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), [, , VAO, O] = process.argv; const ds = fs.readdirSync(VAO, { recursive: true }).filter(f => f.endsWith('.svg')).map(f => path.join(VAO, f));
-const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1500, height: 900 } }); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto(pathToFileURL(path.join(R, 'dist/report-lite.html')).href); await p.waitForFunction(() => window.__rl?.sanSang);
+const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ locale: 'vi-VN', viewport: { width: 1500, height: 900 } }); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto(pathToFileURL(path.join(R, 'dist/report-lite.html')).href); await p.waitForFunction(() => window.__rl?.sanSang);
 const cho = async f => { const n = await p.evaluate(() => __rl.lan), t = Date.now(); await f(); await p.waitForFunction(n => __rl.lan > n, n, { timeout: 60000 }); return Date.now() - t; };
 const im = {}; ds.forEach((f, i) => { im[`h${i}.svg`] = { type: 'svg', data: fs.readFileSync(f, 'utf8') }; }); const doan = 'ある程度長い文章を続けて入力し、行頭禁則と行末禁則が正しく処理されているかどうかを確認する。負荷容量 5 pF、電源電圧 1.8 V の条件で $V_GS - V_TH$ を求めた。'.repeat(6);
 const text = Object.keys(im).map((n, i) => `= 章 ${i} <s${i}>\n\n${doan}\n\n$ I_D = 1/2 mu_n C_ox W/L (V_GS - V_TH)^2 $ <e${i}>\n\n@e${i}と@z${i}を見る。\n\n#fig("${n}", [図 ${i}]) <z${i}>\n\n${doan}`).join('\n\n');

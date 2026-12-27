@@ -1,6 +1,6 @@
 // node tests/memory.mjs : gõ 4 đợt, mỗi đợt 220 lần rồi nghỉ, xem RAM của các tiến trình Chrome do test này mở
 import { chromium } from 'playwright-core'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
-const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage(); await p.goto(pathToFileURL(path.join(R, 'dist/report-lite.html')).href); await p.waitForFunction(() => window.__rl?.sanSang);
+const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ locale: 'vi-VN' }); await p.goto(pathToFileURL(path.join(R, 'dist/report-lite.html')).href); await p.waitForFunction(() => window.__rl?.sanSang);
 const c = await b.newBrowserCDPSession(); const { execFileSync } = await import('node:child_process');
 const ram = async () => { const { processInfo } = await c.send('SystemInfo.getProcessInfo'); const ids = processInfo.filter(x => x.type === 'renderer').map(x => x.id); return execFileSync('powershell', ['-NoProfile', '-c', `(Get-Process -Id ${ids.join(',')} | Measure-Object WorkingSet64 -Sum).Sum/1MB`]).toString().trim(); };
 await p.evaluate(() => __rl.S.toi(__rl.S.lay().length)); console.log('đầu', await ram());

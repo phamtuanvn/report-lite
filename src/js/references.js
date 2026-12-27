@@ -17,7 +17,7 @@ function theVao(r, m) { // thay mục r bằng m; đổi tên gọi thì các ch
 }
 export function moTK(type, r = null) {
   const h = $('#h-tk'), O = $('#f-tk').elements, loi = s => { h.querySelector('.bao').textContent = s; };
-  $('#tk-h').textContent = type === 'web' ? 'Trang web' : 'Tài liệu nội bộ'; loi(''); for (const e of O) e.value = r?.[e.name] ?? '';
+  $('#tk-h').textContent = type === 'web' ? 'Trang web' : 'Tài liệu nội bộ'; $('#tk-nhan-ngay').textContent = type === 'web' ? 'Ngày xem' : 'Ngày'; loi(''); for (const e of O) e.value = r?.[e.name] ?? '';
   if (!r && type === 'web') O.date.value = new Date().toLocaleDateString('sv'); h.querySelector('[data-k=no]').hidden = type === 'web';
   let tuGo = !!r; O.key.oninput = () => { tuGo = true; };
   const dien = () => { if (O.url.value && !O.title.value) O.title.value = tenTuLink(chuanLink(O.url.value)); if (!tuGo) O.key.value = sachKhoa(O.no.value || O.title.value); };

@@ -1,6 +1,6 @@
 // Mô hình tài liệu và phần sinh main.typ
 import { chuanBi, congThucRieng, demChu, nhan, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js';
-export const MAC = globalThis.document?.documentElement.lang === 'en' ? 'en' : 'vi'; // report mới theo ngôn ngữ giao diện
+export const MAC = globalThis.document?.documentElement.lang || 'vi'; // report mới theo ngôn ngữ giao diện
 export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '' });
 export const FONT = { times: 'Times', arial: 'Arial', hep: 'Arial Narrow', plexs: 'IBM Plex Serif', plex: 'IBM Plex Sans', bvn: 'Be Vietnam Pro' }; // tên trong code → tên hiện ra; tên trong file report ở fileformat.js; font thật ở ho trong template.typ
@@ -128,7 +128,7 @@ export function dichLoi(x, g) {
   else if (/unexpected closing/.test(goc)) loi = 'Thừa dấu đóng ngoặc';
   else if (/unclosed raw text/.test(goc)) loi = 'Mở dấu ` mà chưa đóng';
   else if ((m = /file not found \(searched at (.+?)\)/.exec(goc)) || /failed to load file/.test(goc)) loi = m ? `Chưa có hình “${m[1].replace(/^.*[\\/]/, '')}”. Kéo file vào trang` : 'Chưa có hình này. Kéo file vào trang';
-  else if ((m = /cannot reference (\S+) without numbering/.exec(goc))) loi = 'Chỗ này không có số nên không tham chiếu được';
+  else if (/cannot reference/.test(goc)) loi = 'Chỗ này không có số nên không tham chiếu được';
   else if ((m = /missing argument: (\S+)/.exec(goc))) loi = `Lệnh thiếu phần “${m[1]}”`;
   else if (/expected expression/.test(goc)) loi = 'Thiếu nội dung sau dấu # hoặc trong công thức';
   return { tu, den, loi, goc: x.loi, muc: x.muc, sua, noi: tu == null ? (x.duong || '') : '' };

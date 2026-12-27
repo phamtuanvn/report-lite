@@ -5,6 +5,10 @@ async function kho(kieu, f) { const db = await mo(); try { return await new Prom
 const nho = {};
 export function nhoCho(loai, h) { nho[loai] = h; kho('readwrite', s => s.put(h, loai)).catch(e => console.warn(e)); }
 
+// Gửi handle của file đang mở qua một lần tải lại trang (đổi ngôn ngữ): cất vào rồi lấy ra đúng một lần. Không cất được thì thôi, lần lưu sau hỏi chỗ lưu
+export async function guiTep(h) { const k = 'gui/' + crypto.randomUUID(); try { await kho('readwrite', s => s.put(h, k)); return k; } catch (e) { console.warn(e); return null; } }
+export async function nhanTep(k) { try { const h = await kho('readonly', s => s.get(k)); await kho('readwrite', s => s.delete(k)); return h || null; } catch (e) { console.warn(e); return null; } }
+
 // hop: showSaveFilePicker… Mở hộp ở chỗ dùng lần cuối của loai; chưa có thì ở duPhong. Chọn xong thì nhớ chỗ mới
 export async function chonCho(hop, loai, o, duPhong = null) {
   const cho = await kho('readonly', s => s.get(loai)).catch(() => null) || nho[loai] || duPhong; let k; // đọc lại từ kho: cửa sổ khác có thể vừa đổi

@@ -6,10 +6,10 @@ Bảng tầng ở mục 3 được `tests/regression.mjs` đọc và kiểm tron
 
 ## 1. Ràng buộc gốc
 
-- Một file HTML chạy offline cho mỗi ngôn ngữ giao diện. CSP chặn mọi kết nối mạng, nên wasm, font, mẫu Typst, khung và bài mẫu đều nhúng sẵn: `build.mjs` nén chúng vào các thẻ `<script id="d-…">`, `giai` / `giaiChu` (`engine.js`) mở ra lúc chạy.
+- Một file HTML chạy offline, có đủ ba ngôn ngữ giao diện. CSP chặn mọi kết nối mạng, nên wasm, font, mẫu Typst, khung và bài mẫu đều nhúng sẵn: `build.mjs` nén chúng vào các thẻ `<script id="d-…">`, `giai` / `giaiChu` (`engine.js`) mở ra lúc chạy.
 - `src/js` là module ES, esbuild gộp thành hai gói: `main.js` cho trang và `worker.js` cho engine. Hai bên chỉ nói chuyện bằng `postMessage`.
 - Dàn trang do Typst làm hết. JS sinh ra mã Typst và hiện kết quả, không tự tính layout. Trang xem và PDF dựng từ cùng một nguồn nên giống nhau.
-- Chú thích, tên biến và chuỗi giao diện viết tiếng Việt. Bản tiếng Anh do build thay chuỗi theo `src/i18n/en.txt`. Tên file, tên thư mục viết tiếng Anh.
+- Chú thích, tên biến và chuỗi giao diện viết tiếng Việt. Bản tiếng Anh, tiếng Nhật do build thay chuỗi theo `src/i18n/en.txt`, `ja.txt`: mỗi ngôn ngữ thành một bộ mã đã dịch nằm trong cùng file, lúc mở trang chỉ chạy một bộ. Đổi ngôn ngữ là cất bài vào bản nháp rồi tải lại trang. Tên file, tên thư mục viết tiếng Anh.
 
 ## 2. Dữ liệu
 
@@ -75,14 +75,14 @@ lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về 
 
 ## 5. Muốn thêm thì sửa ở đâu
 
-- **Chữ giao diện:** viết tiếng Việt trong `src/js` hay `src/index.html`, thêm bản dịch vào `src/i18n/en.txt` (`[js]` hoặc `[html]`). Thiếu hoặc thừa mục thì build dừng.
+- **Chữ giao diện:** viết tiếng Việt trong `src/js` hay `src/index.html`, thêm bản dịch vào `src/i18n/en.txt` và `ja.txt` (`[js]` hoặc `[html]`). Thiếu hoặc thừa mục thì build dừng.
 - **File JS mới:** tên chỉ gồm chữ, số, gạch dưới. Có gạch ngang thì bước dịch của `build.mjs` bỏ qua file đó. Thêm vào bảng tầng ở trên và bảng trong README.
 - **Trường trong thông tin report:** giá trị mặc định ở `META()` (`model.js`), ô có `name` trùng tên trường trong `#f-tin` (`src/index.html`), truyền qua `sinh` (`model.js`), nhận ở `bao-cao` (`template.typ`). `panels.js` tự đọc và ghi các ô theo `name`.
-- **Lệnh Typst cho người viết:** định nghĩa trong `template.typ`, gợi ý ở `LENH` (`main.js`), tuỳ chọn trong ngoặc ở `TUY_CHON` (`suggest.js`), danh sách nhận `＃` full-width trong `chuanBi` (`scan.js`, có test so với `LENH`), `src/ai-guide.md`, hai trang `src/i18n/help.*.html`. Chữ của lệnh không được tính vào giới hạn ISSCC thì sửa thêm `demChu` (`scan.js`).
+- **Lệnh Typst cho người viết:** định nghĩa trong `template.typ`, gợi ý ở `LENH` (`main.js`), tuỳ chọn trong ngoặc ở `TUY_CHON` (`suggest.js`), danh sách nhận `＃` full-width trong `chuanBi` (`scan.js`, có test so với `LENH`), `src/ai-guide.md`, ba trang `src/i18n/help.*.html`. Chữ của lệnh không được tính vào giới hạn ISSCC thì sửa thêm `demChu` (`scan.js`).
 - **Khung có sẵn:** các file `<số>-<tên>.<ja|en|vi>.txt` trong `src/templates`, không phải sửa mã. Bản `en` bắt buộc phải có, vì ngôn ngữ nào thiếu thì dùng bản đó. Các dòng `#` ở đầu file giải thích trong `build.mjs`, sai dạng thì build dừng.
 - **Loại hình:** `themHinh` (`main.js`), `accept` của `#i-hinh` (`src/index.html`), `xuLyHinh` và `urlHinh` (`figures.js`).
 - **Ngôn ngữ của report:** `homNay` (`model.js`), `BAN_DAU` và `CT` (`doc.js`), bảng `chu` (`template.typ`), các ô chọn ngôn ngữ trong `src/index.html`, khung trong `src/templates` và mẫu tên file mà `build.mjs` nhận.
-- **Ngôn ngữ giao diện:** `src/i18n/<mã>.txt`, `help.<mã>.html`, một dòng trong vòng lặp cuối `build.mjs`.
+- **Ngôn ngữ giao diện:** `src/i18n/<mã>.txt`, `help.<mã>.html`, mã trong `NGON_NGU` (`build.mjs`), một `option` của `#c-nn` (`src/index.html`).
 - **Font chọn được cho report:** file tĩnh trong `src/fonts` (Typst không dùng được font biến thiên), `FONT` (`model.js`), `ho` (`template.typ`), `option` của `fThan`, `fMuc` (`src/index.html`), danh sách font trong README của zip (`main.js`). Thử đủ dấu tiếng Việt và chữ Hy Lạp.
 - **Font, gói npm, đổi bản typst.ts:** khai giấy phép trong `src/licenses` (README.vi.md, mục Dựng lại). Thiếu thì build dừng.
 
