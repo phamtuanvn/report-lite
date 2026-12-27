@@ -18,6 +18,8 @@ import { moMoi, baiMau, nhapMau } from './newreport.js';
 import { gacTK, moTK, moBib, tenTuLink } from './references.js';
 import { taoBang } from './panels.js';
 import { taoTabAI } from './aitab.js';
+import { taoSo } from './compare.js';
+import { hopBai, hopTho } from './diff.js';
 import { banSao, ghiBanSao, timThuMuc, chonThuMuc, tenThuMuc } from './sidecar.js';
 
 let tepLuu = null, daSua = false;
@@ -67,7 +69,7 @@ let lanNap = 0;
 async function nap(d, { luu = null, sua = false } = {}) { // chuẩn bị xong hết hình rồi mới đổi bài, trong một nhịp: không lúc nào chữ của bài này đi với hình của bài kia
   const lan = ++lanNap, xl = []; for (const n in d.images) xl.push([n, await xuLyHinh(n, d.images[n])]); if (lan !== lanNap) return;
   const o = document.activeElement; if (o?.closest('#bang')) o.blur(); // ô đang có con trỏ thì các bảng không vẽ lại
-  doiBai(d); tepLuu = luu; AI.quen(); hinhXL.clear(); for (const [n, x] of xl) hinhXL.set(n, x);
+  SO.tat(); doiBai(d); tepLuu = luu; AI.quen(); hinhXL.clear(); for (const [n, x] of xl) hinhXL.set(n, x);
   S.nap(D.text); D.text = S.lay(); hienLoi([]); lanDau = true; B.veBang(); capTen(); sua ? danhDauSua() : danhDauLuu(); N.ghi(); E.hen(0);
 }
 const boDuoc = async () => !daSua || hoi('Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?', 'Bỏ thay đổi');
@@ -92,11 +94,16 @@ async function luu(khac = false) {
       if (!tepLuu || khac) tepLuu = await chonCho('showSaveFilePicker', 'report', { suggestedName: TL.tenFile(D) + '.report.json', types: LOAIF });
       const w = await tepLuu.createWritable(); await w.write(s); await w.close();
     } else taiVe(new Blob([s], { type: 'application/json' }), TL.tenFile(D) + '.report.json');
-    if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao('Đã lưu');
+    if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao('Đã lưu'); SO.veSo();
     if (cx.kem && window.showDirectoryPicker) { const d = TL.docFile(s), t = tepLuu; await (hangKem = hangKem.then(() => ghiKem(d, t))); } // d: đúng bản vừa lưu
+    return true;
   } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); }
 }
 async function moTep(f, h = null) { try { const d = TL.docFile(await f.text()); if (d.template) return await nhapMau(d); if (await boDuoc()) await nap(d, { luu: h }); } catch (e) { bao(e.message); } }
+async function chonFile() { // một file report để đọc, không mở vào ô soạn
+  try { if (window.showOpenFilePicker) { const [h] = await chonCho('showOpenFilePicker', 'report', { types: LOAIF }); return await h.getFile(); } return await new Promise(r => { const o = el('input', { type: 'file', accept: '.json', onchange: () => r(o.files[0] || null), oncancel: () => r(null) }); o.click(); }); }
+  catch (e) { if (e.name !== 'AbortError') bao(e.message); return null; }
+}
 async function mo() {
   try { if (window.showOpenFilePicker) { const [h] = await chonCho('showOpenFilePicker', 'report', { types: LOAIF }); await moTep(await h.getFile(), h); } else $('#tep-mo').click(); }
   catch (e) { if (e.name !== 'AbortError') bao(e.message); }
@@ -110,6 +117,13 @@ async function luuRa(ten, loai, lam) { // hỏi chỗ lưu trước (trình duy�
 async function dungPDF(o) {
   const k = await E.pdf(() => TL.sinh(D, o)); if (k.pdf) return new Blob([k.pdf], { type: 'application/pdf' });
   console.warn(k.loi); bao('Còn lỗi trong bài nên chưa xuất được PDF'); E.hen(0); return null;
+}
+async function xuatSo(cu) { // PDF đánh dấu chỗ thêm, chỗ bỏ so với bản cu. Đánh dấu từng từ mà không dựng được thì chỉ kẻ vạch cạnh đoạn đã đổi
+  if (hongBai) return bao('Còn lỗi trong bài nên chưa xuất được PDF');
+  return luuRa(TL.tenFile(D) + '_danh-dau' + '.pdf', PDF, async () => {
+    for (const hop of [hopBai, hopTho]) { const text = hop(cu, D), k = await E.pdf(() => TL.sinh({ ...D, text }, {})); if (k.pdf) { if (hop === hopTho) setTimeout(() => bao('Bài này không đánh dấu được từng chữ, nên PDF chỉ kẻ vạch cạnh đoạn đã đổi'), 1500); return new Blob([k.pdf], { type: 'application/pdf' }); } console.warn(k.loi); }
+    bao('Không dựng được PDF đánh dấu'); return null;
+  });
 }
 async function xuatISSCC() { // tên file không chứa tiêu đề hay số tài liệu, vì phản biện ẩn danh
   const ds = [['chu', 'manuscript.pdf'], ...(coHinh(D.text) ? [['hinh', 'figures.pdf']] : [])]; let tm = null;
@@ -202,7 +216,7 @@ const X = taoXem($('#xem'), {
 let henTro;
 const S = taoSoan($('#soan'), {
   doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
-  tha: themHinh, lenh: LENH, hinh: () => Object.keys(D.images),
+  tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), hinh: () => Object.keys(D.images),
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
     const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());
@@ -251,7 +265,8 @@ for (const k of KEO) {
   k.addEventListener('scroll', () => { if (benKeo !== k) return; cancelAnimationFrame(khungKeo); khungKeo = requestAnimationFrame(keoTheo); });
 }
 const AI = taoTabAI({ S, dsLoi: () => dsLoi });
-const B = taoBang({ S, veAI: AI.veAI, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
+const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, veLai: () => { B.veBang(); capTen(); } });
+const B = taoBang({ S, veAI: AI.veAI, veSo: SO.veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
 gacTK({ xongTK() { B.veBang(); doiRoi(); }, datBai: s => S.dat(s) });
 const C = taoCongThuc($('#h-ct'), { veThu, khoaMoi, coKhoa, chen({ s, rieng, nh, sua }) {
   if (sua) S.thay(sua.tu, sua.den, rieng ? `$ ${s} $` : `$${s}$`); else if (rieng) S.chenKhoi(`$ ${s} $ <${nh || khoaMoi('eq')}>`); else S.chen(`$${s}$`);
@@ -306,7 +321,7 @@ function gacVach(vach, bat, veCu) { // bat(): gọi lúc bắt đầu kéo, tr�
 gacVach($('#vach'), () => { const t = $('#trai'), x0 = t.getBoundingClientRect().left, tong = t.offsetWidth + $('#phai').offsetWidth; return x => chia(Math.min(tong - 240, Math.max(260, x - x0)) / tong); }, () => chia(.5));
 gacVach($('#vach-bang'), () => { const x0 = $('#bang').getBoundingClientRect().left; return x => { rongBang(x - x0); rongBang($('#bang').offsetWidth); }; }, () => rongBang(null)); // nhớ bề rộng thật sau khi style.css đã kẹp
 
-window.__rl = { lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hinhXL, NGHI: E.NGHI, goi: E.goi, get thay() { return E.thay; }, lan: 0 }; // móc cho test
+window.__rl = { hop: (cu, tho) => (tho ? hopTho : hopBai)(cu, D), lay: () => D, nap, S, X, themHinh, sinh: o => TL.sinh(D, o), hinhXL, NGHI: E.NGHI, goi: E.goi, get thay() { return E.thay; }, lan: 0 }; // móc cho test
 (async () => {
   try {
     let d, sua = false, con = 0, loi;

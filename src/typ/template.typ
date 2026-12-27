@@ -243,6 +243,19 @@
   }), caption: chung, kind: image, placement: if float or wide { auto } else { none }, scope: if wide { "parent" } else { "column" }, ..if sup { (supplement: [S]) })
 }
 
+// Dấu của PDF so hai bản, do diff.js sinh ra: chữ thêm màu xanh gạch chân, chữ bỏ màu đỏ gạch ngang; khối thì kẻ vạch bên trái
+#let mau-them = rgb("#1d4ed8")
+#let mau-bo = rgb("#c01c28")
+#let rl-them(body) = text(fill: mau-them, underline(offset: .16em, body))
+#let rl-bo(body) = { set math.equation(numbering: none); text(fill: mau-bo, strike(body)) }
+#let rl-them-khoi(body) = block(width: 100%, stroke: (left: 2pt + mau-them), inset: (left: 7pt), text(fill: mau-them, body))
+#let rl-bo-khoi(body, loai: "") = block(width: 100%, stroke: (left: 2pt + mau-bo), inset: (left: 7pt, y: 2pt), {
+  set math.equation(numbering: none); set par(first-line-indent: 0pt); set text(fill: mau-bo)
+  if loai != "" { context { let t = chu.at(cau-hinh.get().lang); [#t.at(loai): ] } }; show math.equation: set strike(stroke: 0pt); if loai == "" { body } else { strike(body) }
+})
+#let rl-doi(loai) = context { let l = cau-hinh.get().lang; rl-them([(] + (vi: (hinh: "hình đã thay", bang: "bảng đã đổi cột"), en: (hinh: "figure replaced", bang: "columns changed"), ja: (hinh: "図を差し替え", bang: "列を変更")).at(l).at(loai) + [)]) }
+#let o-dau-doi = x => if x.contains("\u{E020}") or x.contains("\u{E022}") { x.replace(regex("\u{E020}([^\u{E021}]*)\u{E021}"), m => "#text(fill: rgb(\"#1d4ed8\"), underline[#h(0pt)" + m.captures.first() + "])").replace(regex("\u{E022}([^\u{E023}]*)\u{E023}"), m => "#text(fill: rgb(\"#c01c28\"), strike[#h(0pt)" + m.captures.first() + "])") } else { x }
+
 // Bảng: mỗi dòng một hàng, cột cách nhau bằng | (hoặc Tab). Dòng đầu là tiêu đề, trừ khi header: false. header: 2 là tiêu đề hai dòng: ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên
 #let tbl(caption, data, cols: auto, header: true, wide: false) = {
   let nguon = data.text.replace(regex("(`[^`\n]*`)|[ \t]*<[bB][rR][ \t]*/?>[ \t]*"), m => if m.captures.first() != none { m.captures.first() } else { " \\ " }) // <br> trong ô là xuống dòng, trừ khi nằm trong `mã`
@@ -259,11 +272,11 @@
   hang = hang.map(r => if r.len() > n { r.slice(0, n) } else { r + ("",) * (n - r.len()) }).map(r => if r.all(c => c == "") { ("~",) + r.slice(1) } else { r }) // hàng trống vẫn cao một dòng
   let dau = calc.min(if type(header) == int { header } else if header { 1 } else { 0 }, hang.len())
   let so = c => {
-    let o = hang.slice(dau).map(r => r.at(c).replace("\\", "").replace(regex("^[*_]+([^*_]+)[*_]+$"), m => m.captures.first())).filter(x => x != "")
+    let o = hang.slice(dau).map(r => r.at(c).replace(regex("\u{E022}[^\u{E023}]*\u{E023}|[\u{E020}\u{E021}\\\\]"), "").trim().replace(regex("^[*_]+([^*_]+)[*_]+$"), m => m.captures.first())).filter(x => x != "")
     o.len() > 0 and o.all(x => (x.match(regex("^[<>≤≥~≈±+\-−約～]*\s*[\d.,]+")) != none and x.match(regex("[、。，：（]|\d[/:]\d|[\p{Han}\p{Hiragana}\p{Katakana}]{3}")) == none) or x in ("-", "−", "—", "–"))
   }
   let canh = range(n).map(c => if so(c) { right } else { left })
-  let o = x => if x in ("-", "+", "=") { x } else { eval(x.replace(regex("^([-+=/]+|\\d+\\.)(\\s)"), m => if m.captures.at(0).ends-with(".") { m.captures.at(0).slice(0, -1) + "\\." } else { m.captures.at(0).clusters().map(k => "\\" + k).join() } + m.captures.at(1)), mode: "markup") } // + - = 1. ở đầu ô là chữ, không phải gạch đầu dòng
+  let o = x => if x in ("-", "+", "=") { x } else { eval(o-dau-doi(x).replace(regex("^([-+=/]+|\\d+\\.)(\\s)"), m => if m.captures.at(0).ends-with(".") { m.captures.at(0).slice(0, -1) + "\\." } else { m.captures.at(0).clusters().map(k => "\\" + k).join() } + m.captures.at(1)), mode: "markup") } // + - = 1. ở đầu ô là chữ, không phải gạch đầu dòng
   // Ô tiêu đề: (chữ, cột, dòng, rộng mấy cột, cao mấy dòng). Hai dòng thì gộp ô trống
   let o-dau = if dau != 2 { hang.slice(0, dau).enumerate().map(((y, r)) => r.enumerate().map(((x, c)) => (c, x, y, 1, 1))).flatten().chunks(5) } else {
     let ra = (); let x = 0
@@ -286,7 +299,7 @@
     let do = (x, dam) => measure(text(co, if dam { strong(o(x)) } else { o(x) })).width
     let tron = (t, dam) => if t == "" { 0pt } else { measure(text(co, if dam { strong(t) } else { t })).width } // chữ không qua eval: nửa câu có dấu * hay ngoặc lẻ thì eval sẽ báo lỗi
     let tu-dai = (x, dam) => { // chữ dài nhất không ngắt được: một công thức cùng chữ dính với nó, một từ, hay một chữ Nhật
-      let toan = not x.contains("\\$") and not x.contains("`") and calc.even(x.matches("$").len()); let cjk = "\\p{Han}\\p{Hiragana}\\p{Katakana}"; let bo = regex("#link\\(\"[^\"]*\"\\)|#\\w+(\\([^)\\s]*\\))?|[\\\\*\\[\\]]")
+      let toan = not x.contains("\\$") and not x.contains("`") and calc.even(x.matches("$").len()); let cjk = "\\p{Han}\\p{Hiragana}\\p{Katakana}"; let x = x.replace(regex("[\u{E020}-\u{E023}]"), ""); let bo = regex("#link\\(\"[^\"]*\"\\)|#\\w+(\\([^)\\s]*\\))?|[\\\\*\\[\\]]")
       let kq = if toan { x.matches(regex("([^\\s$" + cjk + "]*)(\\$[^$]*\\$)([^\\s$" + cjk + "]*)")).map(m => { let (a, b, c) = m.captures; tron(a.replace(bo, ""), dam) + measure(text(co, eval(b, mode: "markup"))).width + tron(c.replace(bo, ""), dam) }) } else { () }
       let tu = (if toan { x.replace(regex("\\$[^$]*\\$"), " ") } else { x }).replace(bo, "").matches(regex("[" + cjk + "]|[^\\s" + cjk + "]+")).map(m => m.text).dedup().sorted(key: t => -t.clusters().len())
       calc.max(0pt, ..kq, ..tu.slice(0, calc.min(3, tu.len())).map(t => tron(t, dam)))

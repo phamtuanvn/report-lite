@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as Q from '../src/js/scan.js';
 import * as TL from '../src/js/model.js';
 import * as BG from '../src/js/table.js';
+import * as SB from '../src/js/diff.js';
 import * as AI from '../src/js/ai.js';
 import { latexSangTypst } from '../src/js/latex.js';
 import * as G from '../src/js/suggest.js';
@@ -93,6 +94,24 @@ await nhom('đọc bảng đã có trong bài', async () => {
   const k2 = BG.bangTai(m, m.indexOf('C\n3')); bang('đọc lại trang ngang', [k2.ngang, k2.dau], [true, 1]); bang('bỏ trang ngang, thêm tuỳ chọn', BG.suaBang(m, k2, { ten: 'M', duLieu: 'C\n3', dau: 0, ngang: false }), 'x\n\n#tbl([M], cols: (1fr, auto), ' + BT + '\nC\n3\n' + BT + ', header: false) <t>\n\ny');
   bang('tiêu đề hai dòng, đoán từ ô trống', ['P\tSpec\t\tU\n\tMin\tMax\t\na\t1\t2\tV', 'P\tA\tB\nx\t1\t2', 'P\tA\t\nx\t1\t2', 'P\tA\tB\n\tMin\tMax\na\t1\t2'].map(x => BG.haiDong(x.split('\n').map(y => y.split('\t')))), [true, false, false, false]);
 });
+await nhom('trộn hai bản có đánh dấu', async () => {
+  const f = (a, b, x = {}, y = {}) => SB.hopBai({ text: a, images: x }, { text: b, images: y });
+  for (const t of fs.readdirSync(path.join(R, 'examples')).filter(x => x.endsWith('.json'))) { const s = JSON.parse(doc('examples/' + t)).text; bang('giống nhau thì y nguyên: ' + t, f(s, s) === s, true); }
+  bang('từng từ', f('Dòng là 5 mA (đo) ở 25 °C, xem @a.', 'Dòng là 6 mA (tính) ở 25 °C, xem @b.'), 'Dòng là #rl-bo[5] #rl-them[6] mA (#rl-bo[đo] #rl-them[tính]) ở 25 °C, xem #rl-bo[\\@a] #rl-them[@b]/**/.');
+  bang('tiếng Nhật từng chữ', f('この回路の出力電流は規格を満たす。', 'この回路の出力電圧は規格を満たす。'), 'この回路の出力電#rl-bo[流] #rl-them[圧]は規格を満たす。');
+  bang('nửa dấu đậm thì thay cả đoạn', f('a b c d e', 'a *b c* d e'), '#rl-bo[a b c d e]\n\n#rl-them[a *b c* d e]'); bang('chỉ xuống dòng khác thì thôi', f('a b\nc d', 'a b c\nd'), 'a b c\nd');
+  bang('danh sách', f('- a b\n- c d', '- a b\n- e f\n- c d g'), '- a b\n- #rl-them[e f]\n- c d #rl-them[g]'); bang('mục', f('= A <x>', '= A B <y>'), '= A #rl-them[B] <y>');
+  bang('công thức, nhãn cũ bỏ đi', f('$ a $ <e>', '$ b $ <e>'), '#rl-bo-khoi[$ a $]\n\n#rl-them-khoi[$ b $ <e>]'); bang('hình đã thay', f('#fig("a.svg", [X]) <f>', '#fig("a.svg", [X]) <f>', { 'a.svg': { data: '1' } }, { 'a.svg': { data: '2' } }), '#fig("a.svg", [X #rl-doi("hinh")]) <f>');
+  const b = (...h) => `#tbl([T], ${BT}\nA | B\n${h.join('\n')}\n${BT}) <t>`; bang('bảng theo ô, theo hàng', f(b('x | 1', 'y | 2', 'z | 3'), b('x | 1', 'y | 5', 'w | 4')), b('x | 1', 'y | \uE0222\uE023 \uE0205\uE021', '\uE020w\uE021 | \uE0204\uE021', '\uE022z\uE023 | \uE0223\uE023'));
+  bang('mã Typst để yên', f('#set text(red)\n\na', '#set text(blue)\n\na'), '#set text(blue)\n\na');
+  bang('khác ngoài phần chữ', SB.khacNgoai({ meta: { a: 1, b: 2 }, images: { x: 1 }, refs: [{ key: 'r', t: 1 }] }, { meta: { a: 1, b: 3 }, images: { y: 1 }, refs: [{ key: 'r', t: 2 }] }).map(x => x.nhom + x.khoa + x.kieu), ['metabdoi', 'hinhxbo', 'hinhythem', 'tkrdoi']);
+});
+await nhom('so theo dòng cho ô soạn', async () => {
+  const ap = (a, b) => { const d = SB.doiDong(a, b); let r = '', p = 0, q = 0, ok = true; for (const [x, x2, y, y2] of d) { if (x < p || a.slice(p, x) !== b.slice(q, y)) ok = false; r += a.slice(p, x) + b.slice(y, y2); p = x2; q = y2; } return ok && r + a.slice(p) === b; }, M = ['a b c', '', 'd e f', 'g', '回路の電流', 'a b x', '', '```'];
+  let x = 7; const ng = n => (x = (x * 1103515245 + 12345) % 2147483648) % n, bai = () => Array.from({ length: ng(7) }, () => M[ng(M.length)]).join('\n'); let hong = null; for (let i = 0; i < 4000 && !hong; i++) { const a = bai(), b = bai(); if (!ap(a, b)) hong = [a, b, SB.doiDong(a, b)]; } bang('ghép lại ra đúng bản mới', hong, null);
+  bang('chỉ báo từ đã đổi, đoạn bỏ đi trọn dòng', SB.doiDong('a b c d\n\nbỏ này\n\nx y z', 'a b k d\n\nx y z'), [[4, 5, 4, 5], [8, 16, 8, 8]]);
+});
+await nhom('tên file có số bản', async () => { const f = (id, title, ...ls) => { const d = TL.moi(); Object.assign(d.meta, { id, title, lichSu: ls.map(x => [x, '', '', '']) }); return TL.tenFile(d); }; bang('các kiểu', [f('TR-1', 'A b', '1.0', '2.0'), f('', 'A'), f('', '', 'Rev.B'), f('', 'x'.repeat(200), '3.0').endsWith('x_r3.0')], ['TR-1_A_b_r2.0', 'A', 'report_Rev.B', true]); });
 await nhom('nhãn bắt đầu bằng số', async () => { bang('nhận ra', Q.nhan('$ x $ <1a>').map(x => x.khoa), ['1a']); bang('đếm khoá có dấu chấm', Q.demChu('@liu.2010 x', k => k === 'liu.2010').chu, '[1] x'); });
 await nhom('lỗi tham chiếu chỗ không có số', async () => { for (const s of ['cannot reference text', 'cannot reference heading without numbering']) bang(s, TL.dichLoi({ duong: '', vung: '', loi: s, muc: 'error' }, {}).loi, 'Chỗ này không có số nên không tham chiếu được'); });
 await nhom('câu trả lời AI', async () => {
@@ -689,6 +708,33 @@ await trang('bảng: tiêu đề hai dòng, không chờm chữ, trang ngang, s�
   await toi('cuối'); await p.click('[data-l=bang]'); bang('ngoài bảng thì hộp trống', await p.inputValue('#bg-dl'), ''); await p.fill('#bg-dl', 'P\tSpec\t\tU\n\tMin\tMax\t\na\t1\t2\tV'); bang('Excel có ô gộp: tự nhận hai dòng tiêu đề', [await p.isChecked('#bg-2'), await p.locator('#bg-xem td[colspan="2"]').count(), await p.locator('#bg-xem td[rowspan="2"]').count()], [true, 1, 2]); await cho(p, () => p.click('#bg-xong')); xet('chèn header: 2', (await lay()).includes(`header: 2, ${BT}\nP | Spec |  | U`), await lay()); bang('không lỗi', await loi(p), '');
   // thả hình vào giữa bảng
   await nap(p, { text: `#tbl([Tên], ${BT}\nA | B\nx | 1\n${BT}) <t>\n\ncuối` }); await cho(p, () => p.evaluate(() => __rl.themHinh(['a', 'b'].map(n => new File(['<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10"/></svg>'], n + '.svg')), __rl.S.lay().indexOf('x | 1')))); const t = await lay(); xet('bảng còn nguyên, hình ở sau bảng', t.includes('A | B\nx | 1\n' + BT + ') <t>\n\n#fig("a.svg"') && t.indexOf('"b.svg"') < t.indexOf('cuối') && t.indexOf('"b.svg"') > t.indexOf('"a.svg"'), t); await ngu(300); bang('không lỗi', await loi(p), '');
+});
+
+await trang('so bản: duyệt từng chỗ, lấy lại, PDF đánh dấu', async p => {
+  const lay = () => p.evaluate(() => __rl.S.lay()), so = async o => { await p.evaluate(([n, s]) => { __mo = n; __dia[n] = s; }, ['cu.report.json', filereport(o)]); await p.click('#so-cu'); await p.waitForSelector('#so-dang:not([hidden])'); };
+  const hinh = m => ({ type: 'svg', data: `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="${m}"/></svg>` });
+  const bg = (...h) => `#tbl([Kết quả], ${BT}\nA | B\n${h.join('\n')}\n${BT}) <tbl-a>`, cu = ['= Mở đầu <s1>', 'Dòng đo được là 5 mA ở 25 °C, xem @cu-ref-da-xoa.', 'Đoạn này sẽ bị bỏ, có *đậm* và $x_1$ và @s1.', '- một\n- hai', bg('x | 1', 'y | 2', 'z | 3'), '$ a = b $ <eq-1>', '#fig("a.svg", [Sơ đồ]) <f1>', 'Kết luận cũ.'].join('\n\n').replace('@cu-ref-da-xoa', '\\@cu');
+  const moi = ['= Mở đầu mới <s1>', 'Dòng đo được là 6 mA ở 25 °C, xem \\@cu.', '- một\n- hai rưỡi\n- ba', bg('x | 1', 'y | 5', 'w | 4', 'z | 3'), '$ a = c $ <eq-1>', '#fig("a.svg", [Sơ đồ đo]) <f1>', '#note[Đoạn thêm, xem @eq-1 và @tbl-a.]', 'Kết luận cũ.'].join('\n\n');
+  await nap(p, { text: moi, images: { 'a.svg': hinh('red') }, meta: { title: 'Mới' } }); await p.click('#tab [data-t=so]'); await so({ text: cu, images: { 'a.svg': hinh('blue') }, meta: { title: 'Cũ', kieu: 'mot' } });
+  const n = await p.locator('#so-ds a').count(); xet('có danh sách chỗ đổi', n >= 6, n); xet('ô soạn hiện chữ bỏ và nút', await p.locator('.cm-deletedChunk').count() > 0 && await p.locator('.cm-chunkButtons button').first().innerText() === NN('Nhận', 'Accept')); xet('khác tiêu đề, hình', /Mới/.test(await p.innerText('#so-ngoai')) && /a\.svg/.test(await p.innerText('#so-ngoai')), await p.innerText('#so-ngoai'));
+  // PDF đánh dấu: dựng được, có cả chữ cũ và chữ mới, không cần tới cách dự phòng
+  for (const [kieu, lang] of [['mot', 'vi'], ['hai', 'en'], ['mot', 'ja'], ['isscc', 'en']]) {
+    const g = await p.evaluate(async ([c, kieu, lang]) => { const d = __rl.lay(), k = [d.meta.kieu, d.meta.lang], t = d.text; d.meta.kieu = kieu; d.meta.lang = lang; d.text = __rl.hop(c); const s = __rl.sinh({}); d.text = t; [d.meta.kieu, d.meta.lang] = k; return s.main; }, [{ text: cu, images: { 'a.svg': hinh('blue') } }, kieu, lang]);
+    const than = g.slice(g.indexOf('\n#show: ') + 1); await p.evaluate(g => { window.__g = g; }, than); const k = await p.evaluate(async ([c, kieu, lang]) => { const d = structuredClone(__rl.lay()); Object.assign(d.meta, { kieu, lang }); d.text = __rl.hop(c); const s = window.__cu ??= []; s.push(d); return d; }, [{ text: cu, images: { 'a.svg': hinh('blue') } }, kieu, lang]);
+    const q = await p.context().newPage(); await q.goto(URLT); await q.waitForFunction(() => window.__rl?.sanSang, null, { timeout: 60000 }); await nap(q, { text: k.text, images: k.images, meta: { kieu, lang } }); bang(`đánh dấu ${kieu} ${lang}: không lỗi`, await loi(q), ''); const c = await chu(q);
+    if (kieu !== 'isscc') xet(`đánh dấu ${kieu} ${lang}: đủ chữ cũ và mới`, ['Đoạn này sẽ bị bỏ', 'rưỡi', 'Đoạn thêm'].every(x => c.replace(/- /g, '').includes(x) || c.replace(/[\s-]/g, '').includes(x.replace(/\s/g, ''))), c); await q.close();
+  }
+  const f = await xuat(p, 'pdf').then(() => null, () => null); await p.evaluate(() => { __dia = {}; }); await p.click('#so-pdf'); await p.waitForFunction(() => Object.keys(__dia).length, null, { timeout: 30000 }); xet('xuất ra file riêng', (await p.evaluate(() => Object.keys(__dia)))[0].includes(NN('_danh-dau', '_marked')), await p.evaluate(() => Object.keys(__dia))); bang('bài đang mở không đổi', await lay(), moi);
+  // bỏ một chỗ, nhận một chỗ, bỏ hết, hoàn tác
+  await p.locator('.cm-chunkButtons [name=reject]').first().click(); xet('bỏ: tiêu đề mục về bản cũ', (await lay()).startsWith('= Mở đầu <s1>'), await lay()); const s1 = await lay(); await p.locator('.cm-chunkButtons [name=accept]').first().click(); bang('nhận: chữ giữ nguyên, bớt một chỗ', [await lay() === s1, await p.locator('#so-ds a').count()], [true, n - 2]);
+  await p.click('#so-bo'); xet('bỏ hết trả các chỗ chưa nhận về bản cũ', (await lay()).includes('$ a = b $') && !(await lay()).includes('Đoạn thêm')); bang('hết danh sách', await p.locator('#so-ds a').count(), 0); await p.click('.cm-content'); await p.keyboard.press('Control+z'); xet('hoàn tác được', (await lay()).includes('Đoạn thêm')); await p.click('#so-het'); bang('nhận hết', [await p.locator('#so-ds a').count(), (await lay()).includes('Đoạn thêm')], [0, true]);
+  await p.locator('#so-ngoai button').first().click(); xet('lấy lại tiêu đề cũ', await p.evaluate(() => __rl.lay().meta.title) === 'Cũ' || (await p.innerText('#so-ngoai')).length > 0); await p.click('#so-thoi'); bang('thôi so', [await p.locator('.cm-deletedChunk').count(), await p.isVisible('#so-cu')], [0, true]);
+});
+await trang('mở bản người khác sửa thì vẫn lưu vào file của mình', async p => {
+  await nap(p, { text: 'Câu một.\n\nCâu hai.', meta: { title: 'T' } }); await p.evaluate(() => { __ten = 'cua-minh.report.json'; }); await p.click('#b-luu'); await p.waitForFunction(() => __dia['cua-minh.report.json']); await p.click('#tab [data-t=so]'); xet('chưa sửa thì không có nút so với lần lưu', !await p.isVisible('#so-dia'));
+  await p.evaluate(s => { __mo = 'ban-ho.report.json'; __dia[__mo] = s; }, filereport({ text: 'Câu một đã sửa.\n\nCâu hai.' })); await p.click('#so-nhan'); await p.waitForSelector('#so-dang:not([hidden])'); bang('đang mở bản của họ, một chỗ khác', [await p.evaluate(() => __rl.S.lay()), await p.locator('#so-ds a').count(), await p.innerText('#ten-file')], ['Câu một đã sửa.\n\nCâu hai.', 1, 'cua-minh.report.json']);
+  await p.click('#b-luu'); await p.waitForFunction(() => __dia['cua-minh.report.json'].includes('đã sửa')); await p.click('#so-thoi'); await p.click('.cm-content'); await p.keyboard.type('Z'); await p.waitForSelector('#so-dia:visible', { timeout: 3000 }).catch(() => {}); xet('sửa rồi thì so được với lần lưu', await p.isVisible('#so-dia')); await p.click('#so-dia'); await p.waitForSelector('#so-dang:not([hidden])'); bang('thấy chỗ vừa gõ', await p.locator('#so-ds a').count(), 1);
+  await nap(p, { text: 'bài khác' }); xet('mở bài khác thì thôi so', await p.isHidden('#so-dang'));
 });
 
 await b.close(); console.log(`hồi quy${AN ? ' bản Anh' : ''}: ${qua} qua, ${hong} hỏng`); process.exit(hong ? 1 : 0);

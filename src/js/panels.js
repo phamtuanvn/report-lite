@@ -8,7 +8,7 @@ import { quet } from './scan.js';
 import * as TL from './model.js';
 
 // S: ô soạn; veAI(): vẽ tab AI; nho(x): nhớ cách xem; doiRoi(): báo bài đã đổi; capTen(): tên bài đổi; luuRa: hộp lưu file; chenHinh(n), thayHinh(n)
-export function taoBang({ S, veAI, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh }) {
+export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh }) {
   let tab = null;
   function moTab(t) { tab = tab === t ? null : t; nho({ tab }); $('#bang').hidden = !tab; $('#bang').scrollTop = 0; $$('#tab button').forEach(b => b.classList.toggle('chon', b.dataset.t === tab)); $$('#bang section').forEach(s => { s.hidden = s.dataset.t !== tab; }); veBang(); }
   function veFont() { // tên font theo ngôn ngữ report: tiếng Nhật cần thêm font cho chữ Nhật đi kèm
@@ -67,7 +67,7 @@ export function taoBang({ S, veAI, nho, doiRoi, capTen, luuRa, chenHinh, thayHin
     for (const { kieu, tu, den } of quet(D.text)) if (kieu === 'chu') for (const m of D.text.slice(tu, den).matchAll(/^([=＝]+)[ 　]*(.+)$/gm)) if (tu + m.index === 0 || D.text[tu + m.index - 1] === '\n') ds.push([m[1].length, m[2].replace(/<[^>]*>\s*$/, ''), tu + m.index]);
     $('#ds-muc').replaceChildren(...(ds.length ? ds.map(([c, t, v], i) => el('a', { textContent: t, className: v <= S.vi() && !(ds[i + 1]?.[2] <= S.vi()) ? 'day' : '', style: `padding-left:${c * 14 - 6}px`, onclick: () => S.toi(v) })) : [el('p', { className: 'rong-khong', textContent: 'Chưa có mục nào. Gõ = rồi dấu cách và tên mục.' })]));
   }
-  const veBang = () => ({ tin: veTin, hinh: veHinh, tk: veTK, muc: veMuc, ai: veAI }[tab]?.());
+  const veBang = () => ({ tin: veTin, hinh: veHinh, tk: veTK, muc: veMuc, ai: veAI, so: veSo }[tab]?.());
 
   $('#f-tin').addEventListener('input', e => {
     const x = e.target; if (!x.name) return; const homNayCu = TL.homNay(D.meta.lang); D.meta[x.name] = x.type === 'checkbox' ? x.checked : x.value;
@@ -75,7 +75,7 @@ export function taoBang({ S, veAI, nho, doiRoi, capTen, luuRa, chenHinh, thayHin
   });
   $('#b-ls').onclick = () => { const L = D.meta.lichSu; L.push([`${L.length + 1}.0`, TL.homNay(D.meta.lang), L.length ? '' : BAN_DAU[D.meta.lang], D.meta.author]); veTin(); doiRoi(); };
   $('#b-bq').onclick = () => { D.meta.banQuyen = `© {year} ${D.meta.dept ? '{dept}' : D.meta.author ? '{author}' : ''}`.trim() + '. All rights reserved.'; veTin(); doiRoi(); };
-  let henCT; const sauGo = () => { clearTimeout(henCT); if (tab === 'muc' || tab === 'tk' || tab === 'ai' || tab === 'hinh' && dangDungHinh() !== hinhDung) henCT = setTimeout(veBang, 400); }; // chữ trong bài vừa đổi
+  let henCT; const sauGo = () => { clearTimeout(henCT); if (tab === 'muc' || tab === 'tk' || tab === 'ai' || tab === 'so' || tab === 'hinh' && dangDungHinh() !== hinhDung) henCT = setTimeout(veBang, 400); }; // chữ trong bài vừa đổi
   const doiTro = () => { if (tab === 'muc') veMuc(); if (tab === 'ai') veAI(); }; // con trỏ vừa đổi chỗ
   return { moTab, veBang, veTin, sauGo, doiTro, tab: () => tab };
 }

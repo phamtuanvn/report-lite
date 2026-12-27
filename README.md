@@ -25,6 +25,7 @@ A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All
 - Prepare ISSCC manuscripts under the 2027 rules, with a page that checks the limits and an export of the two PDFs to submit. Always check the official rules before you submit.
 - Work with any AI chat: the AI tab writes a prompt that explains the syntax, then converts the Markdown or LaTeX answer you paste back. The app itself never calls an AI service.
 - Add an approval box, revision history, headers and footers, a diagonal stamp such as DRAFT, a watermark or a copyright line.
+- Compare the report with an older file, accept or reject each change in a copy someone sent back, and export a PDF with the changes marked.
 - Save everything, text and figures, in one `.report.json` file. Export a PDF, a PDF for external readers with internal links removed, or a Typst folder.
 
 ## Privacy

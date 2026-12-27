@@ -228,6 +228,31 @@ regexp: 'regex' ⇒ regexp: 'regex'
 `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `Table ${i} has too many columns, so text overlaps. Put the cursor in the table, press Table and choose a landscape page, or remove columns`
 `Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `${w.boHinh} figures or equations could not be pasted. Drop the figure files in, and retype the equations`
 'Thay bảng' ⇒ 'Update table'
+'Đây là file mẫu, không phải report' ⇒ 'This is a template, not a report'
+'Lịch sử sửa đổi' ⇒ 'Revision history'
+'Đầu trang' ⇒ 'Header'
+'Chân trang' ⇒ 'Footer'
+'mới' ⇒ 'new'
+'đã bỏ' ⇒ 'removed'
+'đã đổi' ⇒ 'changed'
+`So với ${tenCu}` ⇒ `Compared with ${tenCu}`
+`Còn ${ds.length} chỗ chưa duyệt` ⇒ `${ds.length} changes to review`
+'Phần chữ giống hệt nhau' ⇒ 'The text is identical'
+'Đã duyệt hết phần chữ' ⇒ 'All text changes reviewed'
+'Khác ở ngoài phần chữ' ⇒ 'Differences outside the text'
+'Hình ' + x ⇒ 'Figure ' + x
+'Tài liệu @' ⇒ 'Reference @'
+'trống' ⇒ 'empty'
+'Lấy lại bản cũ' ⇒ 'Restore old'
+'Không đọc được file trên đĩa' ⇒ 'Cannot read the file on disk'
+'bản đã lưu' ⇒ 'the saved version'
+'Report đang mở có thay đổi chưa lưu. Lưu lại rồi mở bản đã sửa?' ⇒ 'The open report has unsaved changes. Save it, then open the edited copy?'
+'bản của bạn' ⇒ 'your version'
+'Nhận' ⇒ 'Accept'
+'Bỏ' ⇒ 'Reject'
+'_danh-dau' ⇒ '_marked'
+'Bài này không đánh dấu được từng chữ, nên PDF chỉ kẻ vạch cạnh đoạn đã đổi' ⇒ 'This report could not be marked word by word, so the PDF only has a bar beside changed paragraphs'
+'Không dựng được PDF đánh dấu' ⇒ 'Could not make the marked PDF'
 
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
@@ -405,3 +430,19 @@ Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì s�
 Tiêu đề hai dòng ⇒ Two-row header
 Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ An empty cell in the first row joins the cell on its left, one in the second row joins the cell above
 Đặt trên trang ngang ⇒ Put on a landscape page
+So với bản cũ, duyệt bản người khác sửa ⇒ Compare with an old version, review edits from others
+So bản ⇒ Compare
+Bài đang mở là bản mới. Chọn một bản cũ để xem đã đổi gì, giữ hay bỏ từng chỗ. ⇒ The open report is the new version. Choose an old one to see what changed, then keep or undo each change.
+So với file cũ… ⇒ Compare with an old file…
+So với lần lưu trước ⇒ Compare with the last save
+Người khác gửi lại bản đã sửa ⇒ Someone sent back an edited copy
+Bản của họ được mở ra để bạn duyệt. Duyệt xong bấm Lưu thì ghi vào file của bạn. ⇒ Their copy opens for you to review. Saving afterwards writes to your own file.
+Mở bản đã sửa… ⇒ Open the edited copy…
+Giữ mọi chỗ đã đổi ⇒ Keep every change
+Nhận hết ⇒ Accept all
+Trả phần chữ về bản cũ. Ctrl+Z để quay lại ⇒ Put the old text back. Ctrl+Z to undo
+Bỏ hết ⇒ Reject all
+Gửi người không dùng tool này ⇒ For people without this tool
+PDF đánh dấu thay đổi… ⇒ PDF with changes marked…
+Chữ thêm màu xanh gạch chân, chữ bỏ màu đỏ gạch ngang. ⇒ Added text is blue and underlined, removed text is red and struck through.
+Thôi so ⇒ Stop comparing

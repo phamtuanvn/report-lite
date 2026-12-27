@@ -43,11 +43,14 @@ function tuDien(f) {
   };
 }
 const dich = td => ({ name: 'dich', setup(b) { b.onLoad({ filter: /[\\/]src[\\/]js[\\/]\w+\.js$/ }, async a => ({ contents: await td.js(fs.readFileSync(a.path, 'utf8'), path.basename(a.path)), loader: 'js' })); } });
+// @codemirror/merge gộp hai chỗ sửa chỉ cách nhau một dòng, mà các đoạn văn cách nhau đúng một dòng trống. Bớt đi một để duyệt được từng đoạn
+const tachCho = { name: 'tach-cho', setup(b) { b.onLoad({ filter: /@codemirror[\\/]merge[\\/]dist[\\/]index\.js$/ }, a => {
+  const s = fs.readFileSync(a.path, 'utf8'), cu = 'nextA > toA + 1 && nextB > toB + 1'; if (s.split(cu).length !== 2) throw new Error('@codemirror/merge đã đổi, xem lại chỗ sửa trong build.mjs'); return { contents: s.replace(cu, 'nextA > toA && nextB > toB'), loader: 'js' }; }); } };
 const goiDung = new Set(['mathlive']); // gói npm có mã trong dist, để kèm giấy phép
 const goi = async (vao, td) => {
   const k = await build({
     entryPoints: [p(vao)], bundle: true, minify: true, write: false, format: 'iife', target: 'chrome120', legalComments: 'none', logLevel: 'error', charset: 'utf8',
-    define: { 'import.meta.url': '"file:///x.js"' }, plugins: td ? [boNode, dich(td)] : [boNode], metafile: true,
+    define: { 'import.meta.url': '"file:///x.js"' }, plugins: td ? [boNode, tachCho, dich(td)] : [boNode, tachCho], metafile: true,
   });
   for (const o of Object.values(k.metafile.outputs)) for (const [f, x] of Object.entries(o.inputs)) { const g = /.*node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(f)?.[1]; if (g && x.bytesInOutput) goiDung.add(g); }
   return k.outputFiles[0].text;

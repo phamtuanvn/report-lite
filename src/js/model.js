@@ -24,7 +24,10 @@ export function docFile(s) {
   return { ...moi(), ...d, version: BAN, meta, refs, images };
 }
 export const ghiFile = d => JSON.stringify({ ...ghiTen(d), version: BAN }, null, 1);
-export const tenFile = d => ([d.meta.id, d.meta.title].filter(Boolean).join('_') || 'report').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80);
+const sachTen = s => s.replace(/[\\/:*?"<>|\s]+/g, '_');
+// Số tài liệu, tiêu đề, rồi số bản cuối trong lịch sử sửa đổi (1.0 → r1.0), để bản sau không trùng tên bản trước
+export const tenFile = d => { const b = sachTen((d.meta.lichSu.at(-1)?.[0] || '').trim()).slice(0, 20); return sachTen([d.meta.id, d.meta.title].filter(Boolean).join('_') || 'report').slice(0, 80) + (b ? '_' + (/^\d/.test(b) ? 'r' : '') + b : ''); };
+export { tenFileCua };
 
 const q = s => '"' + String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"';
 const mang = a => '(' + a.map(x => x + ',').join('') + ')';

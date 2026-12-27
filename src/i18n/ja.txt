@@ -227,6 +227,31 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `表 ${i} は列が多すぎて文字が重なっています。表の中にカーソルを置いて「表」を押し、横向きのページを選ぶか、列を減らしてください`
 `Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `図または数式 ${w.boHinh} 件は貼り付けられませんでした。図はファイルをドロップし、数式は入力し直してください`
 'Thay bảng' ⇒ '表を更新'
+'Đây là file mẫu, không phải report' ⇒ 'これは報告書ではなくテンプレートです'
+'Lịch sử sửa đổi' ⇒ '改訂履歴'
+'Đầu trang' ⇒ 'ヘッダー'
+'Chân trang' ⇒ 'フッター'
+'mới' ⇒ '追加'
+'đã bỏ' ⇒ '削除'
+'đã đổi' ⇒ '変更'
+`So với ${tenCu}` ⇒ `${tenCu} と比較中`
+`Còn ${ds.length} chỗ chưa duyệt` ⇒ `未確認の変更: ${ds.length} 件`
+'Phần chữ giống hệt nhau' ⇒ '本文は同じです'
+'Đã duyệt hết phần chữ' ⇒ '本文の変更はすべて確認済みです'
+'Khác ở ngoài phần chữ' ⇒ '本文以外の違い'
+'Hình ' + x ⇒ '図 ' + x
+'Tài liệu @' ⇒ '文献 @'
+'trống' ⇒ '空'
+'Lấy lại bản cũ' ⇒ '元に戻す'
+'Không đọc được file trên đĩa' ⇒ 'ディスク上のファイルを読み込めません'
+'bản đã lưu' ⇒ '保存済みの版'
+'Report đang mở có thay đổi chưa lưu. Lưu lại rồi mở bản đã sửa?' ⇒ '開いている報告書に未保存の変更があります。保存してから修正版を開きますか？'
+'bản của bạn' ⇒ '自分の版'
+'Nhận' ⇒ '承認'
+'Bỏ' ⇒ '却下'
+'_danh-dau' ⇒ '_変更箇所'
+'Bài này không đánh dấu được từng chữ, nên PDF chỉ kẻ vạch cạnh đoạn đã đổi' ⇒ '語句単位の表示ができないため、PDF では変更した段落の横に線だけを付けました'
+'Không dựng được PDF đánh dấu' ⇒ '変更箇所付き PDF を作成できませんでした'
 
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
@@ -404,3 +429,19 @@ Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì s�
 Tiêu đề hai dòng ⇒ 見出しを 2 行にする
 Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ 1 行目の空のセルは左のセルと、2 行目の空のセルは上のセルと結合されます
 Đặt trên trang ngang ⇒ 横向きのページに置く
+So với bản cũ, duyệt bản người khác sửa ⇒ 旧版と比較、他の人の修正を確認
+So bản ⇒ 比較
+Bài đang mở là bản mới. Chọn một bản cũ để xem đã đổi gì, giữ hay bỏ từng chỗ. ⇒ 開いている報告書を新版とします。旧版を選ぶと変更箇所が表示され、1 か所ずつ承認または却下できます。
+So với file cũ… ⇒ 旧版のファイルと比較…
+So với lần lưu trước ⇒ 前回保存した版と比較
+Người khác gửi lại bản đã sửa ⇒ 修正版を受け取ったとき
+Bản của họ được mở ra để bạn duyệt. Duyệt xong bấm Lưu thì ghi vào file của bạn. ⇒ 修正版を開いて内容を確認します。確認後に保存すると、自分のファイルに書き込まれます。
+Mở bản đã sửa… ⇒ 修正版を開く…
+Giữ mọi chỗ đã đổi ⇒ すべての変更を残す
+Nhận hết ⇒ すべて承認
+Trả phần chữ về bản cũ. Ctrl+Z để quay lại ⇒ 本文を旧版に戻します。Ctrl+Z で取り消せます
+Bỏ hết ⇒ すべて却下
+Gửi người không dùng tool này ⇒ このツールを使わない人へ送る
+PDF đánh dấu thay đổi… ⇒ 変更箇所付き PDF…
+Chữ thêm màu xanh gạch chân, chữ bỏ màu đỏ gạch ngang. ⇒ 追加した文字は青の下線、削除した文字は赤の取り消し線で示します。
+Thôi so ⇒ 比較を終了
