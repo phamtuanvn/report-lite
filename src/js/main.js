@@ -29,12 +29,13 @@ let tepLuu = null, daSua = false;
 // ---------- dựng trang ----------
 const tt = s => { $('#tt').textContent = s; };
 const E = taoEngine({ tt, hinh: hinhXL, dangGo: () => S.dangGo(), dungMot });
-let lanDau = true, canVe = false, hongBai = false; // canVe: trang đang cũ hơn bài
+let lanDau = true, canVe = false, hongBai = false, choChon = false; // canVe: trang đang cũ hơn bài; choChon: bài có lỗi nhưng đang chọn dở trong danh sách gợi ý, nên chưa báo
 const tuDung = () => { if (cx.tay) { canVe = true; $('#b-dung').classList.add('cho'); } else E.hen(); }; // cx.tay: chỉ dựng khi bấm
 let thayDoi = []; // các chỗ gõ thêm từ lúc bắt đầu dựng, để vị trí lỗi trỏ đúng chỗ
 async function dungMot(gui) {
-  const an = cx.che === 'soan' && !lanDau, bai = D, chu = D.text, g = TL.sinh(D, { soat: true }); thayDoi = [];
+  const an = cx.che === 'soan' && !lanDau, bai = D, chu = D.text, g = TL.sinh(D, { soat: true }), chon = S.dangChon(); thayDoi = [];
   const k = await gui({ viec: 'dung', co: an ? null : X.co() }, g); if (k.hong) return k; if (bai !== D) return null; // đã mở bài khác trong lúc dựng
+  choChon = !k.duoc && (S.dangChon() || chon && thayDoi.length > 0 && !cx.tay); if (choChon) { hongBai = true; if (!dsLoi.length) tt(''); window.__rl.lan++; return k; } // giữ trang đúng gần nhất; danh sách đóng hay gõ tiếp thì dựng lại
   let loi = k.loi.filter(x => x.muc === 'error').map(x => TL.dichLoi(x, g)); const lac = !k.duoc && TL.dollarLac(chu); if (lac) loi = [...loi.filter(x => x.tu != null && x.tu < lac.tu), lac]; // lỗi ở sau dấu $ lạc chỉ là hậu quả của nó
   for (const x of loi) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi(loi);
   hongBai = !k.duoc; $('#xem').classList.toggle('cu', hongBai); $('#b-dung').classList.remove('cho'); canVe = !k.ve;
@@ -225,7 +226,7 @@ const X = taoXem($('#xem'), {
 let henTro;
 const S = taoSoan($('#soan'), {
   doi(tuNap, c, tra) { D.text = S.lay(); thayDoi.push(c); RV.doiChu(c, tra); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
-  tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), bamGopY: p => RV.bam(p), hinh: () => Object.keys(D.images),
+  tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), dongGoiY() { if (choChon) E.hen(); }, bamGopY: p => RV.bam(p), hinh: () => Object.keys(D.images),
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
     const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());

@@ -782,6 +782,13 @@ await trang('trả lại một chỗ thì góp ý cùng đoạn không lan ra', 
   xet('nút có chữ khi bảng đang mở', await p.isVisible('#cu [data-l=gopy] span')); for (const w of [1024, 1150, 1366, 1700, 1920, 1921, 1367, 1025]) { if (w === 1921) await p.click('#b-dong'); await p.setViewportSize({ width: w, height: 768 }); await ngu(80); const t = await p.evaluate(() => { const a = document.querySelector('#cu'), o = [...a.children].filter(x => x.offsetWidth).at(-1); return Math.round(o.getBoundingClientRect().right - a.getBoundingClientRect().right); }); xet(`thanh công cụ vừa ở ${w}`, t <= 0, t); }
 });
 
+await trang('đang chọn trong danh sách gợi ý thì chưa báo lỗi', async p => {
+  await nap(p, { text: '= Mục một <sec-a>\n\nMột.' }); const cu = () => p.evaluate(() => [document.querySelector('#xem').classList.contains('cu'), !document.querySelector('#loi').hidden]), mo = () => p.isVisible('.cm-tooltip-autocomplete'); await p.click('.cm-content'); await p.keyboard.press('Control+End');
+  await p.keyboard.type(' Xem @se', { delay: 30 }); await p.waitForSelector('.cm-tooltip-autocomplete'); await ngu(1500); bang('dừng ở danh sách', [await mo(), ...await cu()], [true, false, false]);
+  await cho(p, () => p.keyboard.press('Enter')); await ngu(600); bang('chọn xong', [await p.evaluate(() => __rl.S.lay().endsWith('Xem @sec-a')), ...await cu()], [true, false, false]);
+  await p.keyboard.type(', @se', { delay: 30 }); await p.waitForSelector('.cm-tooltip-autocomplete'); await ngu(1200); bang('lại dừng', await cu(), [false, false]); await p.keyboard.press('Escape'); await ngu(1200); bang('đóng danh sách mà chưa chọn thì báo lỗi', [await mo(), ...await cu()], [false, true, true]);
+  await p.keyboard.type('c-a'); await ngu(1200); bang('gõ nốt bằng tay thì hết lỗi', await cu(), [false, false]); await p.keyboard.type(' @zz', { delay: 30 }); await ngu(1200); bang('không có gì để chọn thì báo ngay', await cu(), [true, true]);
+});
 await trang('mở lại chính file đang sửa, chọn Lưu', async p => {
   await nap(p, { text: 'cu' }); await p.evaluate(() => { __ten = __mo = 'a.report.json'; }); await p.click('#b-luu'); await p.waitForFunction(() => __dia['a.report.json']); await p.evaluate(() => __rl.S.thay(0, 2, 'MOI'));
   await cho(p, async () => { await p.click('#b-mo'); await p.waitForSelector('#h-hoi[open]'); await p.keyboard.press('Enter'); }); bang('chữ trên màn hình là bản vừa lưu', [await p.evaluate(() => __rl.S.lay()), await p.evaluate(() => JSON.parse(__dia['a.report.json']).text)], ['MOI', 'MOI']);

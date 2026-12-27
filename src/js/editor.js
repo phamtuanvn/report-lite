@@ -3,7 +3,7 @@ import { ChangeSet, Compartment, EditorState, Prec, StateEffect, StateField, Tex
 import { Decoration, EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, placeholder } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
-import { autocompletion, completionKeymap, snippet, startCompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import { autocompletion, completionKeymap, completionStatus, snippet, startCompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { setDiagnostics, lintGutter } from '@codemirror/lint';
 import { search, searchKeymap } from '@codemirror/search';
 import { doiDong } from './diff.js';
@@ -69,7 +69,7 @@ function theoTu(u) {
   return ChangeSet.of(ds, u.startState.doc.length);
 }
 
-export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, bamGopY }) {
+export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, bamGopY, dongGoiY }) {
   const ngan = new Compartment(); // chỗ gắn phần so với bản cũ
   const goiYKhoa = c => {
     const m = c.matchBefore(/[@＠][\p{L}\d_\-.:]*/u); if (!m || (m.from > 0 && /\w/.test(c.state.sliceDoc(m.from - 1, m.from)))) return null;
@@ -122,7 +122,7 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, ba
       Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }])),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
       EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng' }), ngan.of([]), oGopY,
-      EditorView.updateListener.of(u => { if (u.docChanged) { const tra = u.transactions.some(x => x.isUserEvent('revert') || x.isUserEvent('undo') || x.isUserEvent('redo')); doi(u.transactions.some(x => x.isUserEvent('nap')), tra ? theoTu(u) : u.changes, tra); } if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); }),
+      EditorView.updateListener.of(u => { if (u.docChanged) { const tra = u.transactions.some(x => x.isUserEvent('revert') || x.isUserEvent('undo') || x.isUserEvent('redo')); doi(u.transactions.some(x => x.isUserEvent('nap')), tra ? theoTu(u) : u.changes, tra); } if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); if (completionStatus(u.startState) && !completionStatus(u.state)) dongGoiY(); }),
       EditorView.domEventHandlers({
         drop(e, view) { if (e.dataTransfer?.files?.length) { e.preventDefault(); e.stopPropagation(); tha([...e.dataTransfer.files], view.posAtCoords({ x: e.clientX, y: e.clientY })); return true; } },
         paste(e) { return dan(e); },
@@ -152,6 +152,6 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, ba
     duyetHet(nhan) { const cu = getOriginalDoc(v.state), moi = v.state.doc; v.dispatch(nhan ? { effects: originalDocChangeEffect(v.state, ChangeSet.of({ from: 0, to: cu.length, insert: moi }, cu.length)) } : { changes: thayDoi(moi.toString(), cu.toString()), userEvent: 'revert' }); },
     gopY(ds) { v.dispatch({ effects: datGopY.of(ds) }); },
     vungChon() { const { from, to } = v.state.selection.main, l = v.state.doc.lineAt(from), s = v.state.sliceDoc(from, to); if (from < to && s.trim()) return [from + s.length - s.trimStart().length, to - s.length + s.trimEnd().length]; return l.text.trim() ? [l.to - l.text.trimStart().length, l.from + l.text.trimEnd().length] : [from, from]; },
-    goi: () => startCompletion(v), boc: (a, b) => { boc(a, b)(v); v.focus(); }, dangGo: () => v.composing,
+    goi: () => startCompletion(v), boc: (a, b) => { boc(a, b)(v); v.focus(); }, dangGo: () => v.composing, dangChon: () => !!completionStatus(v.state),
   };
 }

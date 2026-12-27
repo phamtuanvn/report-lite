@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), T = path.join(R, 'tests/out/demo'), W = 1120, H = 660, BAR = 44, CHON = 230; // CHON: dừng cho thấy danh sách gợi ý, ngắn hơn lúc app dựng lại trang
+const R = path.dirname(path.dirname(fileURLToPath(import.meta.url))), T = path.join(R, 'tests/out/demo'), W = 1120, H = 660, BAR = 44;
 fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(T, { recursive: true });
 const b = await chromium.launch({ channel: 'chrome' }), p = await (await b.newContext({ viewport: { width: W, height: H + BAR }, locale: 'en-US' })).newPage(), ngu = ms => new Promise(r => setTimeout(r, ms));
 await p.addInitScript(() => { window.showSaveFilePicker = async o => ({ name: o.suggestedName, getFile: async () => new File(['x'], 'x'), createWritable: async () => ({ write: async () => {}, close: async () => {} }) }); });
@@ -31,7 +31,7 @@ await ngu(900); await go('RC low-pass filter'); await ngu(900);
 await chu('Paste a table from Excel'); await cuoi(); await go('\n\n'); await ngu(200);
 await p.evaluate(() => { const d = new DataTransfer(); d.setData('text/plain', 'Item\tTarget\tMeasured\nCutoff (MHz)\t1.00\t1.02\nNoise (µV)\t70\t64\nReset (ms)\t10\t8.4'); document.querySelector('.cm-content').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); });
 await p.evaluate(() => __q.len()); await ngu(900); await go('Measured results'); await ngu(300); await bam('#bg-xong'); await ngu(1100);
-await chu('Refer to it with @. Numbering is automatic.'); await cuoi(); await go('\n\nThe circuit in @fi'); await ngu(CHON); await p.keyboard.press('Enter'); await go(' meets every target in @tb'); await ngu(CHON); await p.keyboard.press('Enter'); await go('.'); await ngu(1500);
+await chu('Refer to it with @. Numbering is automatic.'); await cuoi(); await go('\n\nThe circuit in @fi'); await ngu(750); await p.keyboard.press('Enter'); await go(' meets every target in @tb'); await ngu(750); await p.keyboard.press('Enter'); await go('.'); await ngu(1500);
 await chu('Export the PDF'); await bam('#b-pdf'); await p.evaluate(() => __q.len()); await ngu(700); await bam('[data-x=pdf]'); await p.mouse.move(700, 500); await ngu(1500);
 await chu('Report Lite: one HTML file, works offline, nothing to install'); await toi(1000, 640); await ngu(2600);
 await s.send('Page.stopScreencast'); console.log(JSON.stringify(await p.evaluate(() => __rl.S.lay()))); await b.close();
