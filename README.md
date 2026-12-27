@@ -4,7 +4,9 @@
 
 Write technical reports as plain text and get a PDF with a fixed layout. It is a single HTML file that runs offline in Chrome or Edge, with nothing to install.
 
-![Report Lite: text on the left, the finished page on the right](examples/images/app.png)
+**[Try it in your browser](https://phamtuanvn.github.io/report-lite/)** (about 27 MB on first load) or [download the file](../../releases/latest).
+
+![Report Lite: type text, drop in a figure, paste a table from Excel, refer to them and export the PDF](examples/images/demo.gif)
 
 | One column with contents | Two columns, IEEE style | Failure report in Japanese |
 |---|---|---|
@@ -31,7 +33,7 @@ A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All
 
 ## Privacy
 
-The HTML file has a content security policy that blocks all network connections. Drafts are saved automatically in your browser (IndexedDB) on the computer you are using, and so are your own templates. On a shared computer, click New in every window before you leave to replace the draft. If the app says there are other drafts, open another window and do the same for each one. Delete your own templates from the New dialog.
+The HTML file has a content security policy that blocks all network connections. The online version is the same file: your report stays in your browser, and GitHub only sees that you opened the page. Drafts are saved automatically in your browser (IndexedDB) on the computer you are using, and so are your own templates. On a shared computer, click New in every window before you leave to replace the draft. If the app says there are other drafts, open another window and do the same for each one. Delete your own templates from the New dialog.
 
 ## Build from source
 

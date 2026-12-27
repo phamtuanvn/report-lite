@@ -4,7 +4,9 @@
 
 Viết báo cáo kỹ thuật bằng text, layout cố định, ra PDF. Một file HTML, chạy offline trong Chrome hoặc Edge, không cần cài gì.
 
-![Report Lite: gõ chữ bên trái, trang hoàn chỉnh bên phải](examples/images/app.png)
+**[Dùng thử ngay trên trình duyệt](https://phamtuanvn.github.io/report-lite/)** (lần đầu tải khoảng 27 MB) hoặc [tải file về](../../releases/latest).
+
+![Report Lite: gõ chữ, thả hình, dán bảng từ Excel, nhắc tới hình và bảng, xuất PDF](examples/images/demo.gif)
 
 | Một cột, có mục lục | Hai cột kiểu IEEE | Báo cáo sự cố tiếng Nhật |
 |---|---|---|
@@ -33,7 +35,7 @@ Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](exampl
 
 ## Riêng tư
 
-CSP trong file HTML chặn mọi kết nối mạng. Bản nháp tự lưu trong IndexedDB của trình duyệt trên máy đang dùng, mỗi cửa sổ một bản. Máy dùng chung thì trước khi rời máy bấm Mới ở từng cửa sổ để thay bản nháp; nếu tool báo còn bản nháp khác thì mở thêm cửa sổ và làm như vậy với bản đó. Mẫu riêng cũng nằm trong trình duyệt (IndexedDB `report-lite-templates`) cho tới khi bấm xoá trong nút Mới.
+CSP trong file HTML chặn mọi kết nối mạng. Bản trên web là đúng file đó: nội dung report nằm trong trình duyệt của bạn, GitHub chỉ biết có người mở trang. Bản nháp tự lưu trong IndexedDB của trình duyệt trên máy đang dùng, mỗi cửa sổ một bản. Máy dùng chung thì trước khi rời máy bấm Mới ở từng cửa sổ để thay bản nháp; nếu tool báo còn bản nháp khác thì mở thêm cửa sổ và làm như vậy với bản đó. Mẫu riêng cũng nằm trong trình duyệt (IndexedDB `report-lite-templates`) cho tới khi bấm xoá trong nút Mới.
 
 ## Dựng lại
 

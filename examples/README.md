@@ -9,7 +9,7 @@ Open a `.report.json` file with the Open button in Report Lite, or view the PDF.
 | [`ldo-sky130.en`](ldo-sky130.en.pdf) | English, one column, 18 pages | A long report with contents, 13 figures and many tables and equations |
 | [`ktc-noise.vi`](ktc-noise.vi.pdf) | Vietnamese, two columns | IEEE style, with figures, tables and equations that fit one column |
 
-To rebuild the PDFs and images, run `npm run build && node examples/build.mjs [report name]`. You need Chrome.
+To rebuild the PDFs and images, run `npm run build && node examples/build.mjs [report name]`. You need Chrome. `node examples/demo.mjs` records the animation in the main README, and also needs ffmpeg.
 
 ## License
 

@@ -5,7 +5,6 @@ const ANH = { 'ldo-sky130.en': 3, 'ktc-noise.vi': 1, 'failure-analysis.ja': 1 };
 const b = await chromium.launch({ channel: 'chrome' }); let hong = 0;
 for (const f of fs.readdirSync(E).filter(x => x.endsWith(DUOI) && x.includes(loc))) {
   const ten = f.slice(0, -DUOI.length), p = await b.newPage({ locale: 'en-US', viewport: { width: 1500, height: 940 }, deviceScaleFactor: 1.5 }); await p.goto(url); await p.waitForFunction(() => window.__rl?.sanSang);
-  if (ten === 'rc-filter.en') { await p.waitForTimeout(1500); await p.screenshot({ path: path.join(E, 'images/app.png') }); } // màn hình lần đầu mở app
   const lan = await p.evaluate(() => __rl.lan);
   await p.evaluate(d => __rl.nap(d), docFile(fs.readFileSync(path.join(E, f), 'utf8')));
   await p.waitForFunction(n => __rl.lan > n, lan, { timeout: 120000 }); await p.waitForTimeout(1500);
