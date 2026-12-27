@@ -1,37 +1,49 @@
 {
  "format": "report-lite",
- "version": 1,
+ "version": 2,
  "meta": {
   "title": "Kiểm tra băng thông bộ lọc RC và thời gian reset",
   "subtitle": "",
   "author": "Người viết",
   "dept": "",
+  "date": "25/12/2026",
   "id": "TR-001",
-  "mat": "",
+  "confidentiality": "",
   "lang": "vi",
-  "font": "mincho",
-  "mucLuc": true,
-  "bia": false,
-  "khung": true,
-  "duyet": "",
-  "kiem": "",
-  "lichSu": [
-   [
-    "1.0",
-    "25/12/2026",
-    "Bản đầu",
-    "Người viết"
-   ]
+  "layout": "one-column",
+  "bodyFont": "times",
+  "headingFont": "arial",
+  "fontSize": "normal",
+  "tableOfContents": true,
+  "coverPage": false,
+  "approvalBox": true,
+  "approver": "",
+  "checker": "",
+  "history": [
+   {
+    "version": "1.0",
+    "date": "25/12/2026",
+    "change": "Bản đầu",
+    "author": "Người viết"
+   }
   ],
-  "noiBo": "sharepoint.com"
+  "internalDomains": "sharepoint.com",
+  "header": null,
+  "footer": null,
+  "watermark": "",
+  "watermarkColor": "red",
+  "watermarkStrength": "medium",
+  "repeatedText": "",
+  "backgroundImage": "",
+  "copyright": ""
  },
  "text": "= Tóm tắt <sec-tom-tat>\n\nĐây là bài mẫu viết bằng *Report Lite*. Gõ chữ ở bên trái, trang hoàn chỉnh hiện ở bên phải. Tool lo phần dàn trang, bạn chỉ cần lo nội dung.\n\nReport này kiểm tra băng thông của một bộ lọc RC và thời gian reset khi bật nguồn. Mạch ở @fig-rc, kết quả ở @tbl-ket-qua. Số liệu chỉ để minh hoạ.\n\n#note[\n  *Ý chính:* tần số cắt là 1.02 MHz, lệch +2% so với mục tiêu 1 MHz.\n]\n\n= Ước lượng băng thông\n\n== Mạch\n\n#fig(\"rc-filter.svg\", [Bộ lọc thông thấp RC]) <fig-rc>\n\nĐộ lớn của hàm truyền là\n\n$ |H(j omega)| = 1 / sqrt(1 + (omega R C)^2), quad f_c = 1 / (2 pi R C) $ <eq-h>\n\nTheo @eq-h, $R$ càng lớn thì băng thông càng hẹp. Nhiễu nhiệt của điện trở ở đầu ra là\n\n$ overline(v_n^2) = (k T) / C $ <eq-ktc>\n\n== Kết quả\n\n#tbl([Kết quả theo từng góc (ví dụ)], ```\nThông số | TT | SS | FF\nTần số cắt (MHz) | 1.02 | 0.87 | 1.21\nNhiễu đầu ra $V_rms$ (µV) | 64 | 65 | 63\nDòng tiêu thụ (µA) | 120 | 104 | 139\n```) <tbl-ket-qua>\n\n= Thời gian reset <sec-reset>\n\n@fig-timing là hoạt động lúc bật nguồn. Tiêu chuẩn đạt theo quy trình nội bộ @TR-000, phần nhiễu theo @razavi2017. Điều kiện giống @sec-tom-tat.\n\n#fig(\"timing-en.svg\", [Giản đồ thời gian lúc bật nguồn]) <fig-timing>\n",
  "refs": [
   {
    "key": "razavi2017",
    "type": "bib",
-   "loai": "book",
-   "f": {
+   "entryType": "book",
+   "fields": {
     "author": "Razavi, Behzad",
     "title": "Design of Analog CMOS Integrated Circuits",
     "edition": "2nd",
@@ -41,7 +53,7 @@
   },
   {
    "key": "TR-000",
-   "type": "noibo",
+   "type": "internal",
    "title": "Quy trình kiểm tra mạch reset (ví dụ)",
    "author": "",
    "no": "TR-000",

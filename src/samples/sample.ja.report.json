@@ -1,37 +1,49 @@
 {
  "format": "report-lite",
- "version": 1,
+ "version": 2,
  "meta": {
   "title": "RC フィルタの帯域とリセット時間の確認",
   "subtitle": "",
   "author": "作成者",
   "dept": "",
+  "date": "2026年12月25日",
   "id": "TR-001",
-  "mat": "",
+  "confidentiality": "",
   "lang": "ja",
-  "font": "mincho",
-  "mucLuc": true,
-  "bia": false,
-  "khung": true,
-  "duyet": "",
-  "kiem": "",
-  "lichSu": [
-   [
-    "1.0",
-    "2026年12月25日",
-    "初版",
-    "作成者"
-   ]
+  "layout": "one-column",
+  "bodyFont": "times",
+  "headingFont": "arial",
+  "fontSize": "normal",
+  "tableOfContents": true,
+  "coverPage": false,
+  "approvalBox": true,
+  "approver": "",
+  "checker": "",
+  "history": [
+   {
+    "version": "1.0",
+    "date": "2026年12月25日",
+    "change": "初版",
+    "author": "作成者"
+   }
   ],
-  "noiBo": "sharepoint.com"
+  "internalDomains": "sharepoint.com",
+  "header": null,
+  "footer": null,
+  "watermark": "",
+  "watermarkColor": "red",
+  "watermarkStrength": "medium",
+  "repeatedText": "",
+  "backgroundImage": "",
+  "copyright": ""
  },
  "text": "= 概要 <sec-gaiyo>\n\nこれは *Report Lite* の見本である。左に文章を書くと、右に仕上がりが出る。体裁はツールが決めるので、書き手は本文だけに集中できる。\n文の途中で改行しても、余分な空白は入らない。\n\n本報告では、RC フィルタの帯域と電源投入時のリセット時間を確認した。回路は@fig-rcに、結果は@tbl-kekkaに示す。\n\n#note[\n  *要点：* 遮断周波数は 1.02 MHz で、目標の 1 MHz に対して +2% に収まった。\n]\n\n= 帯域の見積もり\n\n== 回路\n\n#fig(\"rc-filter.svg\", [RC ローパスフィルタ]) <fig-rc>\n\n伝達関数の大きさは次式で表される。\n\n$ |H(j omega)| = 1 / sqrt(1 + (omega R C)^2), quad f_c = 1 / (2 pi R C) $ <eq-h>\n\n@eq-hより、$R$ が大きいほど帯域は狭くなる。抵抗の熱雑音は出力で次の値になる。\n\n$ overline(v_n^2) = (k T) / C $ <eq-ktc>\n\n== 結果\n\n#tbl([コーナーごとの結果（例）], ```\n項目 | TT | SS | FF\n遮断周波数 (MHz) | 1.02 | 0.87 | 1.21\n出力雑音 $V_rms$ (µV) | 64 | 65 | 63\n消費電流 (µA) | 120 | 104 | 139\n```) <tbl-kekka>\n\n= リセット時間 <sec-reset>\n\n電源投入時の動作を@fig-timingに示す。判定基準は社内の手順書@TR-000[]に、雑音の考え方は@razavi2017に従った。測定の詳細は@sec-gaiyoと同じ条件である。\n\n#fig(\"timing.svg\", [電源投入時のタイミング]) <fig-timing>\n",
  "refs": [
   {
    "key": "razavi2017",
    "type": "bib",
-   "loai": "book",
-   "f": {
+   "entryType": "book",
+   "fields": {
     "author": "Razavi, Behzad",
     "title": "Design of Analog CMOS Integrated Circuits",
     "edition": "2nd",
@@ -41,7 +53,7 @@
   },
   {
    "key": "TR-000",
-   "type": "noibo",
+   "type": "internal",
    "title": "リセット回路 評価手順書（例）",
    "author": "",
    "no": "TR-000",

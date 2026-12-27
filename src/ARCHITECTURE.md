@@ -31,7 +31,7 @@ Luật:
 - **Đổi chữ** qua ô soạn (`S.chen`, `S.chenKhoi`, `S.thay`, `S.dat`), không gán thẳng `D.text`: hoàn tác và vị trí gạch lỗi bám theo ô soạn. Hoàn tác chỉ có cho chữ, không có cho thông tin, hình và tài liệu tham khảo.
 - **Đổi phần khác của `D`** xong thì gọi `doiRoi()`: đánh dấu chưa lưu, hẹn dựng, hẹn ghi nháp.
 - **Đổi một hình** thì gán đối tượng mới vào `D.images[tên]`, không sửa tại chỗ (bản nháp nhận ra hình mới theo đối tượng), và cập nhật `hinhXL` cùng lúc.
-- **File ↔ `D`** chỉ qua `docFile` / `ghiFile` (`model.js`). `docFile` kiểm file hỏng và điền giá trị thiếu. Đổi định dạng thì vẫn phải đọc được file cũ; chỉ tăng `BAN` khi bản tool cũ không được phép mở file mới.
+- **File ↔ `D`** chỉ qua `docFile` / `ghiFile` (`model.js`). `docFile` kiểm file hỏng và điền giá trị thiếu. Tên trường và giá trị trong file là tiếng Anh, đổi từ tên trong code ở `fileformat.js`; thêm trường vào `META` thì thêm tên tiếng Anh ở đó (có test). Đổi định dạng thì vẫn phải đọc được file cũ; chỉ tăng `BAN` khi bản tool cũ không được phép mở file mới.
 - **Không đổi tên** kho `nhap` và khoá `cuoi`, `nhap/…`, `hinh/…` trong IndexedDB. Đổi là mất bản nháp của người đang dùng.
 
 ## 3. Tầng
@@ -40,7 +40,7 @@ Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng t�
 
 | Tầng | File | Được làm | Không được làm |
 |---|---|---|---|
-| 1. Thuần | `scan` `latex` `symbols` `model` `ai` `pages` `photo` `suggest` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
+| 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `pages` `photo` `suggest` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
 | 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
 | 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `main` | Đọc và sửa `D`, nối các phần lại | |
 

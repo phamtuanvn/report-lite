@@ -1,28 +1,29 @@
 // Mô hình tài liệu và phần sinh main.typ
-import { chuanBi, congThucRieng, demChu, nhan, trichDan } from './scan.js';
+import { chuanBi, congThucRieng, demChu, nhan, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js';
 export const MAC = globalThis.document?.documentElement.lang === 'en' ? 'en' : 'vi'; // report mới theo ngôn ngữ giao diện
 export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '' });
-export const FONT = { times: 'Times', arial: 'Arial', hep: 'Arial Narrow', plexs: 'IBM Plex Serif', plex: 'IBM Plex Sans', bvn: 'Be Vietnam Pro' }; // tên trong file report → tên hiện ra; font thật ở ho trong template.typ
-export const BAN = 1; // số bản của định dạng file, chỉ khai ở đây
+export const FONT = { times: 'Times', arial: 'Arial', hep: 'Arial Narrow', plexs: 'IBM Plex Serif', plex: 'IBM Plex Sans', bvn: 'Be Vietnam Pro' }; // tên trong code → tên hiện ra; tên trong file report ở fileformat.js; font thật ở ho trong template.typ
+export const BAN = 2; // số bản của định dạng file, chỉ khai ở đây
 export const moi = () => ({ format: 'report-lite', version: BAN, meta: META(), text: '', refs: [], images: {} });
 
 export function docFile(s) {
   let d; try { d = JSON.parse(s); } catch { throw new Error('File không phải report của Report Lite'); }
   if (d?.format !== 'report-lite') throw new Error('File không phải report của Report Lite');
   if (d.version > BAN) throw new Error('File này do bản Report Lite mới hơn lưu');
+  d = docTen(d);
   const cu = { mincho: ['times', 'arial'], gakkai: ['times', 'times'], gothic: ['arial', 'arial'] }[d.meta?.font]; // file viết trước khi tách 2 ô font
   if (cu && !d.meta.fThan) [d.meta.fThan, d.meta.fMuc] = cu; if (d.meta) delete d.meta.font;
   const goc = META(), meta = { ...goc, ...d.meta }, laDT = x => !!x && typeof x === 'object' && !Array.isArray(x), hong = p => { throw new Error('File report bị hỏng ở phần ' + p); };
   for (const k in goc) if (meta[k] == null) meta[k] = goc[k]; if (!['mot', 'hai', 'isscc'].includes(meta.kieu)) meta.kieu = 'mot';
   for (const k of ['fThan', 'fMuc']) if (!Object.hasOwn(FONT, meta[k])) meta[k] = goc[k]; if (meta.co !== 'to') meta.co = goc.co;
   const refs = d.refs ?? [], images = d.images ?? {}; if (typeof d.text !== 'string') hong('text'); if (d.meta != null && !laDT(d.meta)) hong('meta');
-  if (!Array.isArray(meta.lichSu) || !meta.lichSu.every(Array.isArray)) hong('lichSu'); for (const k of ['dauTrang', 'chanTrang']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) hong(k);
+  if (!Array.isArray(meta.lichSu) || !meta.lichSu.every(Array.isArray)) hong('history'); for (const k of ['dauTrang', 'chanTrang']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) hong(tenFileCua(k));
   if (!Array.isArray(refs) || !refs.every(r => laDT(r) && typeof r.key === 'string' && (r.type === 'bib' ? laDT(r.f) && typeof r.f.title === 'string' : ['web', 'noibo'].includes(r.type)))) hong('refs');
   if (!laDT(images) || !Object.values(images).every(laDT)) hong('images');
   return { ...moi(), ...d, version: BAN, meta, refs, images };
 }
-export const ghiFile = d => JSON.stringify(d, null, 1);
+export const ghiFile = d => JSON.stringify({ ...ghiTen(d), version: BAN }, null, 1);
 export const tenFile = d => ([d.meta.id, d.meta.title].filter(Boolean).join('_') || 'report').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80);
 
 const q = s => '"' + String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"';

@@ -1,37 +1,49 @@
 {
  "format": "report-lite",
- "version": 1,
+ "version": 2,
  "meta": {
   "title": "RC Filter Bandwidth and Reset Time Check",
   "subtitle": "",
   "author": "Author",
   "dept": "",
+  "date": "2026-12-25",
   "id": "TR-001",
-  "mat": "",
+  "confidentiality": "",
   "lang": "en",
-  "font": "mincho",
-  "mucLuc": true,
-  "bia": false,
-  "khung": true,
-  "duyet": "",
-  "kiem": "",
-  "lichSu": [
-   [
-    "1.0",
-    "2026-12-25",
-    "First issue",
-    "Author"
-   ]
+  "layout": "one-column",
+  "bodyFont": "times",
+  "headingFont": "arial",
+  "fontSize": "normal",
+  "tableOfContents": true,
+  "coverPage": false,
+  "approvalBox": true,
+  "approver": "",
+  "checker": "",
+  "history": [
+   {
+    "version": "1.0",
+    "date": "2026-12-25",
+    "change": "First issue",
+    "author": "Author"
+   }
   ],
-  "noiBo": "sharepoint.com"
+  "internalDomains": "sharepoint.com",
+  "header": null,
+  "footer": null,
+  "watermark": "",
+  "watermarkColor": "red",
+  "watermarkStrength": "medium",
+  "repeatedText": "",
+  "backgroundImage": "",
+  "copyright": ""
  },
  "text": "= Overview <sec-overview>\n\nThis is a sample report made with *Report Lite*. Write on the left and the finished page appears on the right. The tool fixes the layout, so you only work on the text.\n\nThis report checks the bandwidth of an RC filter and the reset time at power-up. The circuit is shown in @fig-rc and the results in @tbl-results.\n\n#note[\n  *Key point:* The cutoff frequency is 1.02 MHz, within +2% of the 1 MHz target.\n]\n\n= Bandwidth estimate\n\n== Circuit\n\n#fig(\"rc-filter.svg\", [RC low-pass filter]) <fig-rc>\n\nThe magnitude of the transfer function is\n\n$ |H(j omega)| = 1 / sqrt(1 + (omega R C)^2), quad f_c = 1 / (2 pi R C) $ <eq-h>\n\n@eq-h shows that a larger $R$ gives a narrower bandwidth. The thermal noise of the resistor at the output is\n\n$ overline(v_n^2) = (k T) / C $ <eq-ktc>\n\n== Results\n\n#tbl([Results per corner (example)], ```\nItem | TT | SS | FF\nCutoff frequency (MHz) | 1.02 | 0.87 | 1.21\nOutput noise $V_rms$ (µV) | 64 | 65 | 63\nSupply current (µA) | 120 | 104 | 139\n```) <tbl-results>\n\n= Reset time <sec-reset>\n\n@fig-timing shows the behavior at power-up. The pass criteria follow the internal procedure @TR-000, and the noise analysis follows @razavi2017. The conditions are the same as in @sec-overview.\n\n#fig(\"timing-en.svg\", [Timing at power-up]) <fig-timing>\n",
  "refs": [
   {
    "key": "razavi2017",
    "type": "bib",
-   "loai": "book",
-   "f": {
+   "entryType": "book",
+   "fields": {
     "author": "Razavi, Behzad",
     "title": "Design of Analog CMOS Integrated Circuits",
     "edition": "2nd",
@@ -41,7 +53,7 @@
   },
   {
    "key": "TR-000",
-   "type": "noibo",
+   "type": "internal",
    "title": "Reset circuit test procedure (example)",
    "author": "",
    "no": "TR-000",

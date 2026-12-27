@@ -90,7 +90,7 @@ async function luu(khac = false) {
       const w = await tepLuu.createWritable(); await w.write(s); await w.close();
     } else taiVe(new Blob([s], { type: 'application/json' }), TL.tenFile(D) + '.report.json');
     if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao('Đã lưu');
-    if (cx.kem && window.showDirectoryPicker) { const d = JSON.parse(s), t = tepLuu; await (hangKem = hangKem.then(() => ghiKem(d, t))); } // d: đúng bản vừa lưu
+    if (cx.kem && window.showDirectoryPicker) { const d = TL.docFile(s), t = tepLuu; await (hangKem = hangKem.then(() => ghiKem(d, t))); } // d: đúng bản vừa lưu
   } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); }
 }
 async function moTep(f, h = null) { try { const d = TL.docFile(await f.text()); if (d.template) return await nhapMau(d); if (await boDuoc()) await nap(d, { luu: h }); } catch (e) { bao(e.message); } }

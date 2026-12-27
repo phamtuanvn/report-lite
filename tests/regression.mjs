@@ -108,6 +108,19 @@ await nhom('lời nhắc AI không lộ tài liệu nội bộ', async () => {
   xet('không có tên thật', !/ProjectX|khac-MAT|秘密/.test(s), s); xet('có tên thay và khoá thường', /@noibo-1/.test(s) && s.includes('@liu'), s);
   bang('đổi lại được', b.hien(b.an(doan)), doan); xet('lời nhắc lỗi cũng ẩn', !/ProjectX/.test(AI.nhacLoi([{ dong: 1, goc: 'label `<設計書-ProjectX>` does not exist' }], doan, b)));
 });
+await nhom('file report dùng tên tiếng Anh', async () => {
+  const d = TL.moi(); Object.assign(d.meta, { title: 'Tên bài', kieu: 'hai', fThan: 'hep', fMuc: 'bvn', co: 'to', mucLuc: false, khung: true, mat: '秘', lichSu: [['1.0', '2026-12-27', 'Bản đầu', 'An']], dauTrang: ['a', '', 'c'], dauCheo: 'DRAFT', dauMau: 'xam', dauDam: 'nhat' });
+  d.text = 'x'; d.refs = [{ key: 'a', type: 'bib', loai: 'book', f: { title: 'T' } }, { key: 'b', type: 'noibo', title: 'B', author: '', no: '1', date: '', url: '' }];
+  const s = TL.ghiFile(d), o = JSON.parse(s), m = o.meta;
+  bang('đọc lại đúng như cũ', TL.docFile(s), d);
+  bang('giá trị', [m.layout, m.bodyFont, m.headingFont, m.fontSize, m.tableOfContents, m.approvalBox, m.confidentiality, m.watermark, m.watermarkColor, m.watermarkStrength], ['two-column', 'arial-narrow', 'be-vietnam-pro', 'large', false, true, '秘', 'DRAFT', 'gray', 'light']);
+  bang('lịch sử, đầu trang, tài liệu', [m.history, m.header, m.footer, o.refs[0], o.refs[1].type], [[{ version: '1.0', date: '2026-12-27', change: 'Bản đầu', author: 'An' }], { left: 'a', center: '', right: 'c' }, null, { key: 'a', type: 'bib', entryType: 'book', fields: { title: 'T' } }, 'internal']);
+  bang('mọi trường đều có tên tiếng Anh', Object.keys(m).sort(), ['approvalBox', 'approver', 'author', 'backgroundImage', 'bodyFont', 'checker', 'confidentiality', 'copyright', 'coverPage', 'date', 'dept', 'fontSize', 'footer', 'header', 'headingFont', 'history', 'id', 'internalDomains', 'lang', 'layout', 'repeatedText', 'subtitle', 'tableOfContents', 'title', 'watermark', 'watermarkColor', 'watermarkStrength']);
+  bang('mọi lựa chọn trong giao diện đi về đúng', [...doc('src/index.html').matchAll(/<select name="(kieu|fThan|fMuc|co|dauMau|dauDam)">([\s\S]*?)<\/select>/g)].flatMap(([, k, x]) => [...x.matchAll(/value="(\w+)"/g)].filter(([, v]) => { const y = TL.moi(); y.meta[k] = v; const t = TL.ghiFile(y); return TL.docFile(t).meta[k] !== v || /"(mot|hai|hep|plexs|plex|bvn|thuong|to|do|xam|xanh|nhat|vua|dam)"/.test(t); }).map(([, v]) => k + '=' + v)), []);
+  bang('file bản 1 vẫn mở được', TL.docFile(JSON.stringify({ ...d, version: 1 })), d);
+  xet('báo hỏng bằng tên có trong file', /header/.test(nem(() => TL.docFile(JSON.stringify({ format: 'report-lite', version: 2, text: '', meta: { header: 'x' } })))));
+  for (const f of [...fs.readdirSync(path.join(R, 'examples')).filter(x => x.endsWith('.json')).map(x => 'examples/' + x), ...['vi', 'en', 'ja'].map(l => `src/samples/sample.${l}.report.json`)]) xet('bài kèm theo repo ở định dạng mới: ' + f, JSON.parse(doc(f)).version === TL.BAN && TL.ghiFile(TL.docFile(doc(f))).trim() === doc(f).replace(/\r/g, '').trim());
+});
 await nhom('kiểm file report', async () => {
   const f = o => nem(() => TL.docFile(JSON.stringify({ format: 'report-lite', version: 1, text: 'x', ...o })));
   bang('file lành', f({}), ''); for (const [t, o] of [['text', { text: null }], ['refs', { refs: { a: 1 } }], ['mục refs thiếu f', { refs: [{ key: 'a', type: 'bib' }] }], ['lichSu', { meta: { lichSu: [1] } }], ['images', { images: { a: null } }]]) xet('báo lỗi: ' + t, f(o) !== '');
@@ -240,7 +253,7 @@ await trang('sửa chân trang không đổi đầu trang', async p => {
 });
 await trang('lưu và mở lại', async p => {
   await nap(p, { text: 'NOI DUNG', meta: { title: 'T' }, refs: [{ key: 'w', type: 'web', title: 'W', url: 'https://a.b', author: '', date: '' }] }); await p.evaluate(() => { __ten = 'luu.report.json'; __rl.S.chen('z'); }); await p.keyboard.press('Control+s'); await p.waitForFunction(() => __dia['luu.report.json'], null, { timeout: 5000 }).catch(() => {});
-  bang('file bằng đúng bài', JSON.parse(await p.evaluate(() => __dia['luu.report.json'] || 'null')), await p.evaluate(() => __rl.lay())); bang('hiện Đã lưu', await p.innerText('#tinh-trang'), NN('Đã lưu', 'Saved')); const s = await p.evaluate(() => __rl.S.lay()); await nap(p, { text: 'khác' }); await cho(p, () => p.evaluate(() => { __mo = 'luu.report.json'; document.querySelector('#b-mo').click(); })); bang('mở lại đúng', await p.evaluate(() => __rl.S.lay()), s);
+  bang('file bằng đúng bài', TL.docFile(await p.evaluate(() => __dia['luu.report.json'] || 'null')), await p.evaluate(() => __rl.lay())); bang('hiện Đã lưu', await p.innerText('#tinh-trang'), NN('Đã lưu', 'Saved')); const s = await p.evaluate(() => __rl.S.lay()); await nap(p, { text: 'khác' }); await cho(p, () => p.evaluate(() => { __mo = 'luu.report.json'; document.querySelector('#b-mo').click(); })); bang('mở lại đúng', await p.evaluate(() => __rl.S.lay()), s);
 });
 await trang('bản nháp đọc không được thì cất đi, không ghi đè', async (p, cx) => {
   await p.evaluate(() => new Promise(r => { const q = indexedDB.open('report-lite', 1); q.onsuccess = () => { const t = q.result.transaction('nhap', 'readwrite'), s = t.objectStore('nhap'); s.clear(); s.put({ d: JSON.stringify({ format: 'report-lite', version: 99, text: 'NHAP CU QUY' }), sua: true }, 'cuoi'); t.oncomplete = () => { q.result.close(); r(); }; }; }));

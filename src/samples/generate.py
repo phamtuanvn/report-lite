@@ -42,8 +42,8 @@ $ overline(v_n^2) = (k T) / C $ <eq-ktc>
 #fig("timing.svg", [電源投入時のタイミング]) <fig-timing>
 '''
 refs = [
-    {"key": "razavi2017", "type": "bib", "loai": "book", "f": {"author": "Razavi, Behzad", "title": "Design of Analog CMOS Integrated Circuits", "edition": "2nd", "publisher": "McGraw-Hill", "year": "2017"}},
-    {"key": "TR-000", "type": "noibo", "title": "リセット回路 評価手順書（例）", "author": "", "no": "TR-000", "url": "https://example.sharepoint.com/sites/sample/Shared%20Documents/procedure.docx", "date": "2026-10"},
+    {"key": "razavi2017", "type": "bib", "entryType": "book", "fields": {"author": "Razavi, Behzad", "title": "Design of Analog CMOS Integrated Circuits", "edition": "2nd", "publisher": "McGraw-Hill", "year": "2017"}},
+    {"key": "TR-000", "type": "internal", "title": "リセット回路 評価手順書（例）", "author": "", "no": "TR-000", "url": "https://example.sharepoint.com/sites/sample/Shared%20Documents/procedure.docx", "date": "2026-10"},
 ]
 t_en = r'''= Overview <sec-overview>
 
@@ -127,10 +127,13 @@ Dòng tiêu thụ (µA) | 120 | 104 | 139
 refs_vi = [refs[0], {**refs[1], "title": "Quy trình kiểm tra mạch reset (ví dụ)"}]
 def ghi(ten, meta, t, refs, hinh):
     im = {n: {"type": "svg", "data": (d / n).read_text(encoding="utf8")} for n in hinh}
-    (d / ten).write_text(json.dumps({"format": "report-lite", "version": 1, "meta": meta, "text": t, "refs": refs, "images": im}, ensure_ascii=False, indent=1), encoding="utf8", newline="\n")
-meta = {"title": "RC フィルタの帯域とリセット時間の確認", "subtitle": "", "author": "作成者", "dept": "", "id": "TR-001", "mat": "", "lang": "ja", "font": "mincho", "mucLuc": True, "bia": False, "khung": True, "duyet": "", "kiem": "", "lichSu": [["1.0", "2026年12月25日", "初版", "作成者"]], "noiBo": "sharepoint.com"}
-meta_en = {**meta, "title": "RC Filter Bandwidth and Reset Time Check", "author": "Author", "lang": "en", "lichSu": [["1.0", "2026-12-25", "First issue", "Author"]]}
-meta_vi = {**meta, "title": "Kiểm tra băng thông bộ lọc RC và thời gian reset", "author": "Người viết", "lang": "vi", "lichSu": [["1.0", "25/12/2026", "Bản đầu", "Người viết"]]}
+    (d / ten).write_text(json.dumps({"format": "report-lite", "version": 2, "meta": meta, "text": t, "refs": refs, "images": im}, ensure_ascii=False, indent=1) + "\n", encoding="utf8", newline="\n")
+def lich_su(date, change, author): return {"date": date, "history": [{"version": "1.0", "date": date, "change": change, "author": author}]}
+# đủ mọi trường, đúng thứ tự app ghi ra (src/js/fileformat.js)
+meta = {"title": "RC フィルタの帯域とリセット時間の確認", "subtitle": "", "author": "作成者", "dept": "", "date": "", "id": "TR-001", "confidentiality": "", "lang": "ja", "layout": "one-column", "bodyFont": "times", "headingFont": "arial", "fontSize": "normal", "tableOfContents": True, "coverPage": False, "approvalBox": True, "approver": "", "checker": "", "history": [],
+        "internalDomains": "sharepoint.com", "header": None, "footer": None, "watermark": "", "watermarkColor": "red", "watermarkStrength": "medium", "repeatedText": "", "backgroundImage": "", "copyright": "", **lich_su("2026年12月25日", "初版", "作成者")}
+meta_en = {**meta, "title": "RC Filter Bandwidth and Reset Time Check", "author": "Author", "lang": "en", **lich_su("2026-12-25", "First issue", "Author")}
+meta_vi = {**meta, "title": "Kiểm tra băng thông bộ lọc RC và thời gian reset", "author": "Người viết", "lang": "vi", **lich_su("25/12/2026", "Bản đầu", "Người viết")}
 ghi("sample.vi.report.json", meta_vi, t_vi, refs_vi, ("rc-filter.svg", "timing-en.svg"))
 ghi("sample.ja.report.json", meta, t, refs, ("rc-filter.svg", "timing.svg"))
 ghi("sample.en.report.json", meta_en, t_en, refs_en, ("rc-filter.svg", "timing-en.svg"))
