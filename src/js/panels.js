@@ -5,6 +5,7 @@ import { urlHinh } from './figures.js';
 import { moTK, moBib } from './references.js';
 import { b64 } from './engine.js';
 import { quet } from './scan.js';
+import { giuHinh } from './review.js';
 import * as TL from './model.js';
 
 // S: ô soạn; veAI(): vẽ tab AI; nho(x): nhớ cách xem; doiRoi(): báo bài đã đổi; capTen(): tên bài đổi; luuRa: hộp lưu file; chenHinh(n), thayHinh(n)
@@ -50,7 +51,7 @@ export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, t
       Object.keys(D.images).length < 2 ? null : el('label', { className: 'tick', title: 'Đánh dấu từ 2 hình để chèn cạnh nhau' }, el('input', { type: 'checkbox', className: 'canh-nhau', checked: canhNhau.includes(n), onchange: e => { canhNhau = canhNhau.filter(x => x !== n); if (e.target.checked) canhNhau.push(n); veCanh(); } }), 'Đặt cạnh hình khác'),
       el('div', { className: 'hang' }, el('button', { textContent: 'Chèn', onclick: () => chenHinh(n) }), el('button', { textContent: 'Thay', title: 'Chọn file đã sửa để thế vào hình này', onclick: () => thayHinh(n) }), el('span', { className: 'gian' }),
         nutBt('tai', 'Tải hình gốc về máy, để sửa bằng tool vẽ', () => { const h = D.images[n], d = '.' + n.split('.').pop(); luuRa(n, { description: d.slice(1).toUpperCase(), accept: { ['image/' + (h.type === 'svg' ? 'svg+xml' : h.type)]: [d] } }, async () => new Blob([h.type === 'svg' ? h.data : b64(h.data)])); }),
-        nutBt('xoa', 'Xoá', async () => { if (dungHinh(n) && !await hoi(`Hình ${n} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; delete D.images[n]; hinhXL.delete(n); veHinh(); doiRoi(); }, 'xoa'))));
+        nutBt('xoa', 'Xoá', async () => { if (dungHinh(n) && !await hoi(`Hình ${n} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; giuHinh(D, n); delete D.images[n]; hinhXL.delete(n); veHinh(); doiRoi(); }, 'xoa'))));
     $('#ds-hinh').replaceChildren(...ds);
   }
   function veTK() {

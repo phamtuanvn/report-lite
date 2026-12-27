@@ -1,13 +1,13 @@
 // Ô soạn: CodeMirror 6 + tô màu + gợi ý + gạch lỗi
-import { ChangeSet, Compartment, EditorState, Prec } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, placeholder } from '@codemirror/view';
+import { ChangeSet, Compartment, EditorState, Prec, StateEffect, StateField, Text } from '@codemirror/state';
+import { Decoration, EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, placeholder } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
 import { autocompletion, completionKeymap, snippet, startCompletion, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { setDiagnostics, lintGutter } from '@codemirror/lint';
 import { search, searchKeymap } from '@codemirror/search';
 import { doiDong } from './diff.js';
-import { Change, unifiedMergeView, getChunks, getOriginalDoc, originalDocChangeEffect } from '@codemirror/merge';
+import { Change, Chunk, unifiedMergeView, getChunks, getOriginalDoc, originalDocChangeEffect } from '@codemirror/merge';
 import { tags as t } from '@lezer/highlight';
 import { KY, MAU } from './symbols.js';
 import { quet } from './scan.js';
@@ -40,6 +40,11 @@ const mau = HighlightStyle.define([
   { tag: t.labelName, color: '#1d4ed8' }, { tag: t.macroName, color: '#9333ea' }, { tag: t.string, color: '#0f766e' }, { tag: t.strong, fontWeight: '700' }, { tag: t.link, color: '#1d4ed8', textDecoration: 'underline' },
 ]);
 
+// Nền vàng dưới chữ có góp ý
+const datGopY = StateEffect.define(), nenGopY = Decoration.mark({ class: 'cm-gopy' });
+const oGopY = StateField.define({ create: () => Decoration.none, update(x, t) { x = x.map(t.changes); for (const e of t.effects) if (e.is(datGopY)) x = Decoration.set(e.value.map(c => nenGopY.range(c.start, c.end)), true); return x; }, provide: f => EditorView.decorations.from(f) });
+const cachSo = { override: (a, b) => doiDong(a, b).map(x => new Change(...x)) }, thayDoi = (a, b) => doiDong(a, b).map(([x, x2, y, y2]) => ({ from: x, to: x2, insert: b.slice(y, y2) }));
+
 const CHEN = [['đề mục', '=', '= ${Tên mục}'], ['đề mục cấp 2', '==', '== ${Tên mục}'], ['công thức riêng dòng', '$ $', '$ ${} $'], ['gạch đầu dòng', '-', '- ${}'], ['danh sách đánh số', '+', '+ ${}']];
 export function trongToan(s, vi) { // vị trí có nằm trong $…$ không; trả [tu, den] nếu có
   let dau = s.lastIndexOf('\n\n', vi - 1) + 1, mo = -1; const het = s.indexOf('\n\n', vi);
@@ -58,7 +63,7 @@ export function trongToan(s, vi) { // vị trí có nằm trong $…$ không; tr
   return mo >= 0 && vi > mo ? [mo, s.length] : null;
 }
 
-export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo }) {
+export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, bamGopY }) {
   const ngan = new Compartment(); // chỗ gắn phần so với bản cũ
   const goiYKhoa = c => {
     const m = c.matchBefore(/[@＠][\p{L}\d_\-.:]*/u); if (!m || (m.from > 0 && /\w/.test(c.state.sliceDoc(m.from - 1, m.from)))) return null;
@@ -110,18 +115,19 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo }) 
       autocompletion({ override: [goiYKhoa, goiYLenh, goiYToan, goiYDoi, goiYChen], icons: false, activateOnTyping: true }),
       Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }])),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
-      EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng', Accept: 'Nhận', Reject: 'Bỏ' }), ngan.of([]),
+      EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng', Accept: 'Nhận', Reject: 'Bỏ' }), ngan.of([]), oGopY,
       EditorView.updateListener.of(u => { if (u.docChanged) doi(u.transactions.some(x => x.isUserEvent('nap')), u.changes); if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); }),
       EditorView.domEventHandlers({
         drop(e, view) { if (e.dataTransfer?.files?.length) { e.preventDefault(); e.stopPropagation(); tha([...e.dataTransfer.files], view.posAtCoords({ x: e.clientX, y: e.clientY })); return true; } },
         paste(e) { return dan(e); },
+        click(e, view) { if (e.target.closest?.('.cm-gopy') && view.state.selection.main.empty) bamGopY(view.posAtCoords({ x: e.clientX, y: e.clientY })); },
       }),
     ] });
   const v = new EditorView({ parent: cha, state: tao('') });
   return {
     v, lay: () => v.state.doc.toString(), vi: () => v.state.selection.main.head,
     nap(s) { v.setState(tao(s)); v.scrollDOM.scrollTop = 0; },
-    dat(s) { v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: s }, userEvent: 'nap', selection: { anchor: 0 } }); },
+    dat(s) { v.dispatch({ changes: thayDoi(this.lay(), s), userEvent: 'nap', selection: { anchor: 0 } }); },
     chen(s, vi = null, chon = null) { // chon: [đầu, cuối] trong chuỗi chèn để bôi đen
       const r = v.state.selection.main; const from = vi ?? r.from, to = vi ?? r.to; v.dispatch({ changes: { from, to, insert: s }, selection: chon ? { anchor: from + chon[0], head: from + chon[1] } : { anchor: from + s.length }, scrollIntoView: true, userEvent: 'input' }); v.focus();
     },
@@ -134,9 +140,12 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo }) 
     toi(a, b = a) { const n = v.state.doc.length; a = Math.min(a, n); b = Math.min(b, n); v.dispatch({ selection: { anchor: a, head: b }, effects: EditorView.scrollIntoView(a, { y: 'center' }) }); v.focus(); },
     loi(ds) { const n = v.state.doc.length; v.dispatch(setDiagnostics(v.state, ds.filter(x => x.tu != null).map(x => { let a = Math.min(x.tu, n), b = Math.min(Math.max(x.den, a), n); if (a === b) { if (b < n) b++; else if (a) a--; } return { from: a, to: b, severity: x.muc === 'warning' ? 'warning' : 'error', message: x.loi, actions: x.sua ? [{ name: x.sua.ten, apply: (vw, f, t2) => vw.dispatch({ changes: { from: f, to: t2, insert: x.sua.thay }, userEvent: 'input' }) }] : [] }; }))); },
     cao(p) { /* chỗ của ký tự p, tính từ đầu khung cuộn */ const b = v.lineBlockAt(Math.min(p, v.state.doc.length)); return v.documentPadding.top + b.top + b.height * (p - b.from) / (b.length + 1); },
-    so(cu) { /* so với bản cũ, null là thôi. choDoi: các chỗ khác nhau chưa duyệt. duyetHet(true): nhận hết, false: bỏ hết */ v.dispatch({ effects: ngan.reconfigure(cu == null ? [] : unifiedMergeView({ original: cu, allowInlineDiffs: false, syntaxHighlightDeletions: false, diffConfig: { override: (a, b) => doiDong(a, b).map(x => new Change(...x)) } })) }); },
-    choDoi() { const c = getChunks(v.state); if (!c) return []; const cu = getOriginalDoc(v.state), moi = v.state.doc; return c.chunks.map(x => ({ tu: Math.min(x.fromB, moi.length), dong: moi.lineAt(Math.min(x.fromB, moi.length)).number, cu: cu.sliceString(x.fromA, Math.min(cu.length, x.toA)), moi: moi.sliceString(x.fromB, Math.min(moi.length, x.toB)) })); },
-    duyetHet(nhan) { const cu = getOriginalDoc(v.state), moi = v.state.doc; v.dispatch(nhan ? { effects: originalDocChangeEffect(v.state, ChangeSet.of({ from: 0, to: cu.length, insert: moi }, cu.length)) } : { changes: { from: 0, to: moi.length, insert: cu }, userEvent: 'revert' }); },
+    so(cu, traLai = false) { /* so với bản cũ, null là thôi. traLai: chỉ có nút trả lại chữ cũ, không có nút nhận. goc: chữ cũ cộng các chỗ đã nhận. choDoi: các chỗ khác nhau chưa duyệt. duyetHet(true): nhận hết, false: bỏ hết */ v.dispatch({ effects: ngan.reconfigure(cu == null ? [] : unifiedMergeView({ original: cu, allowInlineDiffs: false, syntaxHighlightDeletions: false, diffConfig: cachSo, ...traLai ? { mergeControls: (k, lam) => { const b = document.createElement('button'); b.name = k; b.hidden = k === 'accept'; b.textContent = 'Trả lại'; b.onmousedown = lam; return b; } } : {} })) }); },
+    goc: () => getChunks(v.state) ? getOriginalDoc(v.state).toString() : null,
+    choDoi(goc) { const c = getChunks(v.state), moi = v.state.doc, cu = c ? getOriginalDoc(v.state) : Text.of(goc.split('\n')); return (c ? c.chunks : Chunk.build(cu, moi, cachSo)).map(x => ({ tu: Math.min(x.fromB, moi.length), dong: moi.lineAt(Math.min(x.fromB, moi.length)).number, cu: cu.sliceString(x.fromA, Math.min(cu.length, x.toA)), moi: moi.sliceString(x.fromB, Math.min(moi.length, x.toB)) })); },
+    duyetHet(nhan) { const cu = getOriginalDoc(v.state), moi = v.state.doc; v.dispatch(nhan ? { effects: originalDocChangeEffect(v.state, ChangeSet.of({ from: 0, to: cu.length, insert: moi }, cu.length)) } : { changes: thayDoi(moi.toString(), cu.toString()), userEvent: 'revert' }); },
+    gopY(ds) { v.dispatch({ effects: datGopY.of(ds) }); },
+    vungChon() { const { from, to } = v.state.selection.main, l = v.state.doc.lineAt(from), s = v.state.sliceDoc(from, to); if (from < to && s.trim()) return [from + s.length - s.trimStart().length, to - s.length + s.trimEnd().length]; return l.text.trim() ? [l.to - l.text.trimStart().length, l.from + l.text.trimEnd().length] : [from, from]; },
     goi: () => startCompletion(v), boc: (a, b) => { boc(a, b)(v); v.focus(); }, dangGo: () => v.composing,
   };
 }

@@ -19,6 +19,8 @@ import { gacTK, moTK, moBib, tenTuLink } from './references.js';
 import { taoBang } from './panels.js';
 import { taoTabAI } from './aitab.js';
 import { taoSo } from './compare.js';
+import { taoReview } from './reviewtab.js';
+import { giuHinh } from './review.js';
 import { hopBai, hopTho } from './diff.js';
 import { banSao, ghiBanSao, timThuMuc, chonThuMuc, tenThuMuc } from './sidecar.js';
 
@@ -63,14 +65,14 @@ const N = taoNhap({ lay: () => ({ D, sua: daSua }), ban: $('#d-ban').textContent
 const danhDauSua = () => { daSua = true; document.body.classList.add('sua'); hienLuu(); };
 const danhDauLuu = () => { daSua = false; document.body.classList.remove('sua'); hienLuu(); };
 const hienLuu = () => { const t = $('#tinh-trang'); t.textContent = daSua ? 'Chưa lưu' : tepLuu ? 'Đã lưu' : ''; t.title = !daSua ? '' : nhapHong ? 'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' : 'Bản nháp vẫn tự giữ trong trình duyệt này. Ctrl+S để lưu ra file'; };
-const doiRoi = () => { danhDauSua(); tuDung(); N.hen(); };
+const doiRoi = () => { danhDauSua(); tuDung(); N.hen(); }, doiNhe = () => { danhDauSua(); N.hen(); }; // doiNhe: đổi thứ không in ra trang
 const capTen = () => { $('#ten-file').textContent = $('#ten-file').title = tepLuu?.name || D.meta.title || 'Report mới'; document.title = (D.meta.title || 'Report') + ' · Report Lite'; };
 let lanNap = 0;
 async function nap(d, { luu = null, sua = false } = {}) { // chuẩn bị xong hết hình rồi mới đổi bài, trong một nhịp: không lúc nào chữ của bài này đi với hình của bài kia
   const lan = ++lanNap, xl = []; for (const n in d.images) xl.push([n, await xuLyHinh(n, d.images[n])]); if (lan !== lanNap) return;
   const o = document.activeElement; if (o?.closest('#bang')) o.blur(); // ô đang có con trỏ thì các bảng không vẽ lại
   SO.tat(); doiBai(d); tepLuu = luu; AI.quen(); hinhXL.clear(); for (const [n, x] of xl) hinhXL.set(n, x);
-  S.nap(D.text); D.text = S.lay(); hienLoi([]); lanDau = true; B.veBang(); capTen(); sua ? danhDauSua() : danhDauLuu(); N.ghi(); E.hen(0);
+  S.nap(D.text); D.text = S.lay(); hienLoi([]); lanDau = true; RV.nap(); if (D.review && B.tab() !== 'so') B.moTab('so'); B.veBang(); capTen(); sua ? danhDauSua() : danhDauLuu(); N.ghi(); E.hen(0);
 }
 const boDuoc = async () => !daSua || hoi('Report đang mở có thay đổi chưa lưu. Bỏ các thay đổi đó?', 'Bỏ thay đổi');
 const LOAIF = [{ description: 'Report Lite', accept: { 'application/json': ['.json'] } }];
@@ -94,7 +96,7 @@ async function luu(khac = false) {
       if (!tepLuu || khac) tepLuu = await chonCho('showSaveFilePicker', 'report', { suggestedName: TL.tenFile(D) + '.report.json', types: LOAIF });
       const w = await tepLuu.createWritable(); await w.write(s); await w.close();
     } else taiVe(new Blob([s], { type: 'application/json' }), TL.tenFile(D) + '.report.json');
-    if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao('Đã lưu'); SO.veSo();
+    if (TL.ghiFile(D) === s) danhDauLuu(); capTen(); N.ghi(); bao(D.review ? 'Đã lưu. File còn bản gốc và góp ý của đợt review' : 'Đã lưu'); SO.veSo();
     if (cx.kem && window.showDirectoryPicker) { const d = TL.docFile(s), t = tepLuu; await (hangKem = hangKem.then(() => ghiKem(d, t))); } // d: đúng bản vừa lưu
     return true;
   } catch (e) { if (e.name !== 'AbortError') bao('Chưa lưu được: ' + e.message); }
@@ -153,7 +155,7 @@ async function themHinh(files, vi = null) {
     const type = m[1].toLowerCase().replace(/^jpg$/, 'jpeg'), n = f.name.replace(/["\\/#<>\n]/g, '_'), cu = D.images[n];
     const data = type === 'svg' ? await f.text() : await new Promise(r => { const d = new FileReader(); d.onload = () => r(d.result.slice(d.result.indexOf(',') + 1)); d.readAsDataURL(f); });
     try { await kichThuoc(urlHinh({ type, data })); } catch (e) { bao(`${n}: ${e.message}`); continue; }
-    const x = await xuLyHinh(n, { type, data }); if (bai !== D) return; D.images[n] = { type, data }; hinhXL.set(n, x); doi = true; const c = x.canh;
+    const x = await xuLyHinh(n, { type, data }); if (bai !== D) return; giuHinh(D, n); D.images[n] = { type, data }; hinhXL.set(n, x); doi = true; const c = x.canh;
     if (c.length) bao(`${n}: ${c[0]}`); else if (cu) bao(`Đã cập nhật hình ${n}`);
     if (!cu) { const L = S.lay().length; chenHinh(n, vt); if (vt != null) vt += S.lay().length - L; }
   }
@@ -215,8 +217,8 @@ const X = taoXem($('#xem'), {
 });
 let henTro;
 const S = taoSoan($('#soan'), {
-  doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
-  tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), hinh: () => Object.keys(D.images),
+  doi(tuNap, c) { D.text = S.lay(); thayDoi.push(c); RV.doiChu(c); for (const x of dsLoi) if (x.tu != null) doiCho(x, c); if (!tuNap) doiRoi(); B.sauGo(); },
+  tha: themHinh, lenh: LENH, doiSo: () => SO.veSo(), bamGopY: p => RV.bam(p), hinh: () => Object.keys(D.images),
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
     const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());
@@ -265,8 +267,9 @@ for (const k of KEO) {
   k.addEventListener('scroll', () => { if (benKeo !== k) return; cancelAnimationFrame(khungKeo); khungKeo = requestAnimationFrame(keoTheo); });
 }
 const AI = taoTabAI({ S, dsLoi: () => dsLoi });
-const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, veLai: () => { B.veBang(); capTen(); } });
-const B = taoBang({ S, veAI: AI.veAI, veSo: SO.veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
+const SO = taoSo({ S, nap, luu, chonFile, dia: async () => { try { return await tepLuu?.getFile(); } catch { return null; } }, conSua: () => daSua, giuTep: () => tepLuu, doiRoi, hienSoan: () => { if (cx.che === 'xem') doiChe('hai'); }, xuatPDF: xuatSo, doiNhe, veLai: () => { B.veBang(); capTen(); } });
+const RV = taoReview({ S, SO, doiNhe, moTab: () => { if (B.tab() !== 'so') B.moTab('so'); } });
+const B = taoBang({ S, veAI: AI.veAI, veSo: () => { SO.veSo(); RV.ve(); }, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh });
 gacTK({ xongTK() { B.veBang(); doiRoi(); }, datBai: s => S.dat(s) });
 const C = taoCongThuc($('#h-ct'), { veThu, khoaMoi, coKhoa, chen({ s, rieng, nh, sua }) {
   if (sua) S.thay(sua.tu, sua.den, rieng ? `$ ${s} $` : `$${s}$`); else if (rieng) S.chenKhoi(`$ ${s} $ <${nh || khoaMoi('eq')}>`); else S.chen(`$${s}$`);
@@ -279,7 +282,7 @@ function moCT() {
 // ---------- nút, phím, kéo thả ----------
 const LAM = {
   muc: () => S.chenKhoi('= '), hinh: () => { if (!Object.keys(D.images).length) $('#tep-hinh').click(); else if (B.tab() !== 'hinh') B.moTab('hinh'); }, bang: () => moBang('', bangTai(S.lay(), S.vi())), ct: moCT, tc: () => { S.chen('@'); S.goi(); },
-  link: () => { const a = '#link("'; S.chen(`${a}https://")[${D.meta.lang === 'ja' ? 'リンク' : 'link'}]`, null, [a.length, a.length + 8]); }, dam: () => S.boc('*', '*'), nghieng: () => S.boc('_', '_'), yt: () => S.chenKhoi('#note[]', null, [6, 6]),
+  link: () => { const a = '#link("'; S.chen(`${a}https://")[${D.meta.lang === 'ja' ? 'リンク' : 'link'}]`, null, [a.length, a.length + 8]); }, dam: () => S.boc('*', '*'), nghieng: () => S.boc('_', '_'), gopy: () => RV.gopY(), yt: () => S.chenKhoi('#note[]', null, [6, 6]),
 };
 $('#cu').onmousedown = e => e.preventDefault(); $('#cu').onclick = e => { const b = e.target.closest('button'); if (b) LAM[b.dataset.l](); };
 $('#tab').onclick = e => { const b = e.target.closest('button'); if (b) B.moTab(b.dataset.t); };
@@ -299,7 +302,7 @@ $('#b-pdf').onclick = () => { $('#x-isscc').hidden = D.meta.kieu !== 'isscc'; co
 $$('[data-dong]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 $('#z-tru').onclick = () => X.phong(X.zoom() / 1.15); $('#z-cong').onclick = () => X.phong(X.zoom() * 1.15); $('#z-vua').onclick = () => X.phong(1);
 addEventListener('keydown', e => {
-  if (!(e.ctrlKey || e.metaKey) || $('dialog[open]')) return; const f = { s: () => luu(e.shiftKey), o: mo, m: moCT, enter: () => E.hen(0) }[e.key.toLowerCase()]; if (f) { e.preventDefault(); f(); }
+  if (!(e.ctrlKey || e.metaKey) || $('dialog[open]')) return; if (e.altKey) { if (e.code === 'KeyM' && D.review) { e.preventDefault(); RV.gopY(); } return; } const f = { s: () => luu(e.shiftKey), o: mo, m: moCT, enter: () => E.hen(0) }[e.key.toLowerCase()]; if (f) { e.preventDefault(); f(); }
 }, true);
 const coTep = e => e.dataTransfer?.types.includes('Files'); let sauKeo = 0; const hetKeo = () => { sauKeo = 0; $('#tha').hidden = true; };
 addEventListener('dragenter', e => { if (coTep(e)) { sauKeo++; $('#tha').hidden = false; } }); addEventListener('dragleave', e => { if (coTep(e) && --sauKeo <= 0) hetKeo(); });
@@ -328,7 +331,7 @@ window.__rl = { hop: (cu, tho) => (tho ? hopTho : hopBai)(cu, D), lay: () => D, 
     try { ({ d, sua, con, loi } = await N.doc()); } catch (e) { console.warn(e); }
     const coNhap = !!d; let doi = null; try { doi = JSON.parse(sessionStorage[DOI] || 'null'); delete sessionStorage[DOI]; } catch { /* bị chặn thì thôi */ }
     if (!d || doi && !sua && !doi.tep && d.text === (await baiMau(doi.cu)).text) d = await baiMau(TL.MAC); // còn nguyên bài mẫu thì đổi sang bài mẫu của ngôn ngữ mới
-    $('#phien-ban').textContent = $('#d-ban').textContent; await nap(d, { sua, luu: doi?.tep ? await nhanTep(doi.tep) : null }); if (cx.tab) B.moTab(cx.tab); await E.khoiDong(); await E.dung(); if (loi) bao('Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' + loi.message);
+    $('#phien-ban').textContent = $('#d-ban').textContent; await nap(d, { sua, luu: doi?.tep ? await nhanTep(doi.tep) : null }); if (cx.tab && cx.tab !== B.tab()) B.moTab(cx.tab); await E.khoiDong(); await E.dung(); if (loi) bao('Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' + loi.message);
     else if (con) bao(`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem`); else if (coNhap && sua && !doi) bao('Đã mở lại bản nháp chưa lưu'); window.__rl.sanSang = true;
   } catch (e) { console.error(e); tt('Không khởi động được: ' + (e.message || e)); window.__rl.hong = String(e.stack || e); }
 })();

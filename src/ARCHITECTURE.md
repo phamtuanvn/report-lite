@@ -40,9 +40,9 @@ Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng t�
 
 | Tầng | File | Được làm | Không được làm |
 |---|---|---|---|
-| 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `diff` `pages` `photo` `suggest` `sync` `table` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
+| 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `diff` `pages` `photo` `review` `suggest` `sync` `table` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
 | 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` `wordpaste` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
-| 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `compare` `main` | Đọc và sửa `D`, nối các phần lại | |
+| 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `compare` `reviewtab` `main` | Đọc và sửa `D`, nối các phần lại | |
 
 Tại sao: tầng 1 là phần khó viết đúng (quét nguồn, đổi LaTeX, sinh mã Typst, dịch lỗi). Tách khỏi giao diện thì thử được bằng `node tests/regression.mjs pure`, không cần dựng và không cần Chrome.
 
@@ -61,7 +61,8 @@ lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về 
 - `chuanBi` được phép đổi chữ người dùng gõ (ví dụ `~5` thành `\~5`), nhưng phải trả hàm `ve` để đổi vị trí ngược lại. Thêm một chỗ tự sửa thì thêm vào `sua`, hoặc thay 1 ký tự bằng 1 ký tự.
 - Mã đọc bài viết (tìm nhãn, trích dẫn, mục) đi qua `quet` (`scan.js`) để bỏ qua chú thích, mã và công thức, không dùng regex thẳng lên `D.text`.
 - `engine.js` chỉ gửi file đã đổi sang worker. Đường dẫn bên trong Typst: `/main.typ`, `/refs.bib`, `/images/<tên hình>`, cùng các file của `src/typ` nằm ngay ở gốc.
-- So hai bản (tab So bản): ô soạn dùng `@codemirror/merge` để nhận hoặc bỏ từng chỗ. PDF đánh dấu đi đường khác: `hopBai` (`diff.js`) trộn hai bản thành một bài có lệnh `rl-them`, `rl-bo` của `template.typ`, rồi dựng như bài thường. Dựng không được thì `hopTho` chỉ kẻ vạch cạnh đoạn đã đổi.
+- Đợt review nằm trong file, ở trường `review`: bản gốc và góp ý (mô tả ở đầu `review.js`). Trường này bỏ đi khi kết thúc review hoặc lưu làm mẫu. Ai thay hay xoá hình trong `D.images` thì gọi `giuHinh` trước, để bản gốc còn hình cũ.
+- So hai bản (tab Review): ô soạn dùng `@codemirror/merge` để nhận hoặc bỏ từng chỗ. PDF đánh dấu đi đường khác: `hopBai` (`diff.js`) trộn hai bản thành một bài có lệnh `rl-them`, `rl-bo` của `template.typ`, rồi dựng như bài thường. Dựng không được thì `hopTho` chỉ kẻ vạch cạnh đoạn đã đổi.
 - Xuất PDF đi cùng đường, với `/pdf.typ` và tuỳ chọn của `sinh`: `ngoai` (bỏ link nội bộ, `links.typ`), `phan` (2 PDF nộp ISSCC).
 - SVG đưa vào trang phải bỏ mã chạy được: `sach` trong `pages.js`, `veThu` trong `main.js`, `nhapSVG` trong `svg.js`.
 

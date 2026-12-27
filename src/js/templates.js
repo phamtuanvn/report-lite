@@ -10,9 +10,9 @@ async function lam(kieu, f) {
 export const dsMau = async () => (await lam('readonly', s => s.getAll())).map(m => { try { return { ...m, d: docFile(m.report) }; } catch (e) { return { ...m, loi: e.message }; } }).sort((a, b) => a.name.localeCompare(b.name));
 export const coMau = async ten => await lam('readonly', s => s.getKey(ten)) != null;
 export const xoaMau = ten => lam('readwrite', s => s.delete(ten));
-export function luuMau(D, name, note = '') { const { template, ...d } = D; return lam('readwrite', s => s.put({ name, note, report: ghiFile({ ...d, template: { name, note } }) })); }
+export function luuMau(D, name, note = '') { const { template, review, ...d } = D; return lam('readwrite', s => s.put({ name, note, report: ghiFile({ ...d, template: { name, note } }) })); }
 
 // Report mới từ mẫu: những gì chỉ đúng với report cũ thì làm lại, còn lại giữ nguyên
 export function tuMau(report, banDau) {
-  const { template, ...d } = docFile(report), m = d.meta; m.date = homNay(m.lang); m.id = ''; if (m.lichSu.length) m.lichSu = [['1.0', m.date, banDau[m.lang], m.author]]; return d;
+  const { template, review, ...d } = docFile(report), m = d.meta; m.date = homNay(m.lang); m.id = ''; if (m.lichSu.length) m.lichSu = [['1.0', m.date, banDau[m.lang], m.author]]; return d;
 }

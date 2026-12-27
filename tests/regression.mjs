@@ -12,6 +12,7 @@ import * as Q from '../src/js/scan.js';
 import * as TL from '../src/js/model.js';
 import * as BG from '../src/js/table.js';
 import * as SB from '../src/js/diff.js';
+import * as RV from '../src/js/review.js';
 import * as AI from '../src/js/ai.js';
 import { latexSangTypst } from '../src/js/latex.js';
 import * as G from '../src/js/suggest.js';
@@ -112,6 +113,17 @@ await nhom('so theo dòng cho ô soạn', async () => {
   bang('chỉ báo từ đã đổi, đoạn bỏ đi trọn dòng', SB.doiDong('a b c d\n\nbỏ này\n\nx y z', 'a b k d\n\nx y z'), [[4, 5, 4, 5], [8, 16, 8, 8]]);
 });
 await nhom('tên file có số bản', async () => { const f = (id, title, ...ls) => { const d = TL.moi(); Object.assign(d.meta, { id, title, lichSu: ls.map(x => [x, '', '', '']) }); return TL.tenFile(d); }; bang('các kiểu', [f('TR-1', 'A b', '1.0', '2.0'), f('', 'A'), f('', '', 'Rev.B'), f('', 'x'.repeat(200), '3.0').endsWith('x_r3.0')], ['TR-1_A_b_r2.0', 'A', 'report_Rev.B', true]); });
+await nhom('đợt review trong file', async () => {
+  const d = TL.moi(); d.text = 'Một hai ba.'; d.meta.kieu = 'hai'; d.images = { 'a.svg': { type: 'svg', data: '1' }, 'b.svg': { type: 'svg', data: 'B' } }; d.review = RV.batDau(d, 'An', '2026-12-27T00:00:00Z'); d.meta.title = 'mới'; d.text = 'Một hai bốn.';
+  RV.giuHinh(d, 'a.svg'); d.images['a.svg'] = { type: 'svg', data: '2' }; RV.giuHinh(d, 'a.svg'); d.images['a.svg'] = { type: 'svg', data: '3' }; d.images['c.svg'] = { type: 'svg', data: 'C' }; RV.giuHinh(d, 'c.svg'); RV.giuHinh(d, 'b.svg'); delete d.images['b.svg'];
+  d.review.comments.push({ id: 'x', author: 'An', date: '', start: 4, end: 7, quote: 'hai', text: 'gì?', resolved: false, replies: [{ author: 'B', date: '', text: 'ừ' }] }); const s = TL.ghiFile(d), e = TL.docFile(s), g = RV.banGoc(e);
+  bang('ghi rồi đọc lại y nguyên', TL.ghiFile(e), s); bang('bản gốc đủ chữ, hình', [g.text, g.meta.title, g.meta.kieu, Object.entries(g.images).map(([n, h]) => n + h.data)], ['Một hai ba.', '', 'hai', ['a.svg1', 'b.svgB']]); xet('tên trường trong bản gốc là tiếng Anh', JSON.parse(s).review.base.meta.layout === 'two-column');
+  for (const [t, f] of [['góp ý thiếu chữ', r => { delete r.comments[0].text; }], ['vị trí sai', r => { r.comments[0].start = -1; }], ['thiếu bản gốc', r => { delete r.base; }], ['bản gốc hỏng', r => { r.base.text = 3; }], ['trả lời sai kiểu', r => { r.comments[0].replies = 'x'; }]]) { const o = JSON.parse(s); f(o.review); xet('từ chối: ' + t, /hỏng/.test(nem(() => TL.docFile(JSON.stringify(o))))); }
+  const { ChangeSet } = await import('@codemirror/state'), theo = (s, ds, q) => { const c = { start: s.indexOf(q), end: s.indexOf(q) + q.length, quote: q }; const ra = []; for (const x of ds) { const cs = ChangeSet.of(x, s.length), { Text } = Tx; s = cs.apply(Text.of(s.split('\n'))).toString(); RV.theoChu(c, (p, b) => cs.mapPos(p, b), s); ra.push(s.slice(c.start, c.end)); } return ra; }, Tx = await import('@codemirror/state');
+  bang('gõ trước, gõ trong, gõ sát mép', theo('ab cd ef', [{ from: 0, insert: 'xx' }, { from: 6, insert: 'Y' }, { from: 5, insert: 'Z' }], 'cd'), ['cd', 'cYd', 'cYd']);
+  bang('xoá hết rồi gõ chữ khác, rồi hoàn tác', theo('ab cd ef', [{ from: 3, to: 5 }, { from: 3, insert: 'q' }, { from: 3, to: 4 }, { from: 3, insert: 'cd' }], 'cd'), ['', '', '', 'cd']); bang('thay cả cụm', theo('ab cd ef', [{ from: 3, to: 5, insert: 'mới' }], 'cd'), ['mới']);
+  const neo = (s, c) => { RV.neoLai(c, s); return [c.start, c.end]; }; bang('neo lại', [neo('xx ab ab', { start: 5, end: 7, quote: 'ab' }), neo('không có', { start: 5, end: 7, quote: 'ab' })], [[6, 8], [5, 5]]);
+});
 await nhom('nhãn bắt đầu bằng số', async () => { bang('nhận ra', Q.nhan('$ x $ <1a>').map(x => x.khoa), ['1a']); bang('đếm khoá có dấu chấm', Q.demChu('@liu.2010 x', k => k === 'liu.2010').chu, '[1] x'); });
 await nhom('lỗi tham chiếu chỗ không có số', async () => { for (const s of ['cannot reference text', 'cannot reference heading without numbering']) bang(s, TL.dichLoi({ duong: '', vung: '', loi: s, muc: 'error' }, {}).loi, 'Chỗ này không có số nên không tham chiếu được'); });
 await nhom('câu trả lời AI', async () => {
@@ -247,7 +259,7 @@ const moTrang = async cx => { const p = await cx.newPage(); await p.goto(URLT); 
 const trang = (ten, f) => nhom(ten, async () => { const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }); await cx.addInitScript(gia); try { await f(await moTrang(cx), cx); } finally { await cx.close(); } });
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 const cho = async (p, f) => { const n = await p.evaluate(() => __rl.lan); await f(); await p.waitForFunction(n => __rl.lan > n, n, { timeout: 20000 }); await ngu(20); };
-const nap = (p, d) => cho(p, () => p.evaluate(d => { const x = structuredClone(__rl.lay()); Object.assign(x.meta, { lang: 'vi', kieu: 'mot', title: '', mucLuc: false, khung: false, bia: false, lichSu: [], id: '' }, d.meta); return __rl.nap({ ...x, text: 'x', refs: [], images: {}, ...d, meta: x.meta }); }, d));
+const nap = (p, d) => cho(p, () => p.evaluate(d => { const x = structuredClone(__rl.lay()); Object.assign(x.meta, { lang: 'vi', kieu: 'mot', title: '', mucLuc: false, khung: false, bia: false, lichSu: [], id: '' }, d.meta); return __rl.nap({ ...x, text: 'x', refs: [], images: {}, review: undefined, ...d, meta: x.meta }); }, d));
 const loi = p => p.evaluate(() => document.querySelector('#loi').hidden ? '' : document.querySelector('#loi').innerText);
 const chu = async p => (await p.evaluate(() => [...document.querySelectorAll('.trang .typst-text')].map(e => (e.querySelector('.tsel') || e).textContent).join(' '))).replace(/[\s\u00a0]+/g, ' ');
 const toast = p => p.innerText('#toast');
@@ -735,6 +747,27 @@ await trang('mở bản người khác sửa thì vẫn lưu vào file của mì
   await p.evaluate(s => { __mo = 'ban-ho.report.json'; __dia[__mo] = s; }, filereport({ text: 'Câu một đã sửa.\n\nCâu hai.' })); await p.click('#so-nhan'); await p.waitForSelector('#so-dang:not([hidden])'); bang('đang mở bản của họ, một chỗ khác', [await p.evaluate(() => __rl.S.lay()), await p.locator('#so-ds a').count(), await p.innerText('#ten-file')], ['Câu một đã sửa.\n\nCâu hai.', 1, 'cua-minh.report.json']);
   await p.click('#b-luu'); await p.waitForFunction(() => __dia['cua-minh.report.json'].includes('đã sửa')); await p.click('#so-thoi'); await p.click('.cm-content'); await p.keyboard.type('Z'); await p.waitForSelector('#so-dia:visible', { timeout: 3000 }).catch(() => {}); xet('sửa rồi thì so được với lần lưu', await p.isVisible('#so-dia')); await p.click('#so-dia'); await p.waitForSelector('#so-dang:not([hidden])'); bang('thấy chỗ vừa gõ', await p.locator('#so-ds a').count(), 1);
   await nap(p, { text: 'bài khác' }); xet('mở bài khác thì thôi so', await p.isHidden('#so-dang'));
+});
+
+await trang('review: sửa, góp ý, lưu, mở lại, duyệt, kết thúc', async p => {
+  const lay = () => p.evaluate(() => __rl.S.lay()), D = () => p.evaluate(() => __rl.lay().review), dem = () => p.locator('#so-ds a').count(), chon = (a, b) => p.evaluate(([a, b]) => __rl.S.toi(a, b), [a, b]), luu = async ten => { await p.evaluate(t => { __ten = t; delete __dia[t]; }, ten); await p.click('#b-luu'); await p.waitForFunction(t => __dia[t], ten); return p.evaluate(t => __dia[t], ten); };
+  await nap(p, { text: 'Dòng đo là 5 mA.\n\nCâu hai giữ nguyên.\n\nCâu ba.', meta: { title: 'T' } }); await p.click('#tab [data-t=so]'); xet('chưa review thì không có nút góp ý', await p.isHidden('#cu [data-l=gopy]'));
+  await p.fill('#rv-ten', ''); await p.click('#rv-bat'); xet('chưa có tên thì chưa bắt đầu', !await D()); await p.fill('#rv-ten', 'An'); await p.click('#rv-bat'); xet('đã bắt đầu', (await D())?.reviewers[0] === 'An' && await p.isVisible('#cu [data-l=gopy]') && await p.isHidden('#so-chon'));
+  await p.evaluate(() => __rl.S.thay(11, 12, '6')); await p.waitForFunction(() => document.querySelectorAll('#so-ds a').length === 1); bang('đang gõ thì không hiện chữ cũ', await p.locator('.cm-deletedChunk').count(), 0);
+  await chon(18, 25); await p.keyboard.press('Control+Alt+m'); await p.fill('#rv-viet textarea', 'Nói rõ hơn?'); await p.keyboard.press('Control+Enter'); bang('có thẻ và nền vàng', [await p.locator('#rv-ds .gy').count(), await p.locator('.cm-gopy').innerText()], [1, 'Câu hai']);
+  await p.evaluate(() => __rl.S.thay(0, 0, 'A ')); const s = await luu('gui.report.json'); xet('file giữ bản gốc, góp ý', JSON.parse(s).review.base.text.includes('5 mA') && JSON.parse(s).review.comments[0].start === 20, s.slice(-600));
+  await nap(p, { text: 'khác' }); xet('bài khác không dính review', await p.isHidden('#rv-dang') && !await p.locator('.cm-gopy').count()); const mo = async () => { const n = await p.evaluate(() => __rl.lan); await p.evaluate(s => { __rl.themHinh([new File([s], 'gui.report.json')]); }, s); await ngu(200); if (await p.isVisible('#hoi-co')) await p.click('#hoi-co'); await p.waitForFunction(n => __rl.lan > n, n); };
+  await mo(); bang('người góp ý mở lại: thấy chỗ mình sửa, có nút trả lại', [await dem(), await p.locator('.cm-chunkButtons button:visible').innerText(), await p.isHidden('#rv-ket'), await p.locator('#rv-vai .chon').getAttribute('data-v')], [1, NN('Trả lại', 'Undo change'), true, 'gop']);
+  await p.locator('.cm-chunkButtons [name=reject]').click(); xet('trả lại chữ cũ', (await lay()).startsWith('Dòng đo là 5 mA.')); await p.click('.cm-content'); await p.keyboard.press('Control+z'); xet('hoàn tác', (await lay()).startsWith('A Dòng đo là 6'));
+  await p.fill('#rv-ten', 'Bình'); await mo(); bang('người khác mở thì là người duyệt', await p.locator('#rv-vai .chon').getAttribute('data-v'), 'duyet'); await p.locator('#rv-ds button').first().click(); await p.fill('#rv-ds textarea', 'Đã sửa'); await p.click('#rv-ds .viet .chinh'); bang('trả lời', (await D()).comments[0].replies.map(x => x.author + x.text), ['BìnhĐã sửa']); bang('không sửa, xoá được góp ý của người khác', await p.locator('#rv-ds .tron').count(), 0);
+  await p.locator('.cm-chunkButtons [name=accept]').click(); bang('nhận xong hết chỗ', [await dem(), (await D()).accepted], [0, await lay()]); await p.evaluate(() => __rl.S.thay(0, 2, '')); const s2 = await luu('gui.report.json'); xet('chỗ đã nhận vẫn nhớ sau khi mở lại', JSON.parse(s2).review.accepted.startsWith('A ')); await p.uncheck('#rv-hien'); bang('tắt chữ cũ, danh sách vẫn đúng', [await p.locator('.cm-deletedChunk').count(), await dem()], [0, 1]);
+  await p.locator('.cm-gopy').click(); xet('bấm chữ vàng thì tới thẻ', await p.locator('#rv-ds .nhay').count() === 1); await p.locator('#rv-ds .gy > .hang button').nth(1).click(); bang('xong thì hết nền vàng', await p.locator('.cm-gopy').count(), 0);
+  const chu = await lay(); await p.click('#rv-ket'); await p.click('#hoi-co'); await p.waitForSelector('#rv-dang', { state: 'hidden' }); bang('kết thúc: chữ giữ nguyên, file sạch', [await lay(), await D() ?? null], [chu, null]); xet('file lưu không còn review', !('review' in JSON.parse(await luu('gui.report.json')))); 
+});
+await trang('mở bản có review vào file của mình', async p => {
+  await nap(p, { text: 'Một.\n\nHai.', meta: { title: 'T' } }); await p.evaluate(() => { __ten = 'toi.report.json'; }); await p.click('#b-luu'); await p.waitForFunction(() => __dia['toi.report.json']); await p.click('#tab [data-t=so]');
+  const ho = { ...JSON.parse(filereport({ text: 'Một sửa.\n\nHai.' })), review: { started: '2026-12-27T00:00:00Z', reviewers: ['An'], base: { text: 'Một.', meta: {}, refs: [], images: {}, imageNames: [] }, comments: [{ id: 'a', author: 'An', date: '', start: 0, end: 7, quote: 'Một sửa', text: 'Hỏi', resolved: false, replies: [] }] } };
+  await p.evaluate(s => { __mo = 'ho.report.json'; __dia[__mo] = s; }, JSON.stringify(ho)); await p.click('#so-nhan'); await p.waitForSelector('#rv-ds .gy'); bang('so với bản của mình, vẫn là file của mình', [await p.locator('#so-ds a').count(), await p.innerText('#ten-file'), await p.evaluate(() => __rl.lay().review.base.text)], [1, 'toi.report.json', 'Một.\n\nHai.']);
 });
 
 await b.close(); console.log(`hồi quy${AN ? ' bản Anh' : ''}: ${qua} qua, ${hong} hỏng`); process.exit(hong ? 1 : 0);

@@ -26,6 +26,7 @@ Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](exampl
 - Font chọn riêng cho thân bài và tiêu đề: Times, Arial, Arial Narrow, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro, đều đủ dấu tiếng Việt. Bố cục 1 cột có thêm cỡ 13 pt, giãn dòng 1.5.
 - Đầu trang, chân trang đặt được 3 ô trái, giữa, phải.
 - Đóng dấu chéo cả trang (DRAFT, 執筆中…), watermark bằng chữ lặp hoặc hình, dòng bản quyền ở chân trang. 2 PDF nộp ISSCC không bao giờ có dấu.
+- Review ngay trong file: người góp ý sửa thẳng và ghi góp ý, người viết nhận hoặc bỏ từng chỗ, trả lời góp ý.
 - So với bản cũ: xem đã đổi gì, nhận hoặc bỏ từng chỗ trong bản người khác sửa, xuất PDF đánh dấu chỗ thêm, chỗ bỏ.
 - Lưu thành một file `.report.json` chứa cả chữ lẫn hình. Bật "Lưu kèm chữ và hình" ở cuối màn hình thì mỗi lần lưu còn sinh lại thư mục `<tên>.files` cạnh đó, có `text.txt` và `figs/`, để xem khi không có tool. Xuất PDF, PDF gửi ngoài (bỏ link nội bộ), thư mục Typst (.zip).
 - Báo cáo tiếng Nhật, Anh, Việt, chọn ở tab Thông tin. Report mới theo ngôn ngữ của giao diện, đổi được trong nút Mới.
@@ -58,7 +59,8 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/js/latex.js` | LaTeX → Typst |
 | `src/js/svg.js` | Nhập SVG: nướng CSS, đổi font, bỏ script |
 | `src/js/sync.js` | Khớp chữ trên trang với chữ trong bài, để hai bên cuộn theo nhau |
-| `src/js/diff.js`, `compare.js` | So hai bản của một bài và trộn thành bài có đánh dấu; tab So bản |
+| `src/js/diff.js`, `compare.js` | So hai bản của một bài và trộn thành bài có đánh dấu; danh sách chỗ sửa trong tab Review |
+| `src/js/review.js`, `reviewtab.js` | Đợt review nằm trong file: bản gốc, góp ý và chỗ của chúng trong bài; phần góp ý của tab Review |
 | `src/js/table.js` | Đọc và sửa lệnh `#tbl` đã có trong bài, đoán tiêu đề hai dòng, tìm chỗ chèn được một khối |
 | `src/js/wordpaste.js` | Đổi đoạn chép từ Word, Google Docs, LibreOffice sang cú pháp của bài |
 | `src/js/photo.js` | Ảnh PNG, JPG: nhận loại, bỏ thông tin kèm |

@@ -1,5 +1,5 @@
 // Mô hình tài liệu và phần sinh main.typ
-import { chuanBi, congThucRieng, demChu, nhan, quet, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js';
+import { chuanBi, congThucRieng, demChu, nhan, quet, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js'; import { docReview } from './review.js';
 export const MAC = globalThis.document?.documentElement.lang || 'vi'; // report mới theo ngôn ngữ giao diện
 export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '' });
@@ -21,7 +21,8 @@ export function docFile(s) {
   if (!Array.isArray(meta.lichSu) || !meta.lichSu.every(Array.isArray)) hong('history'); for (const k of ['dauTrang', 'chanTrang']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) hong(tenFileCua(k));
   if (!Array.isArray(refs) || !refs.every(r => laDT(r) && typeof r.key === 'string' && (r.type === 'bib' ? laDT(r.f) && typeof r.f.title === 'string' : ['web', 'noibo'].includes(r.type)))) hong('refs');
   if (!laDT(images) || !Object.values(images).every(laDT)) hong('images');
-  return { ...moi(), ...d, version: BAN, meta, refs, images };
+  const ra = { ...moi(), ...d, version: BAN, meta, refs, images }; if (d.review != null && !(ra.review = docReview(d.review, x => docFile(JSON.stringify({ format: 'report-lite', version: BAN, text: x.text, meta: x.meta, refs: x.refs, images: x.images }))))) hong('review');
+  return ra;
 }
 export const ghiFile = d => JSON.stringify({ ...ghiTen(d), version: BAN }, null, 1);
 const sachTen = s => s.replace(/[\\/:*?"<>|\s]+/g, '_');

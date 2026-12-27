@@ -17,7 +17,7 @@ const moi = (k, x, f) => k === 'lichSu' ? Array.isArray(x) ? x.map(y => f(k, y))
 export const tenFileCua = k => TEN[k] || k;
 export function ghiTen(d) { // bài trong code → nội dung file
   const meta = Object.fromEntries(Object.entries(d.meta).map(([k, x]) => [lay(TEN, k), moi(k, lay(GIA_TRI[k], x), raO)]));
-  return { ...d, meta, refs: d.refs.map(r => Object.fromEntries(Object.entries(r).map(([k, x]) => [lay(REF, k), k === 'type' && x === 'noibo' ? 'internal' : x]))) };
+  return { ...d, ...d.review ? { review: { ...d.review, base: ghiTen(d.review.base) } } : {}, meta, refs: d.refs.map(r => Object.fromEntries(Object.entries(r).map(([k, x]) => [lay(REF, k), k === 'type' && x === 'noibo' ? 'internal' : x]))) };
 }
 export function docTen(d) { // nội dung file, bản nào cũng được → tên trong code. Chỗ sai kiểu để nguyên cho docFile báo
   const ra = { ...d };
