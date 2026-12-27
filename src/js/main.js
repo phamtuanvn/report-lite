@@ -7,7 +7,9 @@ import { chonCho, guiTep, nhanTep } from './lastdir.js';
 import { taoCongThuc } from './equation.js';
 import { zip } from './zip.js';
 import { gacChon } from './combo.js';
-import { nhan, thoatChu, coHinh } from './scan.js';
+import { nhan, thoatChu, coHinh, quet } from './scan.js';
+import { bangTai, suaBang, chonDau, haiDong, gopDau, laBangDan, raKhoi } from './table.js';
+import { tuWord } from './wordpaste.js';
 import * as TL from './model.js';
 import { taoEngine, giaiChu } from './engine.js';
 import { taoNhap } from './drafts.js';
@@ -29,11 +31,12 @@ let thayDoi = []; // các chỗ gõ thêm từ lúc bắt đầu dựng, để v
 async function dungMot(gui) {
   const an = cx.che === 'soan' && !lanDau, bai = D, chu = D.text, g = TL.sinh(D, { soat: true }); thayDoi = [];
   const k = await gui({ viec: 'dung', co: an ? null : X.co() }, g); if (k.hong) return k; if (bai !== D) return null; // đã mở bài khác trong lúc dựng
-  const loi = k.loi.filter(x => x.muc === 'error').map(x => TL.dichLoi(x, g)); for (const x of loi) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi(loi);
+  let loi = k.loi.filter(x => x.muc === 'error').map(x => TL.dichLoi(x, g)); const lac = !k.duoc && TL.dollarLac(chu); if (lac) loi = [...loi.filter(x => x.tu != null && x.tu < lac.tu), lac]; // lỗi ở sau dấu $ lạc chỉ là hậu quả của nó
+  for (const x of loi) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi(loi);
   hongBai = !k.duoc; $('#xem').classList.toggle('cu', hongBai); $('#b-dung').classList.remove('cho'); canVe = !k.ve;
   if (k.duoc && !k.ve) tt('');
   else if (k.duoc) {
-    const v = X.ve(k.ve), tran = TL.congThucTran($$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')).find(h => h?.startsWith('rl-tran:')), chu); if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
+    const v = X.ve(k.ve), dich = $$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')), tran = [...TL.congThucTran(dich.find(h => h?.startsWith('rl-tran:')), chu), ...TL.bangTran(dich, chu)]; if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
     tt(g.soChu != null ? `Khoảng ${g.soChu.toLocaleString('en')} / ${g.soChuMax.toLocaleString('en')} ký tự` : ''); $('#so-trang').title = `dựng ${Math.round(k.ms)} ms`;
   } else tt(`${loi.length} lỗi`);
   window.__rl.lan = (window.__rl.lan || 0) + 1; return k;
@@ -130,7 +133,7 @@ async function xuat(x) {
 // ---------- hình ----------
 async function themHinh(files, vi = null) {
   const rp = files.find(f => /\.json$/i.test(f.name)); if (rp) return moTep(rp);
-  let vt = vi, doi = false; const bai = D;
+  let vt = vi == null ? null : raKhoi(S.lay(), vi), doi = false; const bai = D;
   for (const f of files) {
     const m = /\.(svg|png|jpe?g)$/i.exec(f.name); if (!m) { bao(`${f.name}: chỉ nhận SVG, PNG, JPG`); continue; }
     const type = m[1].toLowerCase().replace(/^jpg$/, 'jpeg'), n = f.name.replace(/["\\/#<>\n]/g, '_'), cu = D.images[n];
@@ -153,22 +156,36 @@ const BR = /[ \t]*<br\s*\/?>[ \t]*/i; // xuống dòng trong ô
 // Ô Excel có Alt+Enter: chép ra thành "dòng một⏎dòng hai" trong ngoặc kép
 const oNhieuDong = s => s.includes('\t') ? s.replace(/(?<=^|[\t\n])"((?:[^"]|"")*)"(?=[\t\n]|$)/g, (m, x) => x.includes('\n') ? x.replace(/""/g, '"').trim().replace(/\s*\n\s*/g, '<br>') : m) : s;
 const hangBang = () => oNhieuDong($('#bg-dl').value).split('\n').map(x => x.replace(/\s+$/, '')).filter(x => x.trim());
-function xemBang() {
-  const h = hangBang(), tach = h.some(x => x.includes('\t')) ? '\t' : /(?<!\\)\|/, md = /^\|.*\|$/.test(h[0]) && h.every(x => x.startsWith('|')); // như tbl ở template.typ
-  const o = h.slice(0, 30).map((x, i) => el('tr', { className: i || !$('#bg-td').checked ? '' : 'td' }, ...(tach === '\t' || !md ? x : x.replace(/^\||\|$/g, '')).split(tach).map(c => el('td', { textContent: c.trim().split(BR).join('\n') }))));
-  $('#bg-xem').replaceChildren(o.length ? el('table', {}, ...o) : el('p', { textContent: 'Bảng sẽ hiện ở đây' })); $('#bg-xong').disabled = !o.length;
+let bangCu = null, tuChon = false; // bangCu: bảng đang sửa; tuChon: người dùng đã tự chọn số dòng tiêu đề
+// Các hàng đã tách ô. Hàng có Tab là vừa dán từ Excel, còn lại theo dấu | như tbl ở template.typ
+function oBang() {
+  const h = hangBang(), tab = h.some(x => x.includes('\t')), md = !tab && h.length && /^\|.*\|$/.test(h[0]) && h.every(x => x.startsWith('|'));
+  return h.map(x => x.includes('\t') || tab && !bangCu ? x.split('\t') : (md ? x.replace(/^\||\|$/g, '') : x).split(/(?<!\\)\|/));
 }
-$('#bg-dl').oninput = $('#bg-td').onchange = xemBang;
-function moBang(dl = '') { $('#bg-ct').value = ''; $('#bg-dl').value = dl; xemBang(); $('#h-bang').showModal(); (dl ? $('#bg-ct') : $('#bg-dl')).focus(); }
+const dauBang = () => !$('#bg-td').checked ? 0 : $('#bg-2').checked ? 2 : 1;
+function xemBang() {
+  const h = oBang(); $('#bg-2').disabled = !$('#bg-td').checked; if (!tuChon) $('#bg-2').checked = haiDong(h) || bangCu?.dau === 2;
+  const dau = dauBang(), chu = c => c.trim().split(BR).join('\n').replace(/\\(?=[\\*_$#@<>`[\]~|])/g, bangCu ? '' : '$&'), o = (x, td) => el('tr', { className: td ? 'td' : '' }, ...x);
+  const gop = dau === 2 && h.length > 1 ? gopDau(h[0], h[1]) : [], hang = h.slice(0, 30).map((x, i) => o(gop[i] ? gop[i].map(c => el('td', { textContent: chu(c.chu), colSpan: c.rong, rowSpan: c.cao, className: c.rong > 1 ? 'gop' : '' })) : x.map(c => el('td', { textContent: chu(c) })), i < dau));
+  $('#bg-xem').replaceChildren(h.length ? el('table', {}, ...hang) : el('p', { textContent: 'Bảng sẽ hiện ở đây' })); $('#bg-xong').disabled = !h.length;
+}
+$('#bg-dl').oninput = $('#bg-td').onchange = xemBang; $('#bg-2').onchange = () => { tuChon = true; xemBang(); };
+function moBang(dl = '', cu = null) { // cu: bảng có sẵn, lấy từ bangTai
+  bangCu = cu; tuChon = false; $('#bg-ct').value = cu?.ten ?? ''; $('#bg-dl').value = cu?.duLieu ?? dl; $('#bg-td').checked = cu?.dau !== 0; $('#bg-ngang').checked = !!cu?.ngang; $('#o-ngang').hidden = D.meta.kieu === 'isscc';
+  $('#bg-xong').textContent = cu ? 'Thay bảng' : 'Chèn'; xemBang(); $('#h-bang').showModal(); (dl ? $('#bg-ct') : $('#bg-dl')).focus();
+}
 $('#bg-xong').onclick = () => {
-  const h = hangBang(); $('#h-bang').close(); if (!h.length) return;
-  const thoat = c => c.trim().split(BR).map(x => thoatChu(x).replace(/\|/g, '\\|')).join(' \\ '), o = h.some(x => x.includes('\t')) ? h.map(x => x.split('\t').map(thoat).join(' | ')) : h;
-  S.chenKhoi(`#tbl([${$('#bg-ct').value.trim() || CT[D.meta.lang]}], ${$('#bg-td').checked ? '' : 'header: false, '}\`\`\`\n${o.join('\n')}\n\`\`\`) <${khoaMoi('tbl')}>`);
+  const h = hangBang(), k = bangCu, dau = dauBang(), ngang = $('#bg-ngang').checked, ten = $('#bg-ct').value.trim() || CT[D.meta.lang]; $('#h-bang').close(); if (!h.length) return;
+  const thoat = c => c.trim().split(BR).map(x => thoatChu(x).replace(/\|/g, '\\|')).join(' \\ '), tab = h.some(x => x.includes('\t')), dl = h.map(x => x.includes('\t') || tab && !k ? x.split('\t').map(thoat).join(' | ') : x).join('\n');
+  if (k) {
+    const s = S.lay(), moi = suaBang(s, k, { ten: ten === k.ten.trim() || $('#bg-ct').value === k.ten.replace(/\n/g, '') ? k.ten : ten, duLieu: $('#bg-dl').value === k.duLieu ? k.duLieu : dl, dau, ngang }), [a, z] = k.ngoai; if (moi !== s) S.thay(a, z, moi.slice(a, moi.length - (s.length - z))); return;
+  }
+  const b = `#tbl([${ten}], ${dau === 1 ? '' : chonDau(dau) + ', '}\`\`\`\n${dl}\n\`\`\`) <${khoaMoi('tbl')}>`; S.chenKhoi(ngang ? `#landscape[\n${b}\n]` : b);
 };
 
 // ---------- ô soạn, trang xem, công thức ----------
 const LENH = [
-  ['fig', 'hình', '#fig("${tên file}", [${chú thích}])${}'], ['figs', 'nhiều hình cạnh nhau', '#figs(("${tên file}", [${chú thích}]), ("${tên file}", [${chú thích}]), [${chú thích}])${}'], ['tbl', 'bảng', '#tbl([${chú thích}], ```\n${Thông số | TT | SS}\n${Giá trị | 1 | 2}\n```)${}'], ['note', 'khung nhấn ý', '#note[${}]'], ['status', 'kết luận nổi bật, tự đổi màu', '#status("${GO}")[${}]'], ['abstract', 'tóm tắt đầu bài', '#abstract[${}]'], ['keywords', 'từ khoá', '#keywords[${}]'],
+  ['fig', 'hình', '#fig("${tên file}", [${chú thích}])${}'], ['figs', 'nhiều hình cạnh nhau', '#figs(("${tên file}", [${chú thích}]), ("${tên file}", [${chú thích}]), [${chú thích}])${}'], ['tbl', 'bảng', '#tbl([${chú thích}], ```\n${Thông số | TT | SS}\n${Giá trị | 1 | 2}\n```)${}'], ['landscape', 'trang ngang', '#landscape[\n${}\n]'], ['note', 'khung nhấn ý', '#note[${}]'], ['status', 'kết luận nổi bật, tự đổi màu', '#status("${GO}")[${}]'], ['abstract', 'tóm tắt đầu bài', '#abstract[${}]'], ['keywords', 'từ khoá', '#keywords[${}]'],
   ['link', 'liên kết', '#link("${https://}")[${tên}]'], ['pagebreak', 'sang trang', '#pagebreak()'], ['footnote', 'chú thích chân trang', '#footnote[${}]'],
 ];
 const X = taoXem($('#xem'), {
@@ -189,7 +206,13 @@ const S = taoSoan($('#soan'), {
   muc: () => [...nhan(D.text), ...D.refs.map(r => ({ khoa: r.key, loai: 'tài liệu', ten: TL.tenRef(r) }))],
   dan(e) {
     const s = e.clipboardData.getData('text/plain'), f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')), truoc = S.lay().slice(0, S.vi());
-    if (/\t/.test(s) && (truoc.split('```').length % 2)) { e.preventDefault(); moBang(s.trimEnd()); return true; }
+    const o = quet(S.lay()).find(d => S.vi() > d.tu && S.vi() < d.den); // trong công thức, mã, dữ liệu của bảng: dán nguyên chữ
+    if (!o || o.kieu === 'chu') {
+      const w = tuWord(e.clipboardData.getData('text/html'), { tenBang: CT[D.meta.lang], khoa: i => khoaMoi('tbl', String(i)) });
+      if (w?.bang) { e.preventDefault(); moBang(w.bang); return true; }
+      if (w) { e.preventDefault(); S.chen(w.text); if (w.boHinh) bao(`Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại`); return true; }
+      if (laBangDan(oNhieuDong(s.replace(/\r/g, '')))) { e.preventDefault(); moBang(s.replace(/\n+$/, '')); return true; }
+    }
     if (/^https?:\/\/\S+$/.test(s.trim()) && !/["(]$/.test(truoc)) {
       e.preventDefault(); const u = s.trim(), ten = tenTuLink(u) || (D.meta.lang === 'ja' ? 'リンク' : 'link');
       S.chen(`#link("${u.replace(/"/g, '%22')}")[${thoatChu(ten)}]`); return true;
@@ -222,6 +245,7 @@ function keoTheo() {
   // chỗ được so đi từ mép trên tới mép dưới khung theo mức cuộn, nên hai bên cùng tới đầu và cùng tới cuối
   b.scrollTop = noiSuy(moc, a.scrollTop * a.scrollHeight / du) * (b.scrollHeight - b.clientHeight) / b.scrollHeight;
 }
+for (const o of ['#ds-muc', '#loi']) $(o).addEventListener('click', () => { benKeo = KEO[0]; }, true); // bấm mục lục hay dòng lỗi: ô soạn nhảy, trang xem theo
 for (const k of KEO) {
   for (const s of ['wheel', 'pointerdown', 'touchstart', 'keydown']) k.addEventListener(s, () => { benKeo = k; }, { passive: true, capture: true });
   k.addEventListener('scroll', () => { if (benKeo !== k) return; cancelAnimationFrame(khungKeo); khungKeo = requestAnimationFrame(keoTheo); });
@@ -239,7 +263,7 @@ function moCT() {
 
 // ---------- nút, phím, kéo thả ----------
 const LAM = {
-  muc: () => S.chenKhoi('= '), hinh: () => { if (!Object.keys(D.images).length) $('#tep-hinh').click(); else if (B.tab() !== 'hinh') B.moTab('hinh'); }, bang: () => moBang(), ct: moCT, tc: () => { S.chen('@'); S.goi(); },
+  muc: () => S.chenKhoi('= '), hinh: () => { if (!Object.keys(D.images).length) $('#tep-hinh').click(); else if (B.tab() !== 'hinh') B.moTab('hinh'); }, bang: () => moBang('', bangTai(S.lay(), S.vi())), ct: moCT, tc: () => { S.chen('@'); S.goi(); },
   link: () => { const a = '#link("'; S.chen(`${a}https://")[${D.meta.lang === 'ja' ? 'リンク' : 'link'}]`, null, [a.length, a.length + 8]); }, dam: () => S.boc('*', '*'), nghieng: () => S.boc('_', '_'), yt: () => S.chenKhoi('#note[]', null, [6, 6]),
 };
 $('#cu').onmousedown = e => e.preventDefault(); $('#cu').onclick = e => { const b = e.target.closest('button'); if (b) LAM[b.dataset.l](); };

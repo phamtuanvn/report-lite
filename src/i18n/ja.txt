@@ -221,6 +221,12 @@ Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ 選んだ�
 'Phase noise' ⇒ '位相雑音'
 regexp: 'regex' ⇒ regexp: '正規表現'
 'Ngày xem' ⇒ '参照日'
+'trang ngang' ⇒ '横向きのページ'
+'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$' ⇒ 'この $ に対応する閉じの $ がありません。$ をそのまま印刷するには \\$ と入力します'
+'Đổi thành \\$' ⇒ '\\$ に変更'
+`Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `表 ${i} は列が多すぎて文字が重なっています。表の中にカーソルを置いて「表」を押し、横向きのページを選ぶか、列を減らしてください`
+`Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `図または数式 ${w.boHinh} 件は貼り付けられませんでした。図はファイルをドロップし、数式は入力し直してください`
+'Thay bảng' ⇒ '表を更新'
 
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
@@ -300,7 +306,6 @@ In nghiêng (Ctrl+I) ⇒ 斜体 (Ctrl+I)
 Hình lên đầu hoặc cuối trang, chữ lấp vào chỗ trống ⇒ 図をページの上か下に置き、空いた所を本文で埋めます
 Chèn kiểu hình trôi, đỡ khoảng trắng ⇒ 挿入時に図をページの上下へ配置（余白を減らす）
 Chèn hình ⇒ 図を挿入
-Chèn bảng, dán được từ Excel ⇒ 表を挿入（Excel から貼り付け可）
 Công thức (Ctrl+M) ⇒ 数式 (Ctrl+M)
 Nhắc tới hình, bảng, công thức, tài liệu (@) ⇒ 図、表、数式、文献を参照 (@)
 Chèn link ⇒ リンクを挿入
@@ -395,3 +400,7 @@ Thư mục Typst (.zip) ⇒ Typst フォルダー (.zip)
 Để dựng lại bằng Typst thường, không cần tool này ⇒ このツールなしで、通常の Typst から PDF を作るためのファイル一式
 <span id="nh-link">Link ⇒ リンク
 <label data-k="url">Link ⇒ リンク（URL）
+Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì sửa bảng đó ⇒ 表を挿入（Excel から貼り付け可）。カーソルが表の中にあるときは、その表を編集
+Tiêu đề hai dòng ⇒ 見出しを 2 行にする
+Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ 1 行目の空のセルは左のセルと、2 行目の空のセルは上のセルと結合されます
+Đặt trên trang ngang ⇒ 横向きのページに置く

@@ -32,19 +32,25 @@ This is not Markdown. Do not use `#` for headings, `**` for bold, `|---|` lines 
 | `@sec-method` | Reference, printed as "Section 2", "Fig. 1", "Table 1", "(1)" or "[1]". Do not type the word "Fig." before it |
 | `#fig("file.svg", [Caption]) <fig-name>` | Figure. Options: `w: 60%`, `float: true`, `wide: true` (both columns) |
 | `#figs(("a.svg", [Text A]), ("b.svg", [Text B]), [Caption]) <fig-name>` | Figures side by side, marked (a), (b) automatically. Refer to one as `@fig-name (a)`. Options: `cols: 2`, `w: 80%`, `float: true`, `wide: true` |
+| `#landscape[...]` | Puts a wide table or figure on its own landscape page |
 | `#note[*Key point:* ...]` | Highlight box |
 | `#status("GO")[Reason]` | Verdict box: GO, PASS, NO-GO, FAIL, Conditional, TBD |
 | `#link("https://...")[text]` | Link |
 | `#footnote[...]` | Footnote |
 | `// text` | Comment, not printed |
 
-Table: one row per line, columns separated by `|`, first row is the header, no separator line. For a line break inside a cell write `<br>`.
+Table: one row per line, columns separated by `|`, first row is the header, no separator line. For a line break inside a cell write `<br>`. Options after the data: `cols: (1fr, auto, auto)` for column widths, `header: 2` for a two-row header, where an empty cell in the first row joins the cell on its left and an empty cell in the second row joins the cell above:
 
 ```
 #tbl([Caption], ```
 Item | TT | SS | FF
 Gain (dB) | 74.3 | 71.0 | 76.2
 ```) <tbl-gain>
+#tbl([Caption], header: 2, ```
+Item | Spec | | | Unit
+ | Min | Typ | Max |
+Gain | 70 | 74 | | dB
+```) <tbl-spec>
 ```
 
 In normal text, write a backslash before `#`, `$`, `@`, `*`, `_` and `<` when you mean the character itself.

@@ -222,6 +222,12 @@ Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ That folder
 'Phase noise' ⇒ 'Phase noise'
 regexp: 'regex' ⇒ regexp: 'regex'
 'Ngày xem' ⇒ 'Accessed'
+'trang ngang' ⇒ 'landscape page'
+'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$' ⇒ 'This $ has no closing $. To print a dollar sign, type \\$'
+'Đổi thành \\$' ⇒ 'Change to \\$'
+`Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `Table ${i} has too many columns, so text overlaps. Put the cursor in the table, press Table and choose a landscape page, or remove columns`
+`Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `${w.boHinh} figures or equations could not be pasted. Drop the figure files in, and retype the equations`
+'Thay bảng' ⇒ 'Update table'
 
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
@@ -301,7 +307,6 @@ In nghiêng (Ctrl+I) ⇒ Italic (Ctrl+I)
 Hình lên đầu hoặc cuối trang, chữ lấp vào chỗ trống ⇒ The figure goes to the top or bottom of a page and text fills the space
 Chèn kiểu hình trôi, đỡ khoảng trắng ⇒ Insert as floating figures, less empty space
 Chèn hình ⇒ Insert a figure
-Chèn bảng, dán được từ Excel ⇒ Insert a table, or paste one from Excel
 Công thức (Ctrl+M) ⇒ Equation (Ctrl+M)
 Nhắc tới hình, bảng, công thức, tài liệu (@) ⇒ Refer to a figure, table, equation or document (@)
 Chèn link ⇒ Insert a link
@@ -396,3 +401,7 @@ Thư mục Typst (.zip) ⇒ Typst folder (.zip)
 Để dựng lại bằng Typst thường, không cần tool này ⇒ To rebuild with plain Typst, without this tool
 <span id="nh-link">Link ⇒ Link
 <label data-k="url">Link ⇒ Link
+Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì sửa bảng đó ⇒ Insert a table, or paste one from Excel. With the cursor in a table, edit that table
+Tiêu đề hai dòng ⇒ Two-row header
+Ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên ⇒ An empty cell in the first row joins the cell on its left, one in the second row joins the cell above
+Đặt trên trang ngang ⇒ Put on a landscape page

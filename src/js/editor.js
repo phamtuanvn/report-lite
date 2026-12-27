@@ -9,6 +9,7 @@ import { search, searchKeymap } from '@codemirror/search';
 import { tags as t } from '@lezer/highlight';
 import { KY, MAU } from './symbols.js';
 import { quet } from './scan.js';
+import { raKhoi } from './table.js';
 import { kyHieuDaDung, trongLenh, dongChen, khongDau, TUY_CHON, KET_LUAN } from './suggest.js';
 
 const ngon = StreamLanguage.define({
@@ -122,7 +123,7 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro }) {
       const r = v.state.selection.main; const from = vi ?? r.from, to = vi ?? r.to; v.dispatch({ changes: { from, to, insert: s }, selection: chon ? { anchor: from + chon[0], head: from + chon[1] } : { anchor: from + s.length }, scrollIntoView: true, userEvent: 'input' }); v.focus();
     },
     chenKhoi(s, vi = null, chon = null) { // đứng riêng một dòng
-      const p = vi ?? v.state.selection.main.head, l = v.state.doc.lineAt(p); const trong = !l.text.trim(); const at = trong ? l.from : l.to;
+      const p = raKhoi(v.state.doc.toString(), vi ?? v.state.selection.main.head), l = v.state.doc.lineAt(p); const trong = !l.text.trim(); const at = trong ? l.from : l.to;
       const truoc = trong ? (l.number > 1 && v.state.doc.line(l.number - 1).text.trim() ? '\n' : '') : '\n\n'; const sau = l.number < v.state.doc.lines && v.state.doc.line(l.number + 1).text.trim() ? '\n' : '';
       this.chen(truoc + s + sau, at, chon ? chon.map(x => x + truoc.length) : [truoc.length + s.length, truoc.length + s.length]);
     },

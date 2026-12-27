@@ -1,5 +1,5 @@
 // Mô hình tài liệu và phần sinh main.typ
-import { chuanBi, congThucRieng, demChu, nhan, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js';
+import { chuanBi, congThucRieng, demChu, nhan, quet, trichDan } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js';
 export const MAC = globalThis.document?.documentElement.lang || 'vi'; // report mới theo ngôn ngữ giao diện
 export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '' });
@@ -63,7 +63,7 @@ export function docBib(s) {
 export const vietBib = r => `@${r.loai || 'misc'}{${r.key},\n${Object.entries(r.f).map(([k, v]) => `  ${k} = {${v}},\n`).join('')}}`;
 // $\Delta\Sigma$, $\mu$W… trong tên paper: đổi sang ký tự. Công thức phức tạp hơn thì để nguyên
 const KY_BIB = { mu: 'µ', Omega: 'Ω', omega: 'ω', Delta: 'Δ', delta: 'δ', Sigma: 'Σ', sigma: 'σ', alpha: 'α', beta: 'β', gamma: 'γ', lambda: 'λ', pi: 'π', phi: 'φ', eta: 'η', times: '×', pm: '±', circ: '°', sim: '~', cdot: '·', leq: '≤', le: '≤', geq: '≥', ge: '≥', lt: '<', gt: '>', approx: '≈', rightarrow: '→', to: '→' };
-const kyBib = s => s.replace(/\\text(less|greater)(?:\{\}|\s+|(?![A-Za-z]))/g, (_, x) => x === 'less' ? '<' : '>').replace(/\$([^$]*)\$/g, (m, x) => { const y = x.replace(/\^\{?\\circ\}?/g, '°').replace(/\\(?:math(?:rm|bf|it)|text)\s*/g, '').replace(/\\([A-Za-z]+)\s*/g, (m, n) => KY_BIB[n] ?? m); return /[\\^_]/.test(y) ? m : y; });
+const kyBib = s => s.replace(/\\url\s*\{([^{}]*)\}|\\href\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, (_, u, t) => t ?? u.replace(/\\([_%&#~])/g, '$1')).replace(/\\text(less|greater)(?:\{\}|\s+|(?![A-Za-z]))/g, (_, x) => x === 'less' ? '<' : '>').replace(/\$([^$]*)\$/g, (m, x) => { const y = x.replace(/\^\{?\\circ\}?/g, '°').replace(/\\(?:math(?:rm|bf|it)|text)\s*/g, '').replace(/\\([A-Za-z]+)\s*/g, (m, n) => KY_BIB[n] ?? m); return /[\\^_]/.test(y) ? m : y; });
 const tron = s => kyBib(s || '').replace(/[{}]/g, '').replace(/\\([&%_#$])/g, '$1');
 export const tenRef = r => r.type === 'bib' ? tron(r.f.title) : r.title;
 // Bộ dựng danh mục đọc từng trường như mã Typst: các ký tự này gửi đi bằng mã riêng U+E011…, tới bib-tex.typ mới đổi lại thành ký tự thường
@@ -107,6 +107,15 @@ export function congThucTran(dich, text) {
   const m = /^rl-tran:(\d+):([\d,]+)$/.exec(dich || ''); if (!m) return [];
   const ds = congThucRieng(text), khop = ds.length === +m[1]; // số lượng lệch (công thức do lệnh khác sinh ra) thì chỉ nói số in trong trang
   return m[2].split(',').map(i => ({ tu: khop ? ds[i - 1].tu : null, den: khop ? ds[i - 1].den : null, loi: `Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng`, goc: `equation (${i}) is wider than the column: break it into lines with \\`, muc: 'warning', sua: null, noi: '' }));
+}
+// Dấu $ mở mà quên đóng: Typst ghép nó với dấu $ của công thức sau, nên báo lỗi ở rất xa. Công thức không bao giờ có dòng trống ở giữa, nên cái đầu tiên như thế là chỗ sai
+export function dollarLac(text) {
+  const d = quet(text).find(d => { if (d.kieu !== 'toan') return false; const t = text.slice(d.tu, d.den); return /\n[ \t]*\n/.test(t) || t.length < 2 || !t.endsWith('$'); }); return d ? { tu: d.tu, den: d.tu + 1, loi: 'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$', goc: 'unclosed $: close the equation, or write \\$ for a dollar sign', muc: 'error', sua: { ten: 'Đổi thành \\$', thay: '\\$' }, noi: '' } : null;
+}
+// Địa chỉ rl-bang:<thứ tự bảng> do tbl trong template.typ đặt, khi đã thu nhỏ hết mức mà cột vẫn hẹp hơn chữ
+export function bangTran(dich, text) {
+  const so = dich.map(x => /^rl-bang:(\d+)$/.exec(x || '')?.[1]).filter(Boolean), ds = quet(text).filter(d => d.kieu === 'chu').flatMap(d => [...text.slice(d.tu, d.den).matchAll(/#(?:tbl|hyo)\(/g)].map(m => d.tu + m.index));
+  return [...new Set(so)].map(i => { const tu = ds[i - 1] ?? null; return { tu, den: tu == null ? null : tu + 4, loi: `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột`, goc: `table ${i} is too wide for the page: put it in #landscape[...] or remove columns`, muc: 'warning', sua: null, noi: '' }; });
 }
 // Lỗi của Typst → vị trí trong bài + lời giải thích tiếng Việt
 export function dichLoi(x, g) {

@@ -40,8 +40,8 @@ Mỗi file trong `src/js` thuộc một tầng và chỉ import file **cùng t�
 
 | Tầng | File | Được làm | Không được làm |
 |---|---|---|---|
-| 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `pages` `photo` `suggest` `sync` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
-| 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
+| 1. Thuần | `scan` `fileformat` `latex` `symbols` `model` `ai` `pages` `photo` `suggest` `sync` `table` `zip` | Tính từ đầu vào ra kết quả. Chạy được trong Node | Đụng trang, kho lưu, bài đang mở |
+| 2. Công cụ | `dom` `svg` `figures` `engine` `worker` `drafts` `templates` `sidecar` `lastdir` `combo` `editor` `equation` `preview` `wordpaste` | Dùng trình duyệt: worker, IndexedDB, canvas, dựng phần tử | Đọc `D`. Cần gì thì nhận qua tham số |
 | 3. Bài đang mở | `doc` `references` `panels` `aitab` `newreport` `main` | Đọc và sửa `D`, nối các phần lại | |
 
 Tại sao: tầng 1 là phần khó viết đúng (quét nguồn, đổi LaTeX, sinh mã Typst, dịch lỗi). Tách khỏi giao diện thì thử được bằng `node tests/regression.mjs pure`, không cần dựng và không cần Chrome.

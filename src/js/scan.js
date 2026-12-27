@@ -31,6 +31,13 @@ export function quet(s) {
   i = n; day('chu', d, n); return ra;
 }
 
+// het(i): i là chỗ mở ngoặc ( hoặc [, trả chỗ ngay sau ngoặc đóng của nó. laChu(i): đoạn của quet chứa vị trí i
+export function taoHetNgoac(s, doan) {
+  const laChu = i => { let a = 0, b = doan.length - 1; while (a <= b) { const m = a + b >> 1, d = doan[m]; if (i < d.tu) b = m - 1; else if (i >= d.den) a = m + 1; else return d; } };
+  const het = i => { const mo = s[i++]; while (i < s.length) { const d = laChu(i); if (d?.kieu !== 'chu') { i = d ? d.den : i + 1; continue; } const c = s[i]; if (c === '\\') i += 2; else if (c === '[' || c === '(' && mo === '(') i = het(i); else if (c === (mo === '(' ? ')' : ']')) return i + 1; else i++; } return i; };
+  return { laChu, het };
+}
+
 export const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー々〆、。，．・：；？！（）「」『』【】［］〔〕〜';
 const HY_LAP = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega'.split(' ');
 const BIET = new Set([...HY_LAP, ...HY_LAP.map(x => x[0].toUpperCase() + x.slice(1)), 'infinity', 'oo', 'ell', 'hat', 'bar', 'dot', 'tilde', 'arrow', 'overline', 'upright', 'bold', 'italic', 'frac', 'abs', 'sqrt', 'plus', 'minus', 'times', 'star', 'parallel', 'perp', 'tack', 'compose', 'dagger', 'prime', 'emptyset', 'thin', 'med', 'thick', 'quad', 'diff', 'partial', 'nabla', 'cal', 'bb', 'sans', 'mono', 'script', 'display', 'inline', 'text', 'op', 'limits', 'scripts', 'attach', 'vec', 'mat', 'binom', 'floor', 'ceil', 'round', 'norm', 'lr', 'NN', 'ZZ', 'RR', 'CC', 'QQ']);
@@ -62,13 +69,25 @@ export const thoatChu = s => s.replace(/[\\*_$#@<>`[\]~]/g, '\\$&').replace(/(?<
 export const congThucRieng = s => quet(s).filter(d => d.kieu === 'toan' && d.den - d.tu > 3 && /^\$\s[\s\S]*\s\$$/.test(s.slice(d.tu, d.den)));
 export const coHinh = s => quet(s).some(d => d.kieu === 'chu' && /[#＃](?:figs?|tbl|zu|hyo)\(/.test(s.slice(d.tu, d.den)));
 
+// Ký tự ~ @ < ở chỗ i là chữ người viết muốn in ra (1.6 ~ 3.6 V, S01~S30, @125°C, a@b.com, <5 mV), hay là cú pháp Typst (Hình~1, @fig-a, <nhãn>)
+const DON_VI = '(?:[pnµμumkKMGT]?(?:Vrms|Vpp|Hz|bit|Pa|V|A|W|F|H|Ω|s|m|K|C|B|J|N|g)|°[CFK]?|℃|%|dB\\w*|ppm)(?![\\p{L}\\d_])', LA_SO = new RegExp(`^[-+]?\\d+(?:[.,]\\d+)*(?:${DON_VI}|(?![\\p{L}\\d_-]|[.,:]\\d))`, 'u');
+export const LA_DON_VI = new RegExp('^' + DON_VI, 'u');
+const TU_SO = /(?:\p{L}\.|(?:^|[^\p{L}])(?:figs?|eqs?|tables?|tab|sections?|sec|refs?|chapter|hinh|bang|muc|cong thuc|chuong|phan|phu luc|trang))$/iu; // chữ hay đứng trước một số, nối bằng ~ như LaTeX. So với chữ đã bỏ dấu
+function laChuThuong(s, i, khoa) {
+  const truoc = s.slice(Math.max(0, i - 200), i), sau = s.slice(i + 1, i + 100); if (/https?:\/\/[^\s"\])]*$/.test(truoc)) return false;
+  const ten = /^[\p{L}\d_\-.:]*/u.exec(sau)[0];
+  if (s[i] === '<') return !!ten && !/^[-.:]/.test(ten) && sau[ten.length] !== '>' && !/^br\s*\/?>/i.test(sau);
+  if (s[i] === '@') { if (khoa.some(k => sau.startsWith(k) && !noiTiep.test(sau.slice(k.length).replace(/^[.:]+(?![\p{L}\d_-])/u, '')))) return false; return LA_SO.test(sau) || /[\w.+-]$/.test(truoc) && /^[\w-]+(?:\.[\w-]+)+/.test(sau); }
+  if (!/\S$/.test(truoc) || !/^\S/.test(sau)) return true; if (/\[$/.test(truoc) && sau[0] === ']') return false;
+  return !(TU_SO.test(truoc.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) || sau[0] === '@' || sau[0] === '$' && /\p{L}$/u.test(truoc) || /[\d$]$/.test(truoc) && LA_DON_VI.test(sau));
+}
 const MOC = '[①-⑳❶-❿※]|[（(][\\d０-９]{1,2}[)）](?=[ \\t　]*[\\p{Script=Han}\\p{Script=Katakana}])', DAU_DONG = new RegExp(`^(?:・|${MOC})`, 'u'), DAU_DOAN = new RegExp(`(?<=^|\\n)([ \\t]*)(?:(・)[ \\t　]*|(　)(?=[^\\s　])|(?=${MOC}))`, 'gu'); // (1)に示す, (1) is…: chữ xuống dòng giữa câu, không phải mục
 // Sửa ngầm những chỗ hay vấp trước khi đưa cho Typst. Trả { text, ve(offset) -> offset nguồn }.
 export function chuanBi(s, khoa = []) {
   // Ký hiệu full-width do IME: đổi 1:1 nên không lệch vị trí
   const goc = s;
   s = s.replace(/＠(?=[\p{L}\d_])/gu, (m, o) => khoa.some(k => goc.startsWith(k, o + 1)) ? '@' : m)
-    .replace(/＃(?=(?:figs?|tbl|note|status|abstract|keywords|zu|hyo|youten|link|pagebreak|footnote)\b)/g, '#').replace(/^＝+(?=[ 　])/gm, m => '='.repeat(m.length)).replace(/^(=+)　/gm, '$1 ')
+    .replace(/＃(?=(?:figs?|tbl|note|status|abstract|keywords|zu|hyo|youten|link|pagebreak|footnote|landscape)\b)/g, '#').replace(/^＝+(?=[ 　])/gm, m => '='.repeat(m.length)).replace(/^(=+)　/gm, '$1 ')
     .replace(/(?<![\p{L}\p{N}＊])＊(?=\p{L})([^＊\n|｜$]*[\p{L}\p{N}])＊(?!＊)/gu, '*$1*'); // ＊đậm＊. 電圧＊電流＊時間 là phép nhân, ＊1 và 氏名＊ là dấu ghi chú
   const sua = []; // [vị trí, số ký tự bỏ, chuỗi thêm]
   const laCJK = new RegExp(`[${CJK}]`, 'u');
@@ -79,11 +98,11 @@ export function chuanBi(s, khoa = []) {
       else if (m[2]) sua.push([tu + m.index + 2, 0, ' ']);
     }
   };
-  // Chữ mà Typst nuốt mất không báo: ~5 (dấu xấp xỉ), C:\a\b và \\may\thu-muc (đường dẫn), file://… (thành chú thích)
+  // Chữ mà Typst nuốt mất hoặc hiểu là lệnh: ~ @ < (xem laChuThuong), C:\a\b và \\may\thu-muc (đường dẫn), file://… (thành chú thích)
   const suaChu = (t, tu) => {
     const het = []; for (const m of t.matchAll(/(?<![\p{L}\d])[A-Za-z]:\\(?!u\{)[\p{L}\d][^\s"|)\]]*|(?<![^\s(（「])\\\\[\p{L}\d][^\s"|)\]\\]*\\[^\s"|)\]]*/gu)) { if (/[^\\]\\\\/.test(m[0])) continue; sua.push([tu + m.index, m[0].length, thoatChu(m[0])]); het.push([m.index, m.index + m[0].length]); }
     const them = (i, x) => { if (!het.some(([a, b]) => i >= a && i < b)) sua.push([tu + i, 0, x]); };
-    for (const m of t.matchAll(/(?<![\p{Script=Latin}.\\~])~(?=\d)/gu)) them(m.index, '\\'); for (const m of t.matchAll(/(?<!https?):\/\//g)) them(m.index + 2, '\\'); for (const m of t.matchAll(/(?<!\\|https?:\/\/\S*)#(?=\d)/g)) them(m.index, '\\'); // #172: Typst đọc là mã, in ra 172
+    for (const m of t.matchAll(/(?<!\\)[~@<]/g)) if (laChuThuong(s, tu + m.index, khoa)) them(m.index, '\\'); for (const m of t.matchAll(/(?<!https?):\/\//g)) them(m.index + 2, '\\'); for (const m of t.matchAll(/(?<!\\|https?:\/\/\S*)#(?=\d)/g)) them(m.index, '\\'); // #172: Typst đọc là mã, in ra 172
     return i => het.some(([a, b]) => i >= a && i < b);
   };
   const suaKhoa = (t, tu) => { // @khoaに → @khoa[]に
@@ -124,8 +143,7 @@ export function chuanBi(s, khoa = []) {
     }
   }
   // #link("…")[x]; y: Typst coi ; ngay sau lệnh là dấu hết lệnh nên không in
-  const laChu = i => { let a = 0, b = doan.length - 1; while (a <= b) { const m = a + b >> 1, d = doan[m]; if (i < d.tu) b = m - 1; else if (i >= d.den) a = m + 1; else return d; } };
-  const hetNhom = i => { const mo = s[i++]; while (i < s.length) { const d = laChu(i); if (d?.kieu !== 'chu') { i = d ? d.den : i + 1; continue; } const c = s[i]; if (c === '\\') i += 2; else if (c === '[' || c === '(' && mo === '(') i = hetNhom(i); else if (c === (mo === '(' ? ')' : ']')) return i + 1; else i++; } return i; };
+  const { laChu, het: hetNhom } = taoHetNgoac(s, doan);
   if (/[)\]];/.test(s)) for (const m of s.matchAll(/(?<!\\)#[\p{L}_][\p{L}\d_-]*(?:\.[\p{L}_][\p{L}\d_-]*)*(?=[(\[])/gu)) { if (laChu(m.index)?.kieu !== 'chu') continue; let j = m.index + m[0].length; while (s[j] === '(' || s[j] === '[') j = hetNhom(j); if (s[j] === ';') sua.push([j, 0, '\\']); }
   sua.sort((a, b) => a[0] - b[0]);
   let out = '', p = 0; const moc = [];

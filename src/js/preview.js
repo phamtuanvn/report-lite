@@ -12,7 +12,7 @@ export function taoXem(khung, { nhay, mo, doiCo, doiTrang, boQua = () => false, 
     if (moi.length) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); t.innerHTML = moi.map(x => x[1]).join(''); for (const [id, h] of moi) { const el = t.firstElementChild; net.get(id)?.el.remove(); net.set(id, { h, el }); netSvg.firstElementChild.append(el); } }
     ds.forEach(({ ma, w, h, svg }, i) => {
       let t = trang[i]; if (!t) { t = trang[i] = { el: document.createElement('div') }; t.el.className = 'trang'; t.el.dataset.so = i + 1; t.el.t = t; to.append(t.el); gan.observe(t.el); }
-      if (svg == null) return; dauTien ??= i; t.ma = ma; t.cao = h; t.ngang = w; t.svg = svg; t.chu = null; rong = w;
+      if (svg == null) return; dauTien ??= i; t.ma = ma; t.cao = h; t.ngang = w; t.svg = svg; t.chu = null; if (!i) rong = w; /* theo trang đầu: trang ngang ở giữa không đổi cỡ xem */
       t.el.style.aspectRatio = `${w} / ${h}`; const cu = t.canvas; t.el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`; if (cu) t.el.prepend(cu); // hình cũ ở lại tới khi vẽ xong hình mới, để không nháy
       t.net = ''; if (t.gan) veNet(t);
     });

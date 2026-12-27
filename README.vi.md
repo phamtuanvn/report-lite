@@ -57,6 +57,8 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/js/latex.js` | LaTeX → Typst |
 | `src/js/svg.js` | Nhập SVG: nướng CSS, đổi font, bỏ script |
 | `src/js/sync.js` | Khớp chữ trên trang với chữ trong bài, để hai bên cuộn theo nhau |
+| `src/js/table.js` | Đọc và sửa lệnh `#tbl` đã có trong bài, đoán tiêu đề hai dòng, tìm chỗ chèn được một khối |
+| `src/js/wordpaste.js` | Đổi đoạn chép từ Word, Google Docs, LibreOffice sang cú pháp của bài |
 | `src/js/photo.js` | Ảnh PNG, JPG: nhận loại, bỏ thông tin kèm |
 | `src/js/model.js` | Mô hình tài liệu, sinh main.typ, dịch lỗi |
 | `src/js/worker.js` | Engine Typst chạy nền |
