@@ -181,7 +181,7 @@ for (const l of ['ja', 'en', 'vi']) {
     await cho(async () => { await p.locator('#moi-ds button').nth(i).click(); await p.waitForTimeout(80); if (await p.locator('#h-hoi[open]').count()) await p.click('#hoi-co'); });
     bang(`khung ${l} ${ten}`, await loi(), ''); bang('ngôn ngữ khung ' + ten, await p.evaluate(() => __rl.lay().meta.lang), /ISSCC/.test(ten) ? 'en' : l);
   }
-  bang('số khung ' + l, n, 18);
+  bang('số khung ' + l, n, 19);
 }
 
 // 2 cột kiểu IEEE, đủ 3 ngôn ngữ, hình và bảng chạy ngang, tham khảo kiểu IEEE

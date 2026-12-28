@@ -352,6 +352,13 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `The new photos take ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, which makes the report and PDF large.`
 'Thu nhỏ ảnh' ⇒ 'Shrink photos'
 `Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `Saved ${(bot / 1e6).toFixed(1)} MB. The original photo files on this computer are unchanged`
+'in danh sách tham khảo ở đây' ⇒ 'print the reference list here'
+'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' ⇒ 'This table has too many columns, so the text overlaps. Put the cursor in the table, press Table and choose a landscape page, or remove columns'
+`${mac.coChu} pt, mặc định` ⇒ `${mac.coChu} pt, default`
+`${mac.gian}, mặc định` ⇒ `${mac.gian}, default`
+`Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần` ⇒ `The heading “${ten}” already has a typed number, so the number prints twice`
+`Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `Table ${ds[0].bang}, row ${h} has more cells than the first row. If | is text inside a cell, type \\|`
+'hình nhỏ trong dòng hoặc trong ô bảng' ⇒ 'small picture in a line or a table cell'
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
 Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ On every save, regenerate a .files folder next to the report with text.txt and figs, for viewing without this tool
@@ -560,3 +567,18 @@ Số từ trong phần chữ, không tính bảng, công thức và mã. Tiếng
 Để nguyên ⇒ Keep as is
 Ô chỉ ghi Đạt, Không đạt, PASS, FAIL, 合格… sẽ có màu xanh, vàng, đỏ ⇒ Cells that only say PASS, FAIL, OK, TBD… turn green, yellow or red
 Tô màu kết quả ⇒ Colour the results
+Luận văn, đồ án tốt nghiệp ⇒ Thesis
+Luận văn ⇒ Thesis
+Tên trường ⇒ University
+Mã số sinh viên ⇒ Student ID
+Người hướng dẫn ⇒ Advisor
+Logo trên bìa ⇒ Logo on the cover
+Danh mục hình và bảng sau mục lục ⇒ Lists of figures and tables after the contents
+Lề trang, tính bằng cm. Mỗi trường quy định một khác, hãy xem lại quy định của trường bạn. ⇒ Page margins in cm. Rules differ between universities, so check yours.
+Trên ⇒ Top
+Dưới ⇒ Bottom
+Giãn dòng ⇒ Line spacing
+Kiểu trích dẫn ⇒ Citation style
+Theo bố cục ⇒ Match the layout
+APA 7 (Nguyễn, 2024) ⇒ APA 7 (Smith, 2024)
+Số nhỏ phía trên ¹⁾ ⇒ Superscript ¹⁾

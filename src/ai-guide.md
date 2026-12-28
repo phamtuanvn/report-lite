@@ -37,6 +37,8 @@ This is not Markdown. Do not use `#` for headings, `**` for bold, `|---|` lines 
 | `#warning[...]` | Warning box |
 | `#code([Caption], ```c ... ```) <code-name>` | Source code with a caption and number |
 | `#appendix` alone on a line | Sections after it become Appendix A, B |
+| `#img("file.svg")` | Small picture inside a line or a table cell. Options: `h: 15mm`, `w: 30mm` |
+| `#references` alone on a line | Prints the reference list here instead of at the end |
 | `#unnumbered[Title]`, `#nonum[$ x = y $]` | Section, equation without a number |
 | `#status("GO")[Reason]` | Verdict box: GO, PASS, NO-GO, FAIL, Conditional, TBD |
 | `#link("https://...")[text]` | Link |

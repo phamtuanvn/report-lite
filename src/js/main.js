@@ -44,7 +44,7 @@ async function dungMot(gui) {
   hongBai = !k.duoc; $('#xem').classList.toggle('cu', hongBai); $('#b-dung').classList.remove('cho'); canVe = !k.ve;
   if (k.duoc && !k.ve) tt('');
   else if (k.duoc) {
-    const v = X.ve(k.ve), dich = $$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')), thieu = thieuTrongBai(dich, chu, g.khoa), tran = [...thieu, ...TL.congThucTran(dich.find(h => h?.startsWith('rl-tran:')), chu), ...TL.bangTran(dich, chu), ...TL.fontThieu(bai.meta).map(f => ({ tu: null, den: null, loi: `Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin`, goc: `font not found: ${f}`, muc: 'warning', sua: null, noi: '' }))]; hongBai = !!thieu.length; if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
+    const v = X.ve(k.ve), dich = $$('#xem a').map(a => a.getAttribute('href') || a.getAttribute('xlink:href')), thieu = thieuTrongBai(dich, chu, g.khoa), tran = [...thieu, ...TL.congThucTran(dich.find(h => h?.startsWith('rl-tran:')), chu, bai.meta.kieu === 'luan'), ...TL.bangTran(dich, chu, bai.meta.kieu === 'luan'), ...TL.fontThieu(bai.meta).map(f => ({ tu: null, den: null, loi: `Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin`, goc: `font not found: ${f}`, muc: 'warning', sua: null, noi: '' }))]; hongBai = !!thieu.length; if (tran.length) { for (const x of tran) if (x.tu != null) { x.chu = chu.slice(x.tu, x.den); thayDoi.forEach(c => doiCho(x, c)); } hienLoi([...loi, ...tran]); } if (v.dauTien != null && !lanDau) X.toiTrang(v.dauTien); lanDau = false;
     tt(g.soChu != null ? `Khoảng ${g.soChu.toLocaleString('en')} / ${g.soChuMax.toLocaleString('en')} ký tự` : thieu.length ? `${thieu.length} lỗi` : ''); $('#so-tu').textContent = g.soChu != null ? '' : `${demTu(chu).toLocaleString('en')} từ`; $('#so-trang').title = `dựng ${Math.round(k.ms)} ms`;
   } else tt(`${loi.length} lỗi`);
   window.__rl.lan = (window.__rl.lan || 0) + 1; return k;
@@ -64,7 +64,7 @@ function hienLoi(ds) {
 }
 async function veThu(s) {
   try { await E.cho(); } catch (e) { return { loi: e.message }; }
-  const k = await E.goi({ viec: 'thu', duong: '/trial.typ', main: `#set page(width: auto, height: auto, margin: 6pt)\n#set text(16pt, font: ("Tinos", "BIZ UDMincho"))\n#show math.equation: set text(font: ("TeX Gyre Termes Math", "BIZ UDMincho"))\n${s}` });
+  const k = await E.goi({ viec: 'thu', duong: '/trial.typ', main: `#import "/links.typ": boxed\n#set page(width: auto, height: auto, margin: 6pt)\n#set text(16pt, font: ("Tinos", "BIZ UDMincho"))\n#show math.equation: set text(font: ("TeX Gyre Termes Math", "BIZ UDMincho"))\n${s}` });
   if (k.svg) return { svg: k.svg.replace(/<script[\s\S]*?<\/script>/g, '').replace(/ on[a-z]+="[^"]*"/g, '') };
   return { loi: k.loi?.length ? TL.dichLoi(k.loi[0], TL.sinh({ ...D, text: '' })).loi : 'Công thức chưa đúng' };
 }
@@ -225,7 +225,7 @@ $('#bg-xong').onclick = () => {
 // ---------- ô soạn, trang xem, công thức ----------
 const LENH = [
   ['fig', 'hình', '#fig("${tên file}", [${chú thích}])${}'], ['figs', 'nhiều hình cạnh nhau', '#figs(("${tên file}", [${chú thích}]), ("${tên file}", [${chú thích}]), [${chú thích}])${}'], ['tbl', 'bảng', '#tbl([${chú thích}], ```\n${Thông số | TT | SS}\n${Giá trị | 1 | 2}\n```)${}'], ['landscape', 'trang ngang', '#landscape[\n${}\n]'], ['note', 'khung nhấn ý', '#note[${}]'], ['warning', 'khung cảnh báo', '#warning[${}]'], ['code', 'mã nguồn có tên và số', '#code([${chú thích}], ```\n${}\n```)'], ['status', 'kết luận nổi bật, tự đổi màu', '#status("${GO}")[${}]'], ['abstract', 'tóm tắt đầu bài', '#abstract[${}]'], ['keywords', 'từ khoá', '#keywords[${}]'],
-  ['link', 'liên kết', '#link("${https://}")[${tên}]'], ['pagebreak', 'sang trang', '#pagebreak()'], ['footnote', 'chú thích chân trang', '#footnote[${}]'], ['appendix', 'từ đây là phụ lục A, B…', '#appendix\n\n= ${}'], ['unnumbered', 'mục không đánh số', '#unnumbered[${}]'], ['nonum', 'công thức không đánh số', '#nonum[$ ${} $]'],
+  ['link', 'liên kết', '#link("${https://}")[${tên}]'], ['pagebreak', 'sang trang', '#pagebreak()'], ['footnote', 'chú thích chân trang', '#footnote[${}]'], ['img', 'hình nhỏ trong dòng hoặc trong ô bảng', '#img("${file}")'], ['references', 'in danh sách tham khảo ở đây', '#references'], ['appendix', 'từ đây là phụ lục A, B…', '#appendix\n\n= ${}'], ['unnumbered', 'mục không đánh số', '#unnumbered[${}]'], ['nonum', 'công thức không đánh số', '#nonum[$ ${} $]'],
 ];
 const X = taoXem($('#xem'), {
   day: () => cx.che === 'xem',

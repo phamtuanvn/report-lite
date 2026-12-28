@@ -21,10 +21,11 @@ A short example in English: [`rc-filter.en.pdf`](examples/rc-filter.en.pdf). All
 - Type on the left. The A4 page on the right matches the PDF. Figures, tables, equations, sections and references are numbered for you.
 - Drag SVG, PNG or JPG files into the report. Drop a file with the same name again to update the figure.
 - Type equations directly, build them in a visual editor, or paste LaTeX (Ctrl+M).
-- Cite BibTeX entries, web pages and internal documents (SharePoint links, network drives, report numbers).
+- Cite BibTeX entries, web pages and internal documents (SharePoint links, network drives, report numbers). Styles: IEEE, APA 7, superscript numbers.
 - Click New to start from a template: evaluation, design, feasibility study, failure analysis, design review, technical survey, 8D, meeting minutes, weekly report, trip report, memo, lab report, course project, homework or two-column paper. You can also save your own templates and share them as `.template.json` files.
 - Choose from six built-in font families, or add your own TTF, OTF or TTC files. Fonts you add stay in your browser and are not saved in the report file.
 - Write reports in English, Japanese or Vietnamese. Two-column English and Vietnamese reports follow the IEEE journal style, and Japanese ones follow the style of Japanese academic societies.
+- Write a thesis: cover page, roman numerals before the first chapter, lists of figures and tables, numbering by chapter (Figure 2.1), your own margins, font size and line spacing. Check your university's rules before you submit.
 - Prepare ISSCC manuscripts under the 2027 rules, with a page that checks the limits and an export of the two PDFs to submit. Always check the official rules before you submit.
 - Work with any AI chat: the AI tab writes a prompt that explains the syntax, then converts the Markdown or LaTeX answer you paste back. The app itself never calls an AI service.
 - Add an approval box, revision history, headers and footers, a diagonal stamp such as DRAFT, a watermark or a copyright line.

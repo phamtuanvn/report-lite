@@ -13,3 +13,4 @@
 #let nhac-thieu(it) = box(fill: rgb("#fdeaea"), outset: (y: 2pt), link("rl-nhac:" + str(it.target), text(fill: do-thieu, "@" + str(it.target))))
 #let hinh-thieu(file) = link("rl-hinh:" + file, block(width: 100%, height: 28mm, stroke: 1pt + do-thieu, fill: rgb("#fdeaea"), align(center + horizon, text(fill: do-thieu, file))))
 #let thieu-hinh(file) = co-hinh != none and file not in co-hinh
+#let boxed(body) = box(stroke: .5pt, inset: (x: .35em), outset: (y: .3em), $display(body)$) // \boxed của LaTeX. Đặt ở đây vì hộp công thức và phần thử ô bảng cũng gọi

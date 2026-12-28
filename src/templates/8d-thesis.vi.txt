@@ -1,0 +1,59 @@
+# Luận văn, đồ án tốt nghiệp
+# Bìa, trang i ii iii, mục lục, đánh số theo chương, phụ lục
+# on: toc, cover
+# Thesis
+# group: school
+#unnumbered[Lời cam đoan]
+
+// Bố cục, lề trang, tên trường, mã số sinh viên: sửa ở tab Thông tin. Xem lại quy định của trường bạn trước khi nộp.
+
+Tôi xin cam đoan đây là công trình của tôi, thực hiện dưới sự hướng dẫn của người hướng dẫn ghi ở trang bìa. Số liệu và kết quả trong bài là trung thực.
+
+#unnumbered[Lời cảm ơn]
+
+#unnumbered[Tóm tắt]
+
+// Một trang: bài toán, cách làm, kết quả chính kèm con số. Viết sau cùng.
+
+#unnumbered[Danh mục từ viết tắt]
+
+/ ADC: Bộ chuyển đổi tương tự sang số (Analog-to-Digital Converter)
+
+= Giới thiệu <ch-gioi-thieu>
+
+== Lý do chọn đề tài
+
+== Mục tiêu và phạm vi
+
+== Bố cục của bài
+
+// Nhắc tới chương khác bằng @ch-co-so, @ch-thiet-ke. Số chương tự đổi theo.
+
+= Cơ sở lý thuyết <ch-co-so>
+
+// Hình, bảng, công thức đánh số theo chương: Hình 2.1, Bảng 2.1, (2.1).
+
+= Thiết kế <ch-thiet-ke>
+
+== Yêu cầu
+
+#tbl([Yêu cầu của thiết kế], ```
+Yêu cầu | Mục tiêu | Lý do
+ |  |
+```) <tbl-yeu-cau>
+
+== Phương án
+
+= Kết quả và đánh giá <ch-ket-qua>
+
+= Kết luận <ch-ket-luan>
+
+== Đã làm được
+
+== Hạn chế và hướng phát triển
+
+// Danh sách tài liệu tham khảo tự in ở đây, trước phụ lục.
+
+#appendix
+
+= Số liệu đầy đủ

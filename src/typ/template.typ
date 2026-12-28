@@ -3,14 +3,14 @@
 #import bib-setting-tieice: *
 #import "ieee.typ": ieee-bib-file, ieee-list
 #import "isscc.typ": isscc, isscc-cuoi, tom-tat
-#import "links.typ": kieu-link, la-noi-bo, nhac-thieu, hinh-thieu, thieu-hinh
+#import "links.typ": boxed, kieu-link, la-noi-bo, nhac-thieu, hinh-thieu, thieu-hinh
 
 #let chu = (
-  ja: (hinh: "図", bang: "表", ma: "リスト", canh-bao: "警告", phu-luc: "付録", ct: "式", muc: n => numbering("1.1", ..n) + if n.len() == 1 { "章" } else { "節" },
+  ja: (hinh: "図", bang: "表", ma: "リスト", canh-bao: "警告", phu-luc: "付録", chuong: n => "第" + str(n) + "章", ds-hinh: "図目次", ds-bang: "表目次", sv: "氏名", mssv: "学籍番号", gvhd: "指導教員", ct: "式", muc: n => numbering("1.1", ..n) + if n.len() == 1 { "章" } else { "節" },
     duyet: "承認", kiem: "確認", lap: "作成", lichsu: "改訂履歴", cot: ("版", "日付", "内容", "担当"), noibo: "社内資料", link: "リンク", xem: "参照日", muc-luc: "目次", tltk: "参考文献", tomtat: "あらまし", tukhoa: "キーワード"),
-  en: (hinh: "Fig.", bang: "Table", ma: "Listing", canh-bao: "Warning", phu-luc: "Appendix ", ct: "Eq.", muc: n => "Section " + numbering("1.1", ..n),
+  en: (hinh: "Fig.", bang: "Table", ma: "Listing", canh-bao: "Warning", phu-luc: "Appendix ", chuong: n => "Chapter " + str(n), ds-hinh: "List of Figures", ds-bang: "List of Tables", sv: "Author", mssv: "Student ID", gvhd: "Advisor", ct: "Eq.", muc: n => "Section " + numbering("1.1", ..n),
     duyet: "Approved", kiem: "Checked", lap: "Prepared", lichsu: "Revision history", cot: ("Rev.", "Date", "Description", "By"), noibo: "internal document", link: "link", xem: "accessed", muc-luc: "Contents", tltk: "References", tomtat: "Abstract", tukhoa: "Index Terms"),
-  vi: (hinh: "Hình", bang: "Bảng", ma: "Mã", canh-bao: "Cảnh báo", phu-luc: "Phụ lục ", ct: "Công thức", muc: n => "Mục " + numbering("1.1", ..n),
+  vi: (hinh: "Hình", bang: "Bảng", ma: "Mã", canh-bao: "Cảnh báo", phu-luc: "Phụ lục ", chuong: n => "Chương " + str(n), ds-hinh: "Danh mục hình", ds-bang: "Danh mục bảng", sv: "Sinh viên thực hiện", mssv: "Mã số sinh viên", gvhd: "Giảng viên hướng dẫn", ct: "Công thức", muc: n => "Mục " + numbering("1.1", ..n),
     duyet: "Duyệt", kiem: "Kiểm tra", lap: "Lập", lichsu: "Lịch sử sửa đổi", cot: ("Bản", "Ngày", "Nội dung", "Người sửa"), noibo: "tài liệu nội bộ", link: "liên kết", xem: "xem ngày", muc-luc: "Mục lục", tltk: "Tài liệu tham khảo", tomtat: "Tóm tắt", tukhoa: "Từ khoá"),
 )
 #let cau-hinh = state("rl-cau-hinh", (lang: "ja", ngoai: false, noibo: (), hai: false, ieee: false, isscc: false))
@@ -29,14 +29,26 @@
 #let so-ieee = (..n) => { let n = n.pos(); if n.len() == 1 { numbering("I.", ..n) } else if n.len() == 2 { numbering("A.", n.last()) } else { numbering("1)", n.last()) } }
 #let xanh = rgb("#1d4ed8")
 // Số của phụ lục: "Phụ lục A", rồi A.1. Dòng #appendix trong bài được chuanBi (scan.js) đổi thành lệnh dùng hàm này cho các mục từ đó về sau
+#let phu-luc = state("rl-phu-luc", false)
+#let vao-phu-luc = { counter(heading).update(0); phu-luc.update(true) }
 #let so-phu-luc = (..n) => if n.pos().len() == 1 { context { chu.at(cau-hinh.get().lang).phu-luc; numbering("A", ..n) } } else { numbering("A.1", ..n) }
 
 // Một hàng đầu trang hoặc chân trang: 3 chuỗi trái, giữa, phải; {title} {no} {date} {page} {pages} {author} {dept} {conf} {rev} được thay bằng giá trị. Cần context
+// Luận văn: trang trước chương đầu đánh số i, ii, iii. <rl-vao-bai> do vao-bai đặt ở đầu chương đầu; bố cục khác không có nhãn này nên luôn là 1, 2, 3
+#let so-trang(loc) = { let v = query(<rl-vao-bai>); numbering(if v.len() > 0 and loc.page() < v.first().location().page() { "i" } else { "1" }, counter(page).at(loc).first()) }
+// Mục lục, danh mục hình, danh mục bảng. chuanBi chèn lệnh này trước chương đầu của luận văn
+#let vao-bai = context {
+  let c = cau-hinh.get(); if not c.at("luan", default: false) { return }
+  let t = chu.at(c.lang)
+  if c.muc-luc { outline(title: t.muc-luc, depth: 3, indent: 1em) }
+  if c.ds-hinh { for (k, ten) in ((image, t.ds-hinh), (table, t.ds-bang)) { if query(figure.where(kind: k)).len() > 0 { outline(title: ten, target: figure.where(kind: k)) } } }
+  pagebreak(weak: true); counter(page).update(1); [#metadata(none)<rl-vao-bai>]
+}
 #let dien(s, muc) = {
   let p = 0
   for m in s.matches(regex("\\{(\\w+)\\}")) {
     [#s.slice(p, m.start)]; let k = m.captures.first(); p = m.end
-    if k == "page" { counter(page).display("1") } else if k == "pages" { str(counter(page).final().first()) } else { [#muc.at(k, default: m.text)] }
+    if k == "page" { so-trang(here()) } else if k == "pages" { str(counter(page).final().first()) } else { [#muc.at(k, default: m.text)] }
   }
   [#s.slice(p)]
 }
@@ -78,7 +90,8 @@
   kieu: "mot",
   title: "", subtitle: "", author: "", dept: "", date: "", id: "", mat: "",
   lang: "ja", font-than: "times", font-muc: "arial", rieng: (:), co: "thuong", muc-luc: true, bia: false,
-  khung: false, duyet: "", kiem: "", lich-su: (), ngoai: false, nop: false, noibo: (), dau-trang: none, chan-trang: none, dau: (cheo: "", mau: "do", dam: "vua", chim: "", hinh: ""), ban-quyen: "", nam: "", soat: false, body,
+  khung: false, duyet: "", kiem: "", lich-su: (), ngoai: false, nop: false, noibo: (), dau-trang: none, chan-trang: none, dau: (cheo: "", mau: "do", dam: "vua", chim: "", hinh: ""), ban-quyen: "", nam: "", soat: false,
+  le: (25, 25, 25, 25), co-chu: 12, gian: 1.5, ds-hinh: false, truong: "", mssv: "", gvhd: "", logo: "", trich: "", khoa-apa: (), body, // chỉ cho kieu "luan". le: (trái, phải, trên, dưới) theo mm
 ) = {
   if kieu == "isscc" { return isscc(title: title, ngoai: ngoai, noibo: noibo, nop: nop, tren: lop-tren(dau, (title: title, no: id, date: date, author: "", dept: "", rev: "", conf: mat, year: nam)), duoi: lop-duoi(dau), soat: soat, [#par[*#title*]\[Placeholder for Author List\]\ \[Placeholder for Affiliations\]
 
@@ -86,7 +99,9 @@
   let t = chu.at(lang)
   let ja = lang == "ja"
   let hai = kieu == "hai"; let ieee = hai and not ja; let bia = bia and not hai
-  let to = kieu == "mot" and co == "to" // cỡ 13, giãn dòng 1.5 như luận văn và văn bản hành chính trong nước
+  let luan = kieu == "luan" // luận văn: chia chương, hình và công thức đánh số theo chương
+  let co-chu = co-chu * 1pt
+  let to = luan or kieu == "mot" and co == "to" // cỡ 13, giãn dòng 1.5 như luận văn và văn bản hành chính trong nước
   // Tiếng Nhật: dấu câu như “ ” … lấy từ font Nhật. Ngôn ngữ khác: font Latin trước, font Nhật chỉ cho chữ Nhật
   // du: font thay cho chữ Hy Lạp mà latin không có (Ω, Δ…), không thì chúng lấy từ font Nhật và rộng cả ô
   let ghep = (latin, du, nhat) => if ja { ((name: latin, covers: "latin-in-cjk"), nhat, latin, du) } else { (latin, du, nhat) }
@@ -105,29 +120,33 @@
   set page(
     foreground: lop-tren(dau, muc-dc), background: lop-duoi(dau),
     paper: "a4", columns: if hai { 2 } else { 1 }, header-ascent: 35%,
-    margin: if ieee { (x: 14.3mm, top: 19mm, bottom: 17mm) } else if hai { (x: 18mm, top: 27mm, bottom: 23mm) } else { (x: 24mm, top: 27mm, bottom: 23mm) },
+    margin: if ieee { (x: 14.3mm, top: 19mm, bottom: 17mm) } else if hai { (x: 18mm, top: 27mm, bottom: 23mm) } else if luan { (left: le.at(0) * 1mm, right: le.at(1) * 1mm, top: le.at(2) * 1mm, bottom: le.at(3) * 1mm) } else { (x: 24mm, top: 27mm, bottom: 23mm) },
     header: context {
-      if bia and counter(page).get().first() == 1 { return }
+      if bia and here().page() == 1 { return }
       set par(first-line-indent: 0pt); set text(if ieee { 7.5pt } else { 8.5pt }, font: goth)
-      let hang = hang-dc(if dau-trang != none { dau-trang } else if ieee { ("{no}  {title}", "", "{conf}  {page}") } else { ("{title}", "", "{conf}  {no}") }, muc-dc)
+      let hang = hang-dc(if dau-trang != none { dau-trang } else if ieee { ("{no}  {title}", "", "{conf}  {page}") } else if luan { ("", "", "") } else { ("{title}", "", "{conf}  {no}") }, muc-dc)
       if hang != none { if ieee { if dau-trang == none { upper(hang) } else { hang } } else { stack(spacing: 4pt, hang, line(length: 100%, stroke: .5pt)) } }
     },
     footer: context {
       let bq = if ban-quyen.trim() != "" { align(center, text(7.5pt, font: goth, dien(ban-quyen, muc-dc))) } // bản quyền in cả ở trang bìa
-      if bia and counter(page).get().first() == 1 { return bq }
-      set par(first-line-indent: 0pt); set text(if ieee { 7.5pt } else { 8.5pt }, font: goth)
-      stack(spacing: 5pt, ..(hang-dc(if chan-trang != none { chan-trang } else if ieee { ("", "", "") } else { ("{date}", "", "{page} / {pages}") }, muc-dc), bq).filter(x => x != none))
+      if bia and here().page() == 1 { return bq }
+      set par(first-line-indent: 0pt); set text(if ieee { 7.5pt } else if luan { co-chu - 2pt } else { 8.5pt }, font: goth)
+      stack(spacing: 5pt, ..(hang-dc(if chan-trang != none { chan-trang } else if ieee { ("", "", "") } else if luan { ("", "{page}", "") } else { ("{date}", "", "{page} / {pages}") }, muc-dc), bq).filter(x => x != none))
     },
   )
   set columns(gutter: if ieee { 4.3mm } else { 7mm })
-  set text(font: than, size: if ieee { 10pt } else if hai { 9pt } else if to { 13pt } else { 10.5pt }, lang: lang, region: if ja { "JP" } else { none })
-  set par(justify: true, leading: if ieee { .54em } else if hai { .78em } else if to { .98em } else if ja { .9em } else { .72em }, spacing: if ieee { .54em } else if hai { .78em } else if to { 1.4em } else if ja { .9em } else { 1em },
-    first-line-indent: if ja or hai { (amount: 1em, all: true) } else { 0pt })
+  set text(font: than, size: if ieee { 10pt } else if hai { 9pt } else if luan { co-chu } else if to { 13pt } else { 10.5pt }, lang: lang, region: if ja { "JP" } else { none })
+  set par(justify: true, leading: if ieee { .54em } else if hai { .78em } else if luan { (1.15 * gian - .655) * 1em } else if to { .98em } else if ja { .9em } else { .72em }, spacing: if ieee { .54em } else if hai { .78em } else if luan { (1.15 * gian - .655 + if ja { 0 } else { .45 }) * 1em } else if to { 1.4em } else if ja { .9em } else { 1em },
+    first-line-indent: if ja or hai { (amount: 1em, all: true) } else if luan and lang == "vi" { (amount: 10mm, all: true) } else { 0pt })
   // Như tiêu chuẩn IEEE và các học hội Nhật: "1." ở cấp 1, "1.1" ở cấp dưới, cách tên mục một chữ
-  let so-muc = if ieee { so-ieee } else { (..n) => if n.pos().len() == 1 { numbering("1.", ..n) } else { numbering("1.1", ..n) } }
+  let so-theo = n => { let c = counter(heading).get().first(); (if c == 0 { "" } else if phu-luc.get() { numbering("A", c) + "." } else { str(c) + "." }) + str(n) } // Hình 2.1, A.1. Typst gọi hàm này ở đúng chỗ của hình, kể cả khi in tham chiếu
+  let so-muc = if ieee { so-ieee } else if luan { (..n) => if n.pos().len() == 1 { (t.chuong)(..n) } else { numbering("1.1", ..n) } } else { (..n) => if n.pos().len() == 1 { numbering("1.", ..n) } else { numbering("1.1", ..n) } }
   set heading(numbering: so-muc)
   show heading: set text(font: if ieee { than } else { muc })
-  show heading: it => if ieee {
+  show heading: it => if luan and it.level == 1 {
+    pagebreak(weak: true); if it.numbering != none { for k in (image, table, "ma", raw) { counter(figure.where(kind: k)).update(0) }; counter(math.equation).update(0) }
+    block(above: 0pt, below: 1.4em, width: 100%, sticky: true, align(if lang == "vi" or it.numbering == none { center } else { left }, { if it.numbering != none { counter(heading).display(it.numbering); if ja { h(1em) } else { [. ] } }; it.body }))
+  } else if ieee {
     let so = if it.numbering != none { counter(heading).display(it.numbering) + h(.6em) }
     if it.level == 1 { block(above: 1.3em, below: .75em, width: 100%, sticky: true, align(center, text(10pt, weight: "regular", hoa-nho(so + it.body)))) }
     else { block(above: 1.1em, below: .65em, sticky: true, inset: (left: if it.level == 2 { 0pt } else { 1em }), text(10pt, weight: "regular", style: "italic", so + it.body)) }
@@ -135,9 +154,9 @@
     block(above: 1.5em, below: .8em, sticky: true, grid(columns: (auto, 1fr), column-gutter: if ja { 1em } else { .8em }, counter(heading).display(it.numbering), it.body))
   }
   show heading: set par(first-line-indent: 0pt, justify: false)
-  show heading.where(level: 1): set text(if hai { 10.5pt } else if to { 14pt } else { 12pt })
-  show heading.where(level: 2): set text(if hai { 9.5pt } else if to { 13pt } else { 11pt })
-  show heading.where(level: 3): set text(if hai { 9pt } else if to { 13pt } else { 10.5pt })
+  show heading.where(level: 1): set text(if hai { 10.5pt } else if luan { co-chu + 3pt } else if to { 14pt } else { 12pt })
+  show heading.where(level: 2): set text(if hai { 9.5pt } else if luan { co-chu + 1pt } else if to { 13pt } else { 11pt })
+  show heading.where(level: 3): set text(if hai { 9pt } else if luan { co-chu } else if to { 13pt } else { 10.5pt })
   show heading: set block(above: 1.6em, below: .9em, sticky: true)
   show strong: set text(font: goth, weight: "bold")
   show raw: set text(font: if lang == "vi" { ("Cousine", "DejaVu Sans Mono", "BIZ UDGothic") } else { ("DejaVu Sans Mono", "BIZ UDGothic") }, size: if to { 11pt } else { 9pt }) // DejaVu thiếu ả, ử, ỗ… nên dấu tách rời, rơi vào chữ sau
@@ -148,7 +167,8 @@
   show raw.where(block: true): set par(leading: .65em)
   show raw.where(block: true): block.with(fill: luma(246), inset: 8pt, radius: 2pt, width: 100%)
   set list(indent: 1em); set enum(indent: 1em)
-  set math.equation(numbering: "(1)")
+  set math.equation(numbering: if luan { n => "(" + so-theo(n) + ")" } else { "(1)" })
+  set figure(numbering: if luan { so-theo } else { "1" })
   show math.equation: set text(font: ("TeX Gyre Termes Math", "BIZ UDMincho"))
   show figure: set par(first-line-indent: 0pt, justify: false)
   show figure: set block(above: 1.4em, below: 1.4em)
@@ -164,7 +184,7 @@
   // bảng thấp thì đi liền một khối cùng với tên, không cắt đôi qua hai trang. Đo cả figure vì sticky ở trên không giữ được tên khi thân bảng là một khối không ngắt
   show figure.where(kind: table): it => if it.placement != none { it } else { layout(c => block(width: 100%, breakable: measure(it, width: c.width).height > 85mm, it)) }
   show figure.caption: set text(font: goth, size: if hai { 8pt } else if to { 11pt } else { 9pt })
-  show figure.where(kind: table): set figure(numbering: if ieee { "I" } else { "1" })
+  show figure.where(kind: table): set figure(numbering: if ieee { "I" } else if luan { so-theo } else { "1" })
   show figure.caption.where(kind: image): it => if ieee { align(left, it) } else { it }
   show figure.caption.where(kind: table): it => if ieee { align(center, { upper(it.supplement); [ ]; context it.counter.display(it.numbering); linebreak(); hoa-nho(it.body) }) } else { it }
   show math.equation.where(block: true): it => if hai { set block(above: .95em, below: .95em); it } else { it }
@@ -175,10 +195,10 @@
   // Tham chiếu: @x[] nối liền chữ Nhật; công thức có ngoặc; mục ghi 章/節
   show ref: it => {
     let e = it.element
-    if e == none { if soat { nhac-thieu(it) } else { it } }
+    if e == none { if soat and str(it.target) not in khoa-apa { nhac-thieu(it) } else { it } }
     else if e.func() == heading {
       let n = counter(heading).at(e.location())
-      if e.numbering == so-muc or e.numbering == none { link(e.location(), if ieee { (if lang == "vi" { "Mục " } else { "Section " }) + numbering("I", n.first()) + if n.len() > 1 { "-" + numbering("A1", ..n.slice(1)) } } else { (t.muc)(n) }) }
+      if e.numbering == so-muc and not luan or e.numbering == none { link(e.location(), if ieee { (if lang == "vi" { "Mục " } else { "Section " }) + numbering("I", n.first()) + if n.len() > 1 { "-" + numbering("A1", ..n.slice(1)) } } else { (t.muc)(n) }) }
       else { // người viết tự đặt cách đánh số: in đúng số đó. Đã có sẵn chữ như "Chương 2" thì không thêm "Mục"
         let so = numbering(e.numbering, ..n); if type(so) == str { so = so.trim(".", at: end) }
         link(e.location(), if ja or type(so) != str or so.contains(regex("\p{L}{2}")) { so } else { (if lang == "vi" { "Mục" } else { "Section" }) + "\u{a0}" + so })
@@ -190,11 +210,20 @@
       else { link(e.location(), ten + numbering(if e.numbering == none { "(1)" } else { e.numbering }, ..counter(math.equation).at(e.location()))) }
     } else if e.func() == figure and it.supplement == [] and e.kind != "bib" { ref(it.target) } else { it }
   }
-  show: bib-init
-  cau-hinh.update((lang: lang, ngoai: ngoai, noibo: noibo, hai: hai, ieee: ieee, isscc: false, to: to, goth: goth, soat: soat))
+  show outline.entry: it => if not luan { it } else { let l = it.element.location(); let dam = it.level == 1 and it.element.func() == heading; block(above: (1.15 * gian - .655 + if dam { .35 } else { 0 }) * 1em, link(l, text(fill: black, weight: if dam { "bold" } else { "regular" }, it.indented(it.prefix(), it.body() + box(width: 1fr, inset: (x: .4em), it.fill) + so-trang(l))))) }
+  show: bib-init.with(..if trich == "mu" { (bib-cite: ("", x => super(str(x.at(2)) + ")"), "", "")) }) // trich: "" theo bố cục, "ieee", "apa", hoặc "mu" là số nhỏ phía trên ¹⁾
+  cau-hinh.update((lang: lang, ngoai: ngoai, noibo: noibo, hai: hai, ieee: ieee, tk-ieee: trich == "ieee" or trich == "" and ieee, trich: trich, isscc: false, luan: luan, muc-luc: muc-luc, ds-hinh: ds-hinh, to: to, goth: goth, soat: soat))
 
   // ---- đầu báo cáo ----
-  let dau-trang = {
+  let dau-trang = if luan and bia { // bìa luận văn: trường, khoa, logo, loại đồ án, tên đề tài, người làm, thời gian
+    set par(first-line-indent: 0pt, justify: false, leading: .7em, spacing: 1em); set align(center); set text(13pt, font: goth)
+    strong(upper(truong)); if dept != "" { linebreak(); dept }
+    v(1fr); if logo != "" { if thieu-hinh(logo) { hinh-thieu(logo) } else { image("/images/" + logo, height: 30mm, fit: "contain") } }
+    v(1fr); if subtitle != "" { text(15pt, weight: "bold", upper(subtitle)); v(6mm) }
+    text(20pt, weight: "bold", title)
+    v(1.4fr); block(grid(columns: (auto, auto), column-gutter: 6mm, row-gutter: 4mm, align: left, ..((t.sv, author), (t.mssv, mssv), (t.gvhd, gvhd)).filter(x => x.at(1) != "").map(((a, b)) => (a + if ja { "" } else { ":" }, strong(b))).flatten()))
+    v(1.6fr); (id, date).filter(x => x != "").join(h(1.5em)); pagebreak()
+  } else {
     set par(first-line-indent: 0pt, justify: false)
     let o = (x, n) => table(columns: 18mm, rows: (5.5mm, 14mm), align: center + horizon, inset: 1pt, stroke: .5pt, text(8pt, font: goth, x), text(9pt, n))
     let dau = if khung { grid(columns: 3, o(t.duyet, duyet), o(t.kiem, kiem), o(t.lap, author)) }
@@ -221,10 +250,10 @@
   if hai or not bia and lich-su.len() < 12 { place(top + center, scope: "parent", float: true, clearance: 7mm, block(width: 100%, align(left, dau-trang))) } else { dau-trang }
   {
     set par(first-line-indent: 0pt, justify: false)
-    if muc-luc { context if query(heading.where(outlined: true)).len() > 0 { outline(title: t.muc-luc, depth: 3, indent: 1em); if not bia { v(2mm) } }; if bia { pagebreak(weak: true) } }
+    if muc-luc and not luan { context if query(heading.where(outlined: true)).len() > 0 { outline(title: t.muc-luc, depth: 3, indent: 1em); if not bia { v(2mm) } }; if bia { pagebreak(weak: true) } }
   }
   body
-  if soat { soat-rong(if ieee { (210mm - 2 * 14.3mm - 4.3mm) / 2 } else if hai { (210mm - 2 * 18mm - 7mm) / 2 } else { 210mm - 2 * 24mm }) }
+  if soat { soat-rong(if ieee { (210mm - 2 * 14.3mm - 4.3mm) / 2 } else if hai { (210mm - 2 * 18mm - 7mm) / 2 } else if luan { (210 - le.at(0) - le.at(1)) * 1mm } else { 210mm - 2 * 24mm }) }
 }
 
 // ---- lệnh cho người viết ----
@@ -276,6 +305,9 @@
   else if la("fail(ed)?|ng|nok|no-?go|not met|red|late|blocked|không đạt|đỏ|trễ|不合格|不可|否|赤|遅れ|×|✗") { rgb("#b42318") }
   else if la("tbd|tba|open|conditional|yellow|amber|at risk|in progress|not tested|chưa đo|chưa xong|đang làm|có điều kiện|vàng|có rủi ro|条件付き|条件付き合格|未|未測定|対応中|黄|注意|△") { rgb("#b45309") }
 }
+// Hình nhỏ đặt trong dòng hoặc trong ô bảng
+#let img(file, h: 15mm, w: auto) = if thieu-hinh(file) { box(width: 30mm, hinh-thieu(file)) } else { box(baseline: 30%, image("/images/" + file, height: h, width: w, fit: "contain")) }
+#let lenh-o = (boxed: boxed, img: img) // lệnh của tool dùng được trong ô bảng; thêm ở đây thì thêm cả ở baiThuO (explain.js)
 #let tbl(caption, data, cols: auto, header: true, wide: false, align: auto, mark: false) = {
   let nguon = data.text.replace(regex("(`[^`\n]*`)|[ \t]*<[bB][rR][ \t]*/?>[ \t]*"), m => if m.captures.first() != none { m.captures.first() } else { " \\ " }) // <br> trong ô là xuống dòng, trừ khi nằm trong `mã`
   if not nguon.contains("|") and not nguon.contains("\t") { nguon = nguon.replace("｜", "|") } // gạch đứng full-width do IME
@@ -296,7 +328,7 @@
   }
   let canh = range(n).map(c => if type(align) == str and c < align.len() { (l: left, c: center, r: right).at(align.at(c), default: left) } else if type(align) == array and c < align.len() { align.at(c) } else if type(align) == alignment { align } else if so(c) { right } else { left })
   let co-mau = x => mark and mau-o(x) != none
-  let o = x => if x in ("-", "+", "=") { x } else { eval(o-dau-doi(x).replace(regex("^([-+=/]+|\\d+\\.)(\\s)"), m => if m.captures.at(0).ends-with(".") { m.captures.at(0).slice(0, -1) + "\\." } else { m.captures.at(0).clusters().map(k => "\\" + k).join() } + m.captures.at(1)), mode: "markup") } // + - = 1. ở đầu ô là chữ, không phải gạch đầu dòng
+  let o = x => if x in ("-", "+", "=") { x } else { eval(o-dau-doi(x).replace(regex("^([-+=/]+|\\d+\\.)(\\s)"), m => if m.captures.at(0).ends-with(".") { m.captures.at(0).slice(0, -1) + "\\." } else { m.captures.at(0).clusters().map(k => "\\" + k).join() } + m.captures.at(1)), mode: "markup", scope: lenh-o) } // + - = 1. ở đầu ô là chữ, không phải gạch đầu dòng
   // Ô tiêu đề: (chữ, cột, dòng, rộng mấy cột, cao mấy dòng). Hai dòng thì gộp ô trống
   let o-dau = if dau != 2 { hang.slice(0, dau).enumerate().map(((y, r)) => r.enumerate().map(((x, c)) => (c, x, y, 1, 1))).flatten().chunks(5) } else {
     let ra = (); let x = 0
@@ -320,7 +352,7 @@
     let tron = (t, dam) => if t == "" { 0pt } else { measure(text(co, if dam { strong(t) } else { t })).width } // chữ không qua eval: nửa câu có dấu * hay ngoặc lẻ thì eval sẽ báo lỗi
     let tu-dai = (x, dam) => { // chữ dài nhất không ngắt được: một công thức cùng chữ dính với nó, một từ, hay một chữ Nhật
       let toan = not x.contains("\\$") and not x.contains("`") and calc.even(x.matches("$").len()); let cjk = "\\p{Han}\\p{Hiragana}\\p{Katakana}"; let x = x.replace(regex("[\u{E020}-\u{E023}]"), ""); let bo = regex("#link\\(\"[^\"]*\"\\)|#\\w+(\\([^)\\s]*\\))?|[\\\\*\\[\\]]")
-      let kq = if toan { x.matches(regex("([^\\s$" + cjk + "]*)(\\$[^$]*\\$)([^\\s$" + cjk + "]*)")).map(m => { let (a, b, c) = m.captures; tron(a.replace(bo, ""), dam) + measure(text(co, eval(b, mode: "markup"))).width + tron(c.replace(bo, ""), dam) }) } else { () }
+      let kq = if toan { x.matches(regex("([^\\s$" + cjk + "]*)(\\$[^$]*\\$)([^\\s$" + cjk + "]*)")).map(m => { let (a, b, c) = m.captures; tron(a.replace(bo, ""), dam) + measure(text(co, eval(b, mode: "markup", scope: lenh-o))).width + tron(c.replace(bo, ""), dam) }) } else { () }
       let tu = (if toan { x.replace(regex("\\$[^$]*\\$"), " ") } else { x }).replace(bo, "").matches(regex("[" + cjk + "]|[^\\s" + cjk + "]+")).map(m => m.text).dedup().sorted(key: t => -t.clusters().len())
       calc.max(0pt, ..kq, ..tu.slice(0, calc.min(3, tu.len())).map(t => tron(t, dam)))
     }
@@ -337,7 +369,7 @@
     if cols != auto { return than(co, le, cols) }
     layout(cho => std.align(center, if measure(than(co, le, n)).width <= cho.width { than(co, le, n) } else {
       let (co, le, cot, tran) = vua-khung(co, le, cho.width)
-      if tran and c.at("soat", default: false) { place(link("rl-bang:" + str(counter(figure.where(kind: table)).get().first()), box(width: 1pt, height: 1pt))) }
+      if tran and c.at("soat", default: false) { place(link("rl-bang:" + str(if c.at("luan", default: false) { query(selector(figure.where(kind: table)).before(here())).len() } else { counter(figure.where(kind: table)).get().first() }), box(width: 1pt, height: 1pt))) }
       than(co, le, cot)
     }))
   })
@@ -377,6 +409,7 @@
 // Mục không đánh số (Lời cảm ơn, Tóm tắt) và công thức riêng dòng không số
 #let unnumbered(body) = heading(level: 1, numbering: none, body)
 #let nonum(body) = { set math.equation(numbering: none); body }
+#let references = [] // chỗ in danh sách tham khảo, sinh ở model.js đặt lại. Không gọi thì danh sách nằm cuối bài
 #let appendix = [] // đứng riêng một dòng thì chuanBi đã đổi, xem so-phu-luc
 
 // Tên cũ (tiếng Nhật), giữ để mở được file viết trước khi đổi tên
@@ -388,7 +421,7 @@
 #let tk-noibo(label, title, author: "", no: "", url: "", date: "") = bib-item(label: label, author: author, year: "", context {
   let c = cau-hinh.final(); let t = chu.at(c.lang)
   let ten = if c.lang == "ja" [「#title」] else ["#title"]
-  if c.ieee { return [#if author != "" [#author, ]"#title," #((no, t.noibo, date).filter(x => x != "").join(", "))#if url != "" and not c.ngoai [ \[#link(url, t.link)\]].] }
+  if c.tk-ieee { return [#if author != "" [#author, ]"#title," #((no, t.noibo, date).filter(x => x != "").join(", "))#if url != "" and not c.ngoai [ \[#link(url, t.link)\]].] }
   let phan = (ten,)
   if no != "" { phan.push([#no]) }
   phan.push(t.noibo)
@@ -399,7 +432,7 @@
 })
 #let tk-web(label, title, author: "", url: "", date: "") = bib-item(label: label, author: author, year: "", context {
   let c = cau-hinh.final(); let t = chu.at(c.lang); let kin = c.ngoai and la-noi-bo(url, c.noibo); let url = if kin { "" } else { url }
-  if c.ieee { return [#if author != "" [#author, ]"#title#if kin [,] else [.]"#if kin [ #t.noibo]#if url != "" [ #link(url)]#if date != "" [ (#t.xem #date)].] }
+  if c.tk-ieee { return [#if author != "" [#author, ]"#title#if kin [,] else [.]"#if kin [ #t.noibo]#if url != "" [ #link(url)]#if date != "" [ (#t.xem #date)].] }
   if author != "" [#author: ]
   if c.lang == "ja" [「#title」] else ["#title"]
   if kin [, #t.noibo]
@@ -413,7 +446,13 @@
     let chu = it.text.replace(regex("^\""), "“").replace(regex("\"$"), "”").replace("'", "’") // luật regex làm mất ngoặc cong tự động
     context if cau-hinh.get().lang == "ja" and text.font.len() == 4 { text(font: (..text.font.slice(2), text.font.at(1)), chu) } else { chu } // 4 font: xem ghep ở trên
   }
-  let c = cau-hinh.final(); let ds = if c.ieee { ieee-list } else { bibliography-list }
+  let c = cau-hinh.final(); let ds = if c.tk-ieee { ieee-list } else { bibliography-list }
   show: x => if c.hai { set text(8pt); x } else { x }
-  ds(title: chu.at(c.lang).tltk, leading: if c.ieee { .5em } else if c.hai { .7em } else { 1em }, ..muc)
+  ds(title: chu.at(c.lang).tltk, leading: if c.ieee { .5em } else if c.hai { .7em } else { 1em }, ..if c.trich == "mu" { (bib-vancouver: "1)") }, ..muc)
 }
+#let danh-sach-apa(bib) = context { let c = cau-hinh.final(); show: x => if c.hai { set text(8pt); x } else { x }; set par(first-line-indent: 0pt); 
+  show regex("\d+(?:st|nd|rd|th) a\.b\.?"): it => "ấn bản " + it.text.find(regex("^\d+")) // bản dịch tiếng Việt của Typst in "2nd a.b"
+  show regex("\d{4}[a-z]?, \)"): it => it.text.replace(", ", "") // mục chỉ có năm: Typst in "(2018, )"
+  show "technical report No.": "báo cáo số"
+  heading(chu.at(c.lang).tltk, numbering: none); set text(lang: "en") if c.lang == "ja" // không thì in (2017年a)
+  bibliography(bib, title: none, style: "apa") }

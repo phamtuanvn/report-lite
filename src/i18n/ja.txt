@@ -351,6 +351,13 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `追加した写真は ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB あり、レポートと PDF も重くなります。`
 'Thu nhỏ ảnh' ⇒ '写真を縮小'
 `Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `${(bot / 1e6).toFixed(1)} MB 減りました。パソコンにある元の写真はそのままです`
+'in danh sách tham khảo ở đây' ⇒ 'ここに参考文献を印刷する'
+'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' ⇒ 'この表は列が多すぎて文字が重なっています。表の中にカーソルを置き、「表」を押して横向きのページを選ぶか、列を減らしてください'
+`${mac.coChu} pt, mặc định` ⇒ `${mac.coChu} pt (標準)`
+`${mac.gian}, mặc định` ⇒ `${mac.gian} (標準)`
+`Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần` ⇒ `見出し「${ten}」に番号が入力されているため、番号が二重に印刷されます`
+`Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `表 ${ds[0].bang} の ${h} 行目は 1 行目よりセルが多くなっています。| をセル内の文字として使う場合は \\| と入力してください`
+'hình nhỏ trong dòng hoặc trong ô bảng' ⇒ '行の中や表のセルに入れる小さな図'
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
 Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ 保存のたびに、閲覧用の .files フォルダー（text.txt と figs）を報告書と同じ場所に作り直します
@@ -559,3 +566,18 @@ Số từ trong phần chữ, không tính bảng, công thức và mã. Tiếng
 Để nguyên ⇒ このままにする
 Ô chỉ ghi Đạt, Không đạt, PASS, FAIL, 合格… sẽ có màu xanh, vàng, đỏ ⇒ 合格、不合格、PASS、FAIL などだけのセルを緑、黄、赤で表示します
 Tô màu kết quả ⇒ 判定に色を付ける
+Luận văn, đồ án tốt nghiệp ⇒ 卒業論文・学位論文
+Luận văn ⇒ 学位論文
+Tên trường ⇒ 大学名
+Mã số sinh viên ⇒ 学籍番号
+Người hướng dẫn ⇒ 指導教員
+Logo trên bìa ⇒ 表紙のロゴ
+Danh mục hình và bảng sau mục lục ⇒ 目次の後に図目次と表目次
+Lề trang, tính bằng cm. Mỗi trường quy định một khác, hãy xem lại quy định của trường bạn. ⇒ 余白 (cm)。規定は大学ごとに違うので、所属先の規定を確認してください。
+Trên ⇒ 上
+Dưới ⇒ 下
+Giãn dòng ⇒ 行間
+Kiểu trích dẫn ⇒ 引用の形式
+Theo bố cục ⇒ レイアウトに合わせる
+APA 7 (Nguyễn, 2024) ⇒ APA 7 (Smith, 2024)
+Số nhỏ phía trên ¹⁾ ⇒ 上付き番号 ¹⁾

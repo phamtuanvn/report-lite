@@ -1,5 +1,5 @@
 // Chỉ ra chỗ sai ngay trong chữ người viết: công thức LaTeX, tiêu đề kiểu Markdown, hình và tên chưa có, ô bảng hỏng. Không đụng tới giao diện hay engine
-import { quet, laBang } from './scan.js';
+import { quet, laBang, boDau } from './scan.js';
 import { latexSangTypst } from './latex.js';
 
 const LATEX = /\\(?!u\{)[A-Za-z]{2,}|[_^]\{/;
@@ -49,7 +49,7 @@ export function oCuaBang(s) {
   return ra;
 }
 // Mỗi ô một dòng trong một bài thử nhỏ: dòng nào hỏng thì ô đó hỏng. Dòng 0 là phần mở đầu
-export const baiThuO = ds => `#show ref: it => []\n` + ds.map(o => `#eval(${JSON.stringify(o.chu.replace(/[ \t]*<br\s*\/?>[ \t]*/gi, ' \\ '))}, mode: "markup")`).join('\n');
+export const baiThuO = ds => `#import "/links.typ": boxed; #show ref: it => []; #set text(font: "Tinos"); #show math.equation: set text(font: "TeX Gyre Termes Math"); #let o = eval.with(mode: "markup", scope: (boxed: boxed, img: (..x) => []))\n` + ds.map(o => `#o(${JSON.stringify(o.chu.replace(/[ \t]*<br\s*\/?>[ \t]*/gi, ' \\ '))})`).join('\n');
 export const oHong = (loi, ds) => { const m = /^(\d+):/.exec(loi?.vung || ''); return m ? ds[+m[1] - 1] ?? null : null; };
 
 // Trước khi gửi đi: những thứ dễ quên. Chỉ nhắc, không chặn. Trả [{ chu, tu }]
@@ -59,6 +59,9 @@ export function soatBai(D, nhan, macDinh = []) { // macDinh: chữ tool tự đi
   for (const x of nhan) if (['hình', 'bảng'].includes(x.loai) && !s.includes('@' + x.khoa) && !s.includes('＠' + x.khoa)) ra.push({ chu: `Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”`, tu: x.vi });
   for (const d of chu) for (const m of s.slice(d.tu, d.den).matchAll(/(?<![\p{L}\d])(?:TBD|TODO|FIXME|XXX)(?![\p{L}\d])/gu)) ra.push({ chu: `Còn chỗ để ${m[0]}`, tu: d.tu + m.index });
   for (const m of s.matchAll(/#(?:fig|zu)\("[^"\n]*",\s*\[([^\]\n]*)\]/g)) if ((!m[1].trim() || macDinh.includes(m[1].trim())) && doan.find(d => m.index >= d.tu && m.index < d.den)?.kieu === 'chu') ra.push({ chu: 'Hình chưa có chú thích', tu: m.index });
+  for (const d of doan) if (d.kieu === 'chu') for (const m of s.slice(d.tu, d.den).matchAll(/^=+[ \t　]*(\S.*)/gm)) { const ten = m[1].slice(0, 40), tu = d.tu + m.index;
+    if ((!tu || s[tu - 1] === '\n') && /^(?:(?:chuong|chapter|phu luc|appendix)\s+(?:\d+|[A-Z])(?![\p{L}\d])|第 ?\d+ ?章|\d+(?:\.\d+)+\.?\s|\d+\.\s)/iu.test(boDau(ten))) ra.push({ chu: `Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần`, tu }); }
+  { const O = Map.groupBy(oCuaBang(s), o => o.bang); for (const [, ds] of O) { const rong = h => Math.max(0, ...ds.filter(o => o.hang === h).map(o => o.cot)), n = rong(1); for (const h of new Set(ds.map(o => o.hang))) if (h > 1 && rong(h) > n) { ra.push({ chu: `Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|`, tu: ds.find(o => o.hang === h).tu }); break; } } }
   return ra.sort((a, b) => (a.tu ?? -1) - (b.tu ?? -1));
 }
 // Số từ (chữ Hán, chữ Nhật thì đếm từng chữ) trong phần chữ của bài, không tính công thức, mã, ghi chú

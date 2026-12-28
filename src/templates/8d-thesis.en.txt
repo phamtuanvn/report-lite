@@ -1,0 +1,59 @@
+# Thesis
+# Cover, roman front pages, contents, numbering by chapter, appendix
+# on: toc, cover
+# Thesis
+# group: school
+#unnumbered[Declaration]
+
+// Layout, margins, university and student ID are in the Info tab. Check your university's rules before you submit.
+
+I declare that this thesis is my own work and that all sources are acknowledged.
+
+#unnumbered[Acknowledgements]
+
+#unnumbered[Abstract]
+
+// One page: the problem, the approach, the main results with numbers. Write this last.
+
+#unnumbered[List of Abbreviations]
+
+/ ADC: Analog-to-Digital Converter
+
+= Introduction <ch-intro>
+
+== Motivation
+
+== Aim and scope
+
+== Outline
+
+// Refer to other chapters with @ch-background, @ch-design. The numbers follow by themselves.
+
+= Background <ch-background>
+
+// Figures, tables and equations are numbered by chapter: Figure 2.1, Table 2.1, (2.1).
+
+= Design <ch-design>
+
+== Requirements
+
+#tbl([Design requirements], ```
+Requirement | Target | Reason
+ |  |
+```) <tbl-requirements>
+
+== Approach
+
+= Results and Discussion <ch-results>
+
+= Conclusion <ch-conclusion>
+
+== Summary
+
+== Limitations and future work
+
+// The reference list is printed here, before the appendix.
+
+#appendix
+
+= Full Data

@@ -1,7 +1,7 @@
 // LaTeX math → Typst math, đủ cho công thức kỹ thuật thường gặp.
 const KH = { cdot: 'dot.op', cdots: 'dots.c', ldots: 'dots', dots: 'dots', vdots: 'dots.v', ddots: 'dots.down', times: 'times', div: 'div', pm: 'plus.minus', mp: 'minus.plus', ast: '*', star: 'star',
   leq: '<=', le: '<=', geq: '>=', ge: '>=', neq: '!=', ne: '!=', approx: 'approx', sim: 'tilde.op', simeq: 'tilde.eq', equiv: 'equiv', propto: 'prop', ll: '<<', gg: '>>', parallel: 'parallel', perp: 'perp', mid: 'divides',
-  infty: 'infinity', partial: 'partial', nabla: 'nabla', int: 'integral', iint: 'integral.double', oint: 'integral.cont', sum: 'sum', prod: 'product', to: '->', rightarrow: '->', leftarrow: '<-', Rightarrow: '=>', Leftarrow: 'arrow.l.double', leftrightarrow: '<->', Leftrightarrow: '<=>', implies: '==>', iff: '<==>', mapsto: '|->', uparrow: 'arrow.t', downarrow: 'arrow.b',
+  infty: 'infinity', partial: 'partial', nabla: 'nabla', int: 'integral', iint: 'integral.double', iiint: 'integral.triple', oint: 'integral.cont', sum: 'sum', prod: 'product', to: '->', rightarrow: '->', leftarrow: '<-', Rightarrow: '=>', Leftarrow: 'arrow.l.double', leftrightarrow: '<->', Leftrightarrow: '<=>', implies: '==>', Longrightarrow: '==>', Longleftarrow: '<==', Longleftrightarrow: '<==>', triangle: 'triangle.stroked.t', iff: '<==>', mapsto: '|->', uparrow: 'arrow.t', downarrow: 'arrow.b',
   in: 'in', notin: 'in.not', subset: 'subset', subseteq: 'subset.eq', cup: 'union', cap: 'inter', forall: 'forall', exists: 'exists', emptyset: 'emptyset', angle: 'angle', degree: 'degree', circ: 'compose', prime: "'", dagger: 'dagger', ell: 'ell', hbar: 'planck', Re: 'Re', Im: 'Im', oplus: 'plus.o', otimes: 'times.o', therefore: 'therefore', because: 'because',
   langle: 'angle.l', rangle: 'angle.r', lfloor: 'floor.l', rfloor: 'floor.r', lceil: 'ceil.l', rceil: 'ceil.r', lbrace: '{', rbrace: '}', '{': '{', '}': '}', vert: '|', lvert: '|', rvert: '|', Vert: '||', lVert: '||', rVert: '||', '|': '||', lbrack: '[', rbrack: ']',
   '%': '%', '&': '&', '#': '\\#', $: '\\$', _: '\\_', ',': 'thin', ':': 'med', ';': 'thick', '!': '', ' ': 'space', quad: 'quad', qquad: 'wide', enspace: 'space.en', varepsilon: 'epsilon', epsilon: 'epsilon.alt', phi: 'phi.alt', varphi: 'phi', vartheta: 'theta.alt', varrho: 'rho.alt', varsigma: 'sigma.alt', varpi: 'pi.alt',
@@ -9,9 +9,15 @@ const KH = { cdot: 'dot.op', cdots: 'dots.c', ldots: 'dots', dots: 'dots', vdots
   differentialD: 'dif', dd: 'dif', exponentialE: 'e', imaginaryI: 'i', imaginaryJ: 'j', omicron: 'omicron', Omega: 'Omega', mho: 'Omega.inv', square: 'square', colon: ':' };
 const HY = 'alpha beta gamma delta zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi'.split(' ');
 const HAM = 'sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh log ln lg exp min max lim sup inf det dim gcd arg deg ker mod Pr limsup liminf'.split(' ');
-const DAU = { hat: 'hat', widehat: 'hat', bar: 'macron', overline: 'overline', underline: 'underline', vec: 'arrow', overrightarrow: 'arrow', dot: 'dot', ddot: 'dot.double', tilde: 'tilde', widetilde: 'tilde', check: 'caron', breve: 'breve', acute: 'acute', grave: 'grave', mathbf: 'bold', boldsymbol: 'bold', bm: 'bold', mathbb: 'bb', mathcal: 'cal', mathscr: 'scr', mathfrak: 'frak', mathsf: 'sans', mathtt: 'mono', mathit: 'italic', boxed: 'rl-khung', cancel: 'cancel' };
+const DAU = { hat: 'hat', widehat: 'hat', bar: 'macron', overline: 'overline', underline: 'underline', vec: 'arrow', overrightarrow: 'arrow', dot: 'dot', ddot: 'dot.double', tilde: 'tilde', widetilde: 'tilde', check: 'caron', breve: 'breve', acute: 'acute', grave: 'grave', mathbf: 'bold', boldsymbol: 'bold', bm: 'bold', mathbb: 'bb', mathcal: 'cal', mathscr: 'scr', mathfrak: 'frak', mathsf: 'sans', mathtt: 'mono', mathit: 'italic', boxed: 'boxed', fbox: 'boxed', cancel: 'cancel' };
 const CHU = new Set(['mathrm', 'text', 'textrm', 'textbf', 'textit', 'mbox', 'operatorname', 'rm', 'mathop', 'textsf', 'texttt', 'textnormal', 'mathnormal']);
 const BO = new Set(['displaystyle', 'textstyle', 'scriptstyle', 'limits', 'nolimits', 'nonumber', 'notag', 'big', 'Big', 'bigg', 'Bigg', 'bigl', 'Bigl', 'biggl', 'Biggl', 'bigr', 'Bigr', 'biggr', 'Biggr', 'bigm', 'Bigm', 'left.', 'placeholder', 'strut', 'hfill', 'centering']);
+
+// \\SI{10}{\\kilo\\ohm} → kΩ. Đơn vị viết sẵn bằng chữ thì giữ nguyên
+const TIEN = { pico: 'p', nano: 'n', micro: 'µ', milli: 'm', centi: 'c', deci: 'd', kilo: 'k', mega: 'M', giga: 'G', tera: 'T', femto: 'f', per: '/' }, DON = { ohm: 'Ω', volt: 'V', ampere: 'A', watt: 'W', hertz: 'Hz', second: 's', meter: 'm', metre: 'm', farad: 'F', henry: 'H', kelvin: 'K', celsius: '°C', degreeCelsius: '°C', degree: '°', decibel: 'dB', gram: 'g', newton: 'N', joule: 'J', coulomb: 'C', siemens: 'S', tesla: 'T', pascal: 'Pa', percent: '%', electronvolt: 'eV', bit: 'bit', minute: 'min', hour: 'h', squared: '²', cubed: '³' };
+const donVi = s => s.replace(/\\([A-Za-z]+)\s*/g, (m, x) => TIEN[x] != null ? '\x01' + TIEN[x] : DON[x] != null ? (/²|³/.test(DON[x]) ? '' : '\x01') + DON[x] + '\x02' : x + '\x02').replace(/\x02\x01(?!\/)/g, '·').replace(/[\x01\x02]/g, '').trim();
+// \\ce{H2SO4}, \\ce{SO4^2-}, \\ce{2H2 + O2 -> 2H2O}
+const hoaHoc = s => s.replace(/\s*(<=>|<->|->|<-)\s*|([A-Za-z]+)|(?<=[A-Za-z)\]])(\d+)|\^\{?([\d+-]+)\}?|(\d+)/g, (m, mui, chu, chiSo, mu, so) => mui ? ` ${mui === '<=>' ? 'harpoons.rtlb' : mui} ` : chu ? `"${chu}"` : chiSo ? `_${chiSo} ` : mu ? `^(${mu}) ` : so + ' ').replace(/ {2,}/g, ' ').replace(/ (?=[_^])/g, '').replace(/(?<=_\d+) (?=")/g, '').trim();
 
 function token(s) {
   const r = []; let i = 0;
@@ -56,7 +62,7 @@ export function latexSangTypst(nguon) {
   const dauNgoac = () => { const t = T[i++]; if (!t) return ''; if (t.k === 'lenh') return KH[t.v] ?? ''; return NGOAC[t.v] ?? t.v; };
   const boKhoang = t => { const m = /^\s*\[\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm|in|px|mu|pc)\s*\]/.exec(s.slice(t.sau)); if (m) while (i < T.length && T[i].sau <= t.sau + m[0].length) i++; }; // \\[4pt] chỉ là khoảng cách dòng
   const moiTruong = ten => {
-    const g = ten.replace('*', ''); if (/^(array|tabular|alignedat)$/.test(g) && xem()?.k === '{') vanban();
+    const g = ten.replace('*', ''), cot = /^(array|tabular|alignedat)$/.test(g) && xem()?.k === '{' ? vanban() : '', vach = [...cot.replace(/[^lcr|]/g, '').split('|').slice(0, -1).reduce((r, x) => [...r, (r.at(-1) || 0) + x.length], [])].filter((x, j, r) => x > 0 && x < cot.replace(/[^lcr]/g, '').length && r.indexOf(x) === j);
     const hang = [[]]; let o = '';
     while (i < T.length) {
       const t = xem();
@@ -70,7 +76,7 @@ export function latexSangTypst(nguon) {
     const H = hang.map(h => h.map(x => x.trim())).filter(h => h.some(x => x));
     if (/^(d|r)?cases$/.test(g)) return `cases(${H.map(h => phay(h[0]) + (h.length > 1 ? ' quad & ' + phay(h.slice(1).join(' ')) : '')).join(', ')})`;
     const m = { pmatrix: '"("', bmatrix: '"["', vmatrix: '"|"', Vmatrix: '"||"', Bmatrix: '"{"', matrix: '#none', smallmatrix: '#none', array: '#none' }[g];
-    if (m) return `mat(delim: ${m}, ${H.map(h => h.map(phay).join(', ')).join('; ')})`;
+    if (m) return `mat(delim: ${m}, ${vach.length ? `augment: #${vach.length > 1 ? `(vline: (${vach.join(', ')}))` : vach[0]}, ` : ''}${H.map(h => h.map(phay).join(', ')).join('; ')})`;
     return H.map(h => h.join(' & ')).join(' \\\n');
   };
   function nguyen() {
@@ -104,9 +110,14 @@ export function latexSangTypst(nguon) {
     if (v === 'overset' || v === 'stackrel') { const a = nhom(), b = nhom(); return `attach(limits(${b}), t: ${phay(a)})`; }
     if (v === 'substack') return nhom();
     if (v === 'placeholder') { if (xem()?.v === '[') { day(x => x.v === ']'); i++; } if (xem()?.k === '{') vanban(); la.push('ô trống'); return 'square.stroked.dotted'; }
-    if (v === 'tag' || v === 'hspace' || v === 'vspace' || v === 'color') { vanban(); return ''; }
+    if (v === 'tag' || v === 'tag*' || v === 'color') { la.push('\\' + v.replace('*', '')); vanban(); return ''; }
+    if (v === 'hspace' || v === 'vspace') { vanban(); return ''; }
+    if (/^(?:SI|qty|si|unit|num|ang)$/.test(v)) { const so = /^(?:si|unit)$/.test(v) ? '' : vanban().trim(), dv = v === 'num' ? '' : v === 'ang' ? '°' : donVi(vanban()); return [so.replace(/e([+-]?\d+)$/i, ' times 10^($1)'), dv && chuoi((so && !/^°$/.test(dv) ? ' ' : '') + dv)].filter(Boolean).join(' '); }
+    if (v === 'ce') return hoaHoc(vanban());
+    if (v === 'not') { const a = nguyen().trim(); return { '=': '!=', in: 'in.not', equiv: 'equiv.not', parallel: 'parallel.not', exists: 'exists.not', subset: 'subset.not' }[a] ?? `cancel(${a})`; }
+    if (v === 'xrightarrow' || v === 'xleftarrow') { const a = nhom().trim(); return `arrow.${v[1]}.long${a ? `^(${a})` : ''}`; }
     if (v === 'textcolor') { vanban(); return nhom(); }
-    if (DAU[v]) { const a = nhom().trim(); return DAU[v] === 'rl-khung' ? a : `${DAU[v]}(${phay(a)})`; }
+    if (DAU[v]) { const a = nhom().trim(); return `${DAU[v]}(${phay(a)})`; }
     if (BO.has(v)) return '';
     if (HY.includes(v) || HAM.includes(v)) return v;
     if (v in KH) return KH[v];

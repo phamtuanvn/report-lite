@@ -64,6 +64,8 @@ lỗi: worker trả vị trí trong main.typ → dichLoi (model.js) đổi về 
 - `engine.js` chỉ gửi file đã đổi sang worker. Đường dẫn bên trong Typst: `/main.typ`, `/refs.bib`, `/images/<tên hình>`, cùng các file của `src/typ` nằm ngay ở gốc.
 - Đợt review nằm trong file, ở trường `review`: bản gốc và góp ý (mô tả ở đầu `review.js`). Trường này bỏ đi khi kết thúc review hoặc lưu làm mẫu. Ai thay hay xoá hình trong `D.images` thì gọi `giuHinh` trước, để bản gốc còn hình cũ.
 - So hai bản (tab Review): ô soạn dùng `@codemirror/merge` để nhận hoặc bỏ từng chỗ. PDF đánh dấu đi đường khác: `hopBai` (`diff.js`) trộn hai bản thành một bài có lệnh `rl-them`, `rl-bo` của `template.typ`, rồi dựng như bài thường. Dựng không được thì `hopTho` chỉ kẻ vạch cạnh đoạn đã đổi.
+- Luận văn (`kieu: 'luan'`): `chuanBi` chèn `#vao-bai` trước chương đầu (mục lục, danh mục, đổi trang i ii iii sang 1 2 3) và `#references` trước `#appendix`. Số "2.1" do `so-theo` trong `template.typ` tính tại chỗ đặt hình.
+- Tham khảo: thường dựng bằng `enja`, danh sách là lệnh trong `main.typ`. Riêng APA dùng bộ có sẵn của Typst, nên mọi mục đi vào `/refs.bib` (`bibAPA` trong `model.js`).
 - Xuất PDF đi cùng đường, với `/pdf.typ` và tuỳ chọn của `sinh`: `ngoai` (bỏ link nội bộ, `links.typ`), `phan` (2 PDF nộp ISSCC).
 - SVG đưa vào trang phải bỏ mã chạy được: `sach` trong `pages.js`, `veThu` trong `main.js`, `nhapSVG` trong `svg.js`.
 

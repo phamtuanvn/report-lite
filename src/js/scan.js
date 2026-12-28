@@ -140,11 +140,14 @@ function ghepDau(s, manh, { lo, hi, laBai, boQua, daThoat, thoat, thay }) {
   het();
 }
 // Sửa ngầm những chỗ hay vấp trước khi đưa cho Typst. Trả { text, ve(offset) -> offset nguồn }.
-export function chuanBi(s, khoa = []) {
+// Tên các phần không phải chương, viết không dấu vì bước dịch tìm chữ Việt trong code
+export const boDau = x => x.normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0111/g, 'd').replace(/\u0110/g, 'D');
+const MUC_RIENG = /^(?:loi (?:cam doan|cam on|noi dau)|tom tat(?: (?:do an|luan van|khoa luan|de tai))?|danh muc .+|tai lieu tham khao|declaration|acknowledge?ments?|abstract|summary|preface|list of .+|nomenclature|references|bibliography|謝辞|概要|要旨|論文要旨|はしかき|略語一覧|記号一覧|参考文献)$/i;
+export function chuanBi(s, khoa = [], { luan = false, coDanhSach = false } = {}) { // luan: chèn mục lục trước chương đầu, và danh sách tham khảo trước phụ lục nếu người viết chưa tự đặt chỗ
   // Ký hiệu full-width do IME: đổi 1:1 nên không lệch vị trí
   const goc = s;
   s = s.replace(/＠(?=[\p{L}\d_])/gu, (m, o) => khoa.some(k => goc.startsWith(k, o + 1)) ? '@' : m)
-    .replace(/＃(?=(?:figs?|tbl|note|status|abstract|keywords|zu|hyo|youten|link|pagebreak|footnote|landscape|code|warning|appendix|unnumbered|nonum)\b)/g, '#').replace(/(#(?:figs?|status|link)\(\(?[ \t]*)[“”]([^“”"\n]*)[“”]/g, '$1"$2"').replace(/^＝+(?=[ 　])/gm, m => '='.repeat(m.length)).replace(/^(=+)　/gm, '$1 ')
+    .replace(/＃(?=(?:figs?|tbl|note|status|abstract|keywords|zu|hyo|youten|link|pagebreak|footnote|landscape|code|warning|appendix|references|img|unnumbered|nonum)\b)/g, '#').replace(/(#(?:figs?|status|link)\(\(?[ \t]*)[“”]([^“”"\n]*)[“”]/g, '$1"$2"').replace(/^＝+(?=[ 　])/gm, m => '='.repeat(m.length)).replace(/^(=+)　/gm, '$1 ')
     .replace(/(?<![\p{L}\p{N}＊])＊(?=\p{L})([^＊\n|｜$]*[\p{L}\p{N}])＊(?!＊)/gu, '*$1*'); // ＊đậm＊. 電圧＊電流＊時間 là phép nhân, ＊1 và 氏名＊ là dấu ghi chú
   const sua = []; // [vị trí, số ký tự bỏ, chuỗi thêm]
   const laCJK = new RegExp(`[${CJK}]`, 'u');
@@ -184,8 +187,12 @@ export function chuanBi(s, khoa = []) {
   };
   // Thói quen từ Word và Markdown ở đầu dòng: • là gạch đầu dòng; 1) 2) là danh sách số; a) b) và "Nhãn: giá trị" mỗi mục một dòng; =Tên thiếu dấu cách; "/ 5" không phải mục giải nghĩa
   const HAI = /^[ \t]*\d{1,2}\)[ \t]+\S/, CHU = /^[ \t]*[a-z]\)[ \t]+\S/, NHAN = /^\p{L}[^:：.!?\n]{0,30}[:：][ \t　]*\S.{0,90}$/u;
+  // Luận văn: Lời cam đoan, Tóm tắt, Danh mục từ viết tắt… viết như một mục thường thì vẫn không tính là chương
+  const chuong = [...luan ? s.matchAll(/^=[ \t]*(?=[^\s=])([^\n<]*?)[ \t]*(?=$|<[^\n]*$)/gm) : []].filter(m => doan.some(d => d.kieu === 'chu' && m.index >= d.tu && m.index < d.den) && !boQua(m.index)), rieng = chuong.filter(m => MUC_RIENG.test(boDau(m[1].trim()))), dauBai = chuong.find(m => !rieng.includes(m))?.index;
+  for (const m of rieng) sua.push([m.index, m[0].indexOf(m[1], 1), '#unnumbered['], [m.index + m[0].indexOf(m[1], 1) + m[1].length, 0, ']']);
   const quenTay = (t, tu) => {
-    for (const m of t.matchAll(/(?<=^[ \t]*)#appendix(?=[ \t]*$)/gm)) sua.push([tu + m.index, 9, '#counter(heading).update(0); #set heading(numbering: so-phu-luc)']);
+    if (dauBai >= tu && dauBai < tu + t.length) sua.push([dauBai, 0, '#vao-bai\n\n']);
+    for (const m of t.matchAll(/(?<=^[ \t]*)#appendix(?=[ \t]*$)/gm)) sua.push([tu + m.index, 9, (luan && !coDanhSach ? '#references ' : '') + '#vao-phu-luc; #set heading(numbering: so-phu-luc)']);
     const D = t.split('\n'); let at = tu; const daDong = !tu || s[tu - 1] === '\n', ke = (i, re) => re.test(D[i - 1] || '') && (i > 1 || daDong) || re.test(D[i + 1] || '');
     D.forEach((d, i) => {
       const a = at; at += d.length + 1; if (!i && !daDong || boQua(a)) return; let m;

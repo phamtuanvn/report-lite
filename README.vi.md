@@ -19,10 +19,11 @@ Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](exampl
 - Trái gõ text, phải là trang A4 đúng như PDF. Hình, bảng, công thức, mục, tài liệu tham khảo tự đánh số.
 - Kéo thả hình SVG, PNG, JPG vào bài. Thả lại file trùng tên thì hình cập nhật.
 - Công thức: gõ thẳng, soạn trực quan, hoặc dán LaTeX (Ctrl+M).
-- Tham khảo: BibTeX, trang web, tài liệu nội bộ (link SharePoint, ổ mạng, số report).
+- Tham khảo: BibTeX, trang web, tài liệu nội bộ (link SharePoint, ổ mạng, số report). Kiểu trích dẫn: IEEE, APA 7, số nhỏ phía trên.
 - Bấm Mới để chọn khung có sẵn: đo đánh giá, thiết kế, khảo sát khả thi, phân tích lỗi, design review, khảo sát kỹ thuật, 8D, biên bản họp, báo cáo tuần, báo cáo công tác, thư nội bộ, báo cáo thí nghiệm, đồ án môn học, bài tập, bài báo 2 cột (Nhật, Anh, Việt).
 - Mẫu riêng: trong nút Mới, bấm "Lưu report đang mở làm mẫu". Mẫu xuất ra file `.template.json` để chia cho người khác; mở hay kéo thả file đó vào tool là nhập mẫu.
 - Bố cục 1 cột (báo cáo) hoặc 2 cột: tiếng Anh, tiếng Việt theo kiểu IEEE journal, tiếng Nhật theo bài 2段組 của học hội.
+- Luận văn, đồ án tốt nghiệp: trang bìa, trang i ii iii trước chương đầu, danh mục hình và bảng, đánh số theo chương (Hình 2.1), tự đặt lề, cỡ chữ, giãn dòng. Xem lại quy định của trường bạn trước khi nộp.
 - Bản thảo ISSCC theo quy định 2027: hình tự dồn về trang 6 ô, có trang tự kiểm giới hạn, xuất đúng 2 PDF để nộp. Quy định đổi thì sửa `src/typ/isscc.typ`, riêng giới hạn số ký tự ở `src/js/model.js`.
 - Viết cùng AI chat: tab AI soạn lời nhắc kèm hướng dẫn cú pháp (`src/ai-guide.md`), nhận câu trả lời dán về và đổi Markdown, LaTeX sang cú pháp của tool. Tool không tự gọi mạng.
 - Font chọn riêng cho thân bài và tiêu đề: Times, Arial, Arial Narrow, IBM Plex Serif, IBM Plex Sans, Be Vietnam Pro, đều đủ dấu tiếng Việt. Thêm được font riêng từ file TTF, OTF, TTC; font thêm vào chỉ lưu trong trình duyệt, không kèm trong file report. Bố cục 1 cột có thêm cỡ 13 pt, giãn dòng 1.5.

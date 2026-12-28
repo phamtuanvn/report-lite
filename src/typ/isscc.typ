@@ -18,7 +18,7 @@
 }
 // nop: true là 2 PDF để nộp: không còn link nào, vì link có thể lộ nhóm tác giả
 #let isscc(title: "", ngoai: false, noibo: (), nop: false, tren: none, duoi: none, soat: false, body) = {
-  cau-hinh.update((lang: "en", ngoai: ngoai, noibo: noibo, hai: false, ieee: true, isscc: true))
+  cau-hinh.update((lang: "en", ngoai: ngoai, noibo: noibo, hai: false, ieee: true, tk-ieee: true, trich: "", isscc: true))
   set document(title: title) // không ghi tác giả vào metadata
   set page(width: 612pt, height: 792pt, margin: (left: 83pt, right: 58pt, top: 65.6pt, bottom: 80pt), foreground: tren, background: duoi)
   set text(font: ho, size: 12pt, lang: "en", top-edge: 8.6pt, bottom-edge: "baseline")

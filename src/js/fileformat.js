@@ -3,10 +3,12 @@
 const TEN = {
   mat: 'confidentiality', kieu: 'layout', fThan: 'bodyFont', fMuc: 'headingFont', co: 'fontSize', mucLuc: 'tableOfContents', bia: 'coverPage', khung: 'approvalBox', duyet: 'approver', kiem: 'checker', lichSu: 'history',
   noiBo: 'internalDomains', dauTrang: 'header', chanTrang: 'footer', dauCheo: 'watermark', dauMau: 'watermarkColor', dauDam: 'watermarkStrength', chimChu: 'repeatedText', chimHinh: 'backgroundImage', banQuyen: 'copyright',
+  truong: 'school', mssv: 'studentId', gvhd: 'advisor', logo: 'logo', le: 'margins', coChu: 'fontPoints', gian: 'lineSpacing', dsHinh: 'listsOfFigures', trich: 'citationStyle',
 };
 const FONT = { hep: 'arial-narrow', plexs: 'ibm-plex-serif', plex: 'ibm-plex-sans', bvn: 'be-vietnam-pro' };
-const GIA_TRI = { kieu: { mot: 'one-column', hai: 'two-column' }, fThan: FONT, fMuc: FONT, co: { thuong: 'normal', to: 'large' }, dauMau: { do: 'red', xam: 'gray', xanh: 'blue' }, dauDam: { nhat: 'light', vua: 'medium', dam: 'strong' } };
-const O = { lichSu: ['version', 'date', 'change', 'author'], dauTrang: ['left', 'center', 'right'] }; O.chanTrang = O.dauTrang; // trong code là mảng, trong file là đối tượng
+const GIA_TRI = { kieu: { mot: 'one-column', hai: 'two-column', luan: 'thesis' }, fThan: FONT, fMuc: FONT, co: { thuong: 'normal', to: 'large' }, dauMau: { do: 'red', xam: 'gray', xanh: 'blue' }, trich: { mu: 'superscript' }, dauDam: { nhat: 'light', vua: 'medium', dam: 'strong' } };
+const O = { lichSu: ['version', 'date', 'change', 'author'], dauTrang: ['left', 'center', 'right'], le: ['left', 'right', 'top', 'bottom'] }; O.chanTrang = O.dauTrang; // trong code là mảng, trong file là đối tượng
+const THEM = new Set(['truong', 'mssv', 'gvhd', 'logo', 'le', 'coChu', 'gian', 'dsHinh', 'trich']); // trường thêm sau v0.1.8, ít bài dùng: để trống thì không ghi vào file
 const REF = { loai: 'entryType', f: 'fields' };
 
 const dao = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a])), lay = (o, k) => o && typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : k, laDT = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -16,7 +18,7 @@ const moi = (k, x, f) => k === 'lichSu' ? Array.isArray(x) ? x.map(y => f(k, y))
 
 export const tenFileCua = k => TEN[k] || k;
 export function ghiTen(d) { // bài trong code → nội dung file
-  const meta = Object.fromEntries(Object.entries(d.meta).map(([k, x]) => [lay(TEN, k), moi(k, lay(GIA_TRI[k], x), raO)]));
+  const meta = Object.fromEntries(Object.entries(d.meta).filter(([k, x]) => x || !THEM.has(k)).map(([k, x]) => [lay(TEN, k), moi(k, lay(GIA_TRI[k], x), raO)]));
   return { ...d, ...d.review ? { review: { ...d.review, base: ghiTen(d.review.base) } } : {}, meta, refs: d.refs.map(r => Object.fromEntries(Object.entries(r).map(([k, x]) => [lay(REF, k), k === 'type' && x === 'noibo' ? 'internal' : x]))) };
 }
 export function docTen(d) { // nội dung file, bản nào cũng được → tên trong code. Chỗ sai kiểu để nguyên cho docFile báo

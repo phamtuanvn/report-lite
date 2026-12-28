@@ -13,7 +13,7 @@ export function khoaMoi(dau, ten = '') {
   for (let i = 2; coKhoa(k); i++) k = t ? `${dau}-${t}-${i}` : `${dau}-${i}`; return k;
 }
 export const sachKhoa = s => s.replace(/[^\p{L}\d_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-export const dungHinh = n => D.text.includes(`"${n}"`) || D.meta.chimHinh === n;
+export const dungHinh = n => D.text.includes(`"${n}"`) || D.meta.chimHinh === n || D.meta.logo === n;
 // Chữ tool tự điền, theo ngôn ngữ của bài
 export const BAN_DAU = { ja: '初版', en: 'First issue', vi: 'Bản đầu' };
 export const CT = { ja: '説明', en: 'Caption', vi: 'Chú thích' };
