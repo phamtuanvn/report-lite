@@ -1,0 +1,32 @@
+# Báo cáo công tác
+# Mục đích, kết quả, việc tiếp theo
+#tbl([Chuyến công tác], cols: (auto, 1fr), ```
+Mục | Nội dung
+Thời gian | 
+Nơi đến, công ty | 
+Người đã gặp | 
+Đi cùng | 
+```) <tbl-chuyen-di>
+
+= Mục đích
+
+// Chuyến đi cần giải quyết điều gì.
+
+= Kết quả
+
+// Trả lời thẳng vào mục đích trước, chi tiết để sau.
+
+= Nội dung trao đổi
+
+- 
+
+= Việc tiếp theo
+
+#tbl([Việc cần làm], ```
+Việc | Người làm | Hạn
+ |  | 
+```) <tbl-viec>
+
+= Nhận xét
+
+// Điều đáng chú ý nằm ngoài kết quả.

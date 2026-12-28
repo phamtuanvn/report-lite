@@ -71,6 +71,7 @@ function theoTu(u) {
 
 export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, bamGopY, dongGoiY }) {
   const ngan = new Compartment(); // chỗ gắn phần so với bản cũ
+  const dinh = c => /[\p{L}\p{N}]/u.test(c) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c); // Typst không coi * _ đứng giữa một chữ là dấu đậm, nghiêng
   const goiYKhoa = c => {
     const m = c.matchBefore(/[@＠][\p{L}\d_\-.:]*/u); if (!m || (m.from > 0 && /\w/.test(c.state.sliceDoc(m.from - 1, m.from)))) return null;
     return { from: m.from, filter: true, options: muc().map(x => ({ label: '@' + x.khoa, displayLabel: x.khoa, detail: `${x.loai}  ${x.ten || ''}`.slice(0, 60), type: x.loai === 'tài liệu' ? 'text' : 'variable', apply: (v, _, tu, den) => { v.dispatch({ changes: { from: tu, to: den, insert: `@${x.khoa}` }, selection: { anchor: tu + x.khoa.length + 1 }, userEvent: 'input.complete' }); } })), validFor: /^[@＠][\p{L}\d_\-.:]*$/u };
@@ -78,7 +79,7 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, ba
   const thay = (v, tu, den, x) => v.dispatch({ changes: { from: tu, to: den, insert: x }, selection: { anchor: tu + x.length }, userEvent: 'input.complete' });
   const chenLenh = (n, sn) => (v, x, tu, den) => { snippet(sn)(v, x, tu, den); if (n === 'status' || /^figs?$/.test(n) && hinh().length) startCompletion(v); }; // ô đầu là tên hình hoặc kết luận: cho chọn luôn
   const goiYLenh = c => {
-    const m = c.matchBefore(/[#＃]\w*/); if (!m) return null;
+    const m = c.matchBefore(/[#＃]\w*/); if (!m || m.from && dinh(c.state.sliceDoc(m.from - 1, m.from))) return null; // C#, PG#: chữ, không phải lệnh
     return { from: m.from, options: lenh.map(([n, mt, sn]) => ({ label: '#' + n, detail: mt, type: 'function', apply: chenLenh(n, sn) })), validFor: /^[#＃]\w*$/ };
   };
   const goiYToan = c => {
@@ -108,18 +109,27 @@ export function taoSoan(cha, { doi, tha, dan, muc, lenh, hinh, conTro, doiSo, ba
     const op = [...CHEN, ...lenh.map(([n, mt, sn]) => [mt, '#' + n, sn, n])].filter(x => khongDau(x[0] + ' ' + x[1]).includes(khongDau(k.loc)));
     return op.length ? { from: k.tu, filter: false, options: op.map(([ten, h, sn, n]) => ({ label: ten[0].toUpperCase() + ten.slice(1), detail: h, type: 'function', apply: chenLenh(n, sn) })) } : null;
   };
-  const dinh = c => /[\p{L}\p{N}]/u.test(c) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c); // Typst không coi * _ đứng giữa một chữ là dấu đậm, nghiêng
   const boc = (a, b) => v => {
     const { from, to } = v.state.selection.main, ky = i => v.state.sliceDoc(Math.max(0, i), i + 1), giua = (i, j) => dinh(ky(i)) && dinh(ky(j)), ham = { '*': '#strong[', _: '#emph[' }[a];
+    const bo = (x, y, u, w) => { v.dispatch({ changes: [{ from: x, to: x + u }, { from: y - w, to: y }], selection: { anchor: Math.max(x, from - (x < from ? u : 0)), head: Math.max(x, to - (x < to ? u : 0) - (y - w < to ? w : 0)) }, userEvent: 'input' }); return true; }; // bấm lần nữa là bỏ
+    for (const [m, n] of [[a, b], ...ham ? [[ham, ']']] : []]) { const t = v.state.sliceDoc(from, to), ngoai = v.state.sliceDoc(from - m.length < 0 ? 0 : from - m.length, from) === m && v.state.sliceDoc(to, to + n.length) === n; if (ngoai) return bo(from - m.length, to + n.length, m.length, n.length); if (t.length > m.length + n.length && t.startsWith(m) && t.endsWith(n)) return bo(from, to, m.length, n.length); }
     if (ham && from < to && (giua(from - 1, from) || giua(to - 1, to))) { a = ham; b = ']'; }
     v.dispatch({ changes: [{ from, insert: a }, { from: to, insert: b }], selection: { anchor: from + a.length, head: to + a.length }, userEvent: 'input' }); return true; };
+  // Enter trong danh sách: sang mục kế, ở mục trống thì thoát danh sách. Shift+Enter: xuống dòng trong cùng một đoạn
+  const chuThuong = (s, p) => { const d = quet(s).find(d => p > d.tu && p < d.den); return !d || d.kieu === 'chu'; };
+  const enterMuc = v => {
+    if (completionStatus(v.state) === 'active') return false; const { from, to } = v.state.selection.main, l = v.state.doc.lineAt(from), m = /^([ \t]*)([-+・]|(\d+)\.)([ \t　]+|(?<=・))(.*)$/u.exec(l.text); if (!m || from !== to || from < l.from + m[0].length - m[5].length || !chuThuong(v.state.doc.toString(), from)) return false;
+    if (!m[5].trim()) { v.dispatch({ changes: { from: l.from, to: l.to, insert: '' }, userEvent: 'input' }); return true; }
+    const x = '\n' + m[1] + (m[3] ? +m[3] + 1 + '.' : m[2]) + m[4]; v.dispatch({ changes: { from, insert: x }, selection: { anchor: from + x.length }, scrollIntoView: true, userEvent: 'input' }); return true;
+  };
+  const xuongDong = v => { const { from, to } = v.state.selection.main; if (!chuThuong(v.state.doc.toString(), from)) return false; const x = (/\s$/.test(v.state.sliceDoc(Math.max(0, from - 1), from)) ? '' : ' ') + '\\\n'; v.dispatch({ changes: { from, to, insert: x }, selection: { anchor: from + x.length }, scrollIntoView: true, userEvent: 'input' }); return true; };
   // tạo lại từ đầu mỗi khi nạp bài khác: lịch sử hoàn tác bắt đầu lại, nên Ctrl+Z không kéo chữ của bài trước vào
   const tao = doc => EditorState.create({ doc, extensions: [
       lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), history(), drawSelection(), dropCursor(), bracketMatching(), closeBrackets(), lintGutter(), search({ top: true }),
       EditorView.lineWrapping, ngon, syntaxHighlighting(mau), placeholder('Gõ nội dung ở đây. = Tên mục, dòng trống để sang đoạn mới, @ để nhắc tới hình hoặc tài liệu, Ctrl+Space để chọn thứ cần chèn.'),
       ngon.data.of({ closeBrackets: { brackets: ['(', '[', '{', '"', '`'] } }),
       autocompletion({ override: [goiYKhoa, goiYLenh, goiYToan, goiYDoi, goiYChen], icons: false, activateOnTyping: true }),
-      Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }])),
+      Prec.high(keymap.of([{ key: 'Mod-b', run: boc('*', '*') }, { key: 'Mod-i', run: boc('_', '_') }, { key: 'Enter', run: enterMuc, shift: xuongDong }])),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, indentWithTab]),
       EditorState.phrases.of({ Find: 'Tìm', Replace: 'Thay bằng', next: 'tiếp', previous: 'trước', all: 'tất cả', replace: 'thay', 'replace all': 'thay hết', 'match case': 'phân biệt hoa thường', 'by word': 'cả từ', regexp: 'regex', close: 'đóng' }), ngan.of([]), oGopY,
       EditorView.updateListener.of(u => { if (u.docChanged) { const tra = u.transactions.some(x => x.isUserEvent('revert') || x.isUserEvent('undo') || x.isUserEvent('redo')); doi(u.transactions.some(x => x.isUserEvent('nap')), tra ? theoTu(u) : u.changes, tra); } if (u.selectionSet && !u.docChanged) conTro(u.state.selection.main.head); if (getChunks(u.state)?.chunks !== getChunks(u.startState)?.chunks) doiSo(); if (completionStatus(u.startState) && !completionStatus(u.state)) dongGoiY(); }),

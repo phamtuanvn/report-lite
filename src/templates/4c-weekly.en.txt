@@ -1,0 +1,24 @@
+# Weekly report
+# Green, yellow or red for each task, risks with a plan, next week
+#status("On track")[
+  // On track, At risk or Late. One line on the most important thing this week.
+]
+
+= Progress
+
+#tbl([Progress by task], mark: true, ```
+Task | Status | Done this week | Due
+ | Green |  | 
+ | Yellow |  | 
+```) <tbl-progress>
+
+= Problems and risks
+
+#tbl([Risks], ```
+Problem or risk | Effect | What I am doing | Help needed
+ |  |  | 
+```) <tbl-risks>
+
+= Next week
+
+- 

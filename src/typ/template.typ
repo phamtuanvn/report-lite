@@ -3,14 +3,14 @@
 #import bib-setting-tieice: *
 #import "ieee.typ": ieee-bib-file, ieee-list
 #import "isscc.typ": isscc, isscc-cuoi, tom-tat
-#import "links.typ": kieu-link, la-noi-bo
+#import "links.typ": kieu-link, la-noi-bo, nhac-thieu, hinh-thieu, thieu-hinh
 
 #let chu = (
-  ja: (hinh: "図", bang: "表", ct: "式", muc: n => numbering("1.1", ..n) + if n.len() == 1 { "章" } else { "節" },
+  ja: (hinh: "図", bang: "表", ma: "リスト", canh-bao: "警告", phu-luc: "付録", ct: "式", muc: n => numbering("1.1", ..n) + if n.len() == 1 { "章" } else { "節" },
     duyet: "承認", kiem: "確認", lap: "作成", lichsu: "改訂履歴", cot: ("版", "日付", "内容", "担当"), noibo: "社内資料", link: "リンク", xem: "参照日", muc-luc: "目次", tltk: "参考文献", tomtat: "あらまし", tukhoa: "キーワード"),
-  en: (hinh: "Fig.", bang: "Table", ct: "Eq.", muc: n => "Section " + numbering("1.1", ..n),
+  en: (hinh: "Fig.", bang: "Table", ma: "Listing", canh-bao: "Warning", phu-luc: "Appendix ", ct: "Eq.", muc: n => "Section " + numbering("1.1", ..n),
     duyet: "Approved", kiem: "Checked", lap: "Prepared", lichsu: "Revision history", cot: ("Rev.", "Date", "Description", "By"), noibo: "internal document", link: "link", xem: "accessed", muc-luc: "Contents", tltk: "References", tomtat: "Abstract", tukhoa: "Index Terms"),
-  vi: (hinh: "Hình", bang: "Bảng", ct: "Công thức", muc: n => "Mục " + numbering("1.1", ..n),
+  vi: (hinh: "Hình", bang: "Bảng", ma: "Mã", canh-bao: "Cảnh báo", phu-luc: "Phụ lục ", ct: "Công thức", muc: n => "Mục " + numbering("1.1", ..n),
     duyet: "Duyệt", kiem: "Kiểm tra", lap: "Lập", lichsu: "Lịch sử sửa đổi", cot: ("Bản", "Ngày", "Nội dung", "Người sửa"), noibo: "tài liệu nội bộ", link: "liên kết", xem: "xem ngày", muc-luc: "Mục lục", tltk: "Tài liệu tham khảo", tomtat: "Tóm tắt", tukhoa: "Từ khoá"),
 )
 #let cau-hinh = state("rl-cau-hinh", (lang: "ja", ngoai: false, noibo: (), hai: false, ieee: false, isscc: false))
@@ -28,6 +28,8 @@
 }
 #let so-ieee = (..n) => { let n = n.pos(); if n.len() == 1 { numbering("I.", ..n) } else if n.len() == 2 { numbering("A.", n.last()) } else { numbering("1)", n.last()) } }
 #let xanh = rgb("#1d4ed8")
+// Số của phụ lục: "Phụ lục A", rồi A.1. Dòng #appendix trong bài được chuanBi (scan.js) đổi thành lệnh dùng hàm này cho các mục từ đó về sau
+#let so-phu-luc = (..n) => if n.pos().len() == 1 { context { chu.at(cau-hinh.get().lang).phu-luc; numbering("A", ..n) } } else { numbering("A.1", ..n) }
 
 // Một hàng đầu trang hoặc chân trang: 3 chuỗi trái, giữa, phải; {title} {no} {date} {page} {pages} {author} {dept} {conf} {rev} được thay bằng giá trị. Cần context
 #let dien(s, muc) = {
@@ -78,7 +80,7 @@
   lang: "ja", font-than: "times", font-muc: "arial", rieng: (:), co: "thuong", muc-luc: true, bia: false,
   khung: false, duyet: "", kiem: "", lich-su: (), ngoai: false, nop: false, noibo: (), dau-trang: none, chan-trang: none, dau: (cheo: "", mau: "do", dam: "vua", chim: "", hinh: ""), ban-quyen: "", nam: "", soat: false, body,
 ) = {
-  if kieu == "isscc" { return isscc(title: title, ngoai: ngoai, noibo: noibo, nop: nop, tren: lop-tren(dau, (title: title, no: id, date: date, author: "", dept: "", rev: "", conf: mat, year: nam)), duoi: lop-duoi(dau), [#par[*#title*]\[Placeholder for Author List\]\ \[Placeholder for Affiliations\]
+  if kieu == "isscc" { return isscc(title: title, ngoai: ngoai, noibo: noibo, nop: nop, tren: lop-tren(dau, (title: title, no: id, date: date, author: "", dept: "", rev: "", conf: mat, year: nam)), duoi: lop-duoi(dau), soat: soat, [#par[*#title*]\[Placeholder for Author List\]\ \[Placeholder for Affiliations\]
 
 ] + body + if soat { soat-rong(612pt - 83pt - 58pt) }) }
   let t = chu.at(lang)
@@ -155,6 +157,10 @@
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.caption.where(kind: table): set block(sticky: true) // tên bảng không nằm lại cuối trang trước
   show figure.where(kind: table): set block(breakable: true)
+  show figure.where(kind: "ma"): set block(breakable: true); show figure.where(kind: "ma"): set figure.caption(position: top); show figure.caption.where(kind: "ma"): set block(sticky: true)
+  show figure.where(kind: "ma"): it => if it.placement != none { it } else { layout(c => block(width: 100%, breakable: measure(it, width: c.width).height > 85mm, it)) }
+  show figure.where(kind: raw): set block(breakable: true) // mã dài hơn một trang: không ngắt thì phần thừa rơi khỏi giấy
+  show figure.where(kind: raw): it => if it.placement != none { it } else { layout(c => block(width: 100%, breakable: measure(it, width: c.width).height > 85mm, it)) }
   // bảng thấp thì đi liền một khối cùng với tên, không cắt đôi qua hai trang. Đo cả figure vì sticky ở trên không giữ được tên khi thân bảng là một khối không ngắt
   show figure.where(kind: table): it => if it.placement != none { it } else { layout(c => block(width: 100%, breakable: measure(it, width: c.width).height > 85mm, it)) }
   show figure.caption: set text(font: goth, size: if hai { 8pt } else if to { 11pt } else { 9pt })
@@ -169,7 +175,7 @@
   // Tham chiếu: @x[] nối liền chữ Nhật; công thức có ngoặc; mục ghi 章/節
   show ref: it => {
     let e = it.element
-    if e == none { it }
+    if e == none { if soat { nhac-thieu(it) } else { it } }
     else if e.func() == heading {
       let n = counter(heading).at(e.location())
       if e.numbering == so-muc or e.numbering == none { link(e.location(), if ieee { (if lang == "vi" { "Mục " } else { "Section " }) + numbering("I", n.first()) + if n.len() > 1 { "-" + numbering("A1", ..n.slice(1)) } } else { (t.muc)(n) }) }
@@ -225,6 +231,7 @@
 // Hình: tự co vừa trang. w: tỉ lệ bề ngang (vd 60%), h: cao tối đa, float: true cho hình trôi lên đầu hoặc cuối trang, wide: true cho hình chạy ngang cả 2 cột, sup: true cho hình phụ S1–S3 của bản thảo ISSCC
 #let fig(file, caption, w: auto, h: 95mm, float: false, wide: false, sup: false) = figure(
   layout(cho => {
+    if thieu-hinh(file) { return hinh-thieu(file) }
     let p = "/images/" + file
     let m = measure(image(p))
     let k = if cau-hinh.get().isscc { calc.min(cho.width / m.width, cho.height / m.height) } else if w == auto { calc.min(1, cho.width / m.width, h.to-absolute() / m.height) } else { w * cho.width / m.width }
@@ -242,7 +249,7 @@
     let rong = cho.width * (w / 100%); let o = (rong - ho * (cot - 1)) / cot; let hang = hinh.chunks(cot)
     let nhan = (i, chu) => align(center, { numbering("(a)", i + 1); if chu != none [ #chu] })
     let cao = if isscc { calc.max(1pt, (cho.height - hinh.enumerate().map(((i, x)) => measure(nhan(i, x.last()), width: o).height).fold(0pt, calc.max) * hang.len() - 4mm * hang.len()) / hang.len()) } else { h.to-absolute() }
-    let ve = file => { let p = "/images/" + file; let m = measure(image(p)); image(p, width: m.width * if isscc { calc.min(o / m.width, cao / m.height) } else { calc.min(1, o / m.width, cao / m.height) }) }
+    let ve = file => if thieu-hinh(file) { hinh-thieu(file) } else { let p = "/images/" + file; let m = measure(image(p)); image(p, width: m.width * if isscc { calc.min(o / m.width, cao / m.height) } else { calc.min(1, o / m.width, cao / m.height) }) }
     align(center, grid(columns: (o,) * cot, column-gutter: ho, row-gutter: 2mm, align: center + horizon,
       ..hang.enumerate().map(((r, x)) => { let bu = (none,) * (cot - x.len()); x.map(y => ve(y.first())) + bu + x.enumerate().map(((i, y)) => grid.cell(align: center + top, inset: (bottom: if r + 1 < hang.len() { 2mm } else { 0mm }), nhan(r * cot + i, y.last()))) + bu }).flatten()))
   }), caption: chung, kind: image, placement: if float or wide { auto } else { none }, scope: if wide { "parent" } else { "column" }, ..if sup { (supplement: [S]) })
@@ -262,7 +269,14 @@
 #let o-dau-doi = x => if x.contains("\u{E020}") or x.contains("\u{E022}") { x.replace(regex("\u{E020}([^\u{E021}]*)\u{E021}"), m => "#text(fill: rgb(\"#1d4ed8\"), underline[#h(0pt)" + m.captures.first() + "])").replace(regex("\u{E022}([^\u{E023}]*)\u{E023}"), m => "#text(fill: rgb(\"#c01c28\"), strike[#h(0pt)" + m.captures.first() + "])") } else { x }
 
 // Bảng: mỗi dòng một hàng, cột cách nhau bằng | (hoặc Tab). Dòng đầu là tiêu đề, trừ khi header: false. header: 2 là tiêu đề hai dòng: ô trống ở dòng một nhập vào ô bên trái, ô trống ở dòng hai nhập vào ô bên trên
-#let tbl(caption, data, cols: auto, header: true, wide: false) = {
+// align: "lcr" là căn trái, giữa, phải cho từng cột. mark: true thì ô chỉ ghi kết quả (Đạt, FAIL, 合格, ○…) có màu xanh, vàng, đỏ
+#let mau-o(x) = {
+  let x = lower(x.replace(regex("[\u{E020}-\u{E023}*_]"), "").trim()); let la = r => x.match(regex("^(" + r + ")$")) != none
+  if la("pass(ed)?|ok|go|done|closed|met|green|on track|đạt|xong|xanh|đúng hạn|合格|可|良|済|完了|緑|順調|○|◎|✓|☑") { rgb("#1a7f37") }
+  else if la("fail(ed)?|ng|nok|no-?go|not met|red|late|blocked|không đạt|đỏ|trễ|不合格|不可|否|赤|遅れ|×|✗") { rgb("#b42318") }
+  else if la("tbd|tba|open|conditional|yellow|amber|at risk|in progress|not tested|chưa đo|chưa xong|đang làm|có điều kiện|vàng|có rủi ro|条件付き|条件付き合格|未|未測定|対応中|黄|注意|△") { rgb("#b45309") }
+}
+#let tbl(caption, data, cols: auto, header: true, wide: false, align: auto, mark: false) = {
   let nguon = data.text.replace(regex("(`[^`\n]*`)|[ \t]*<[bB][rR][ \t]*/?>[ \t]*"), m => if m.captures.first() != none { m.captures.first() } else { " \\ " }) // <br> trong ô là xuống dòng, trừ khi nằm trong `mã`
   if not nguon.contains("|") and not nguon.contains("\t") { nguon = nguon.replace("｜", "|") } // gạch đứng full-width do IME
   let hang = nguon.split("\n").filter(r => r.trim() != "").enumerate().filter(((i, r)) => i != 1 or header in (false, 0) or r.trim().match(regex("^[\s|:\-]*--[\s|:\-]*$")) == none).map(x => x.last()) // dòng kẻ kiểu markdown |---|---| ngay dưới tiêu đề
@@ -280,7 +294,8 @@
     let o = hang.slice(dau).map(r => r.at(c).replace(regex("\u{E022}[^\u{E023}]*\u{E023}|[\u{E020}\u{E021}\\\\]"), "").trim().replace(regex("^[*_]+([^*_]+)[*_]+$"), m => m.captures.first())).filter(x => x != "")
     o.len() > 0 and o.all(x => (x.match(regex("^[<>≤≥~≈±+\-−約～]*\s*[\d.,]+")) != none and x.match(regex("[、。，：（]|\d[/:]\d|[\p{Han}\p{Hiragana}\p{Katakana}]{3}")) == none) or x in ("-", "−", "—", "–"))
   }
-  let canh = range(n).map(c => if so(c) { right } else { left })
+  let canh = range(n).map(c => if type(align) == str and c < align.len() { (l: left, c: center, r: right).at(align.at(c), default: left) } else if type(align) == array and c < align.len() { align.at(c) } else if type(align) == alignment { align } else if so(c) { right } else { left })
+  let co-mau = x => mark and mau-o(x) != none
   let o = x => if x in ("-", "+", "=") { x } else { eval(o-dau-doi(x).replace(regex("^([-+=/]+|\\d+\\.)(\\s)"), m => if m.captures.at(0).ends-with(".") { m.captures.at(0).slice(0, -1) + "\\." } else { m.captures.at(0).clusters().map(k => "\\" + k).join() } + m.captures.at(1)), mode: "markup") } // + - = 1. ở đầu ô là chữ, không phải gạch đầu dòng
   // Ô tiêu đề: (chữ, cột, dòng, rộng mấy cột, cao mấy dòng). Hai dòng thì gộp ô trống
   let o-dau = if dau != 2 { hang.slice(0, dau).enumerate().map(((y, r)) => r.enumerate().map(((x, c)) => (c, x, y, 1, 1))).flatten().chunks(5) } else {
@@ -297,10 +312,10 @@
   let ke = (x, y) => (top: if y == 0 { .9pt } else if y == dau { .5pt } else if y < dau { if x in nhom { .4pt } else { 0pt } } else { .25pt + luma(190) }, bottom: if y == hang.len() - 1 { .9pt } else { 0pt })
   let than = (co, le, cot) => { set text(co); table(columns: cot, align: (x, y) => canh.at(x) + horizon, inset: (x: le, y: if le < 5pt { 3pt } else { 4.5pt }), stroke: ke,
     ..if dau > 0 { (table.header(..o-dau.map(((c, x, y, rong, cao)) => table.cell(x: x, y: y, colspan: rong, rowspan: cao, align: if rong > 1 { center + horizon } else { auto }, strong(o(c))))),) },
-    ..hang.slice(dau).flatten().map(o)) }
+    ..hang.slice(dau).flatten().map(x => if co-mau(x) { let m = mau-o(x); table.cell(fill: m.lighten(88%), text(fill: m, strong(o(x)))) } else { o(x) })) }
   // Typst chia đều các cột khi thiếu chỗ, nên chữ dài chờm sang cột bên. Ở đây cột nào cũng rộng ít nhất bằng chữ dài nhất của nó. Vẫn không đủ thì bớt lề rồi thu nhỏ chữ, tới 65%
   let vua-khung = (co, le, rong) => {
-    let ds = range(n).map(c => o-dau.filter(o => o.at(1) == c and o.at(3) == 1).map(o => (o.at(0), true)) + hang.slice(dau).map(r => (r.at(c), false)))
+    let ds = range(n).map(c => o-dau.filter(o => o.at(1) == c and o.at(3) == 1).map(o => (o.at(0), true)) + hang.slice(dau).map(r => (r.at(c), co-mau(r.at(c)))))
     let do = (x, dam) => measure(text(co, if dam { strong(o(x)) } else { o(x) })).width
     let tron = (t, dam) => if t == "" { 0pt } else { measure(text(co, if dam { strong(t) } else { t })).width } // chữ không qua eval: nửa câu có dấu * hay ngoặc lẻ thì eval sẽ báo lỗi
     let tu-dai = (x, dam) => { // chữ dài nhất không ngắt được: một công thức cùng chữ dính với nó, một từ, hay một chữ Nhật
@@ -320,7 +335,7 @@
   figure(kind: table, caption: caption, placement: if wide { auto } else { none }, scope: if wide { "parent" } else { "column" }, context {
     let c = cau-hinh.get(); let hai = c.hai or c.isscc; let co = if hai { 8pt } else if c.at("to", default: false) { 11.5pt } else { 9.5pt }; let le = if hai { 4.5pt } else { 7pt }
     if cols != auto { return than(co, le, cols) }
-    layout(cho => align(center, if measure(than(co, le, n)).width <= cho.width { than(co, le, n) } else {
+    layout(cho => std.align(center, if measure(than(co, le, n)).width <= cho.width { than(co, le, n) } else {
       let (co, le, cot, tran) = vua-khung(co, le, cho.width)
       if tran and c.at("soat", default: false) { place(link("rl-bang:" + str(counter(figure.where(kind: table)).get().first()), box(width: 1pt, height: 1pt))) }
       than(co, le, cot)
@@ -334,7 +349,7 @@
 // Kết luận nổi bật: #status("GO")[lý do]. Màu theo chữ: có điều kiện, chưa rõ → vàng; không đạt → đỏ; đạt → xanh
 #let status(ket, body) = {
   let co = r => ket.contains(regex("(?i)" + r))
-  let mau = if ket.trim() == "" { rgb("#64748b") } else if co("condition|điều kiện|条件|保留|tbd|未|chưa") { rgb("#b45309") } else if co("no.?go|fail|\\bng\\b|reject|không|不|否|中止|khó") { rgb("#b42318") } else if co("\\bgo\\b|\\bok\\b|pass|approv|đạt|duyệt|合格|可|承認|完了|done|closed") { rgb("#1a7f37") } else { rgb("#1d4ed8") }
+  let mau = if ket.trim() == "" { rgb("#64748b") } else if mau-o(ket) != none { mau-o(ket) } else if co("condition|điều kiện|条件|保留|tbd|未|chưa|\\bnot (yet|tested|done|started|released|applicable)\\b|on.?hold|pending|\\bopen\\b|warning|caution|cảnh báo|要修正|対応中") { rgb("#b45309") } else if co("no.?go|fail|\\bnot\\b|\\bnok\\b|(un|dis)approv|danger|\\bng\\b|reject|không|不|否|中止|khó") { rgb("#b42318") } else if co("\\bgo\\b|\\bok\\b|pass|approv|đạt|duyệt|合格|可|承認|完了|done|closed") { rgb("#1a7f37") } else { rgb("#1d4ed8") }
   block(width: 100%, above: 1.2em, below: 1.2em, breakable: false, stroke: .8pt + mau, grid(columns: (auto, 1fr), fill: (x, _) => if x == 0 { mau } else { mau.lighten(92%) }, inset: (x: 10pt, y: 9pt), align: horizon,
     text(fill: white, size: 1.1em, strong(if ket.trim() == "" { "?" } else { ket })), { set par(first-line-indent: 0pt); body }))
 }
@@ -352,6 +367,17 @@
 #let note(body) = block(width: 100%, inset: (x: 10pt, y: 9pt), stroke: (left: 3pt + xanh), fill: rgb("#f1f5fd"), above: 1.2em, below: 1.2em, {
   set par(first-line-indent: 0pt); body
 })
+
+#let warning(body) = block(width: 100%, inset: (x: 10pt, y: 9pt), stroke: (left: 3pt + rgb("#b45309")), fill: rgb("#fdf4e7"), above: 1.2em, below: 1.2em, {
+  set par(first-line-indent: 0pt); context strong(text(fill: rgb("#92400e"), chu.at(cau-hinh.get().lang).canh-bao)); h(.8em); body
+})
+
+// Mã nguồn có số và tên, nhắc tới được bằng @: #code([Tên], ```c … ```) <ma-ten>
+#let code(caption, body) = figure(std.align(left, body), caption: caption, kind: "ma", supplement: context chu.at(cau-hinh.get().lang).ma)
+// Mục không đánh số (Lời cảm ơn, Tóm tắt) và công thức riêng dòng không số
+#let unnumbered(body) = heading(level: 1, numbering: none, body)
+#let nonum(body) = { set math.equation(numbering: none); body }
+#let appendix = [] // đứng riêng một dòng thì chuanBi đã đổi, xem so-phu-luc
 
 // Tên cũ (tiếng Nhật), giữ để mở được file viết trước khi đổi tên
 #let zu(..a, troi: false) = fig(..a, ..if troi { (float: true) })

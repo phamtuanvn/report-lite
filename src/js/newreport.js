@@ -48,8 +48,8 @@ export async function moMoi({ boDuoc, nap, luuRa, moTep }) {
     nutBt('xoa', 'Xoá mẫu', async () => { if (!await hoi(`Xoá mẫu “${m.name}”? Report đã tạo từ mẫu không bị ảnh hưởng.`, 'Xoá')) return; try { await xoaMau(m.name); } catch (e) { bao(e.message); } await veLai(); }, 'xoa'));
   let mauRieng = []; veLai = async () => { try { mauRieng = await dsMau(); } catch (e) { console.warn(e); mauRieng = []; } ve(); };
   const ve = () => { const l = nn.value; $('#moi-ds').replaceChildren(nut('Trang trắng', 'Chỉ có phần đầu trang', '', () => trang(l)), ...mauRieng.map(cuaToi),
-    ...Object.values(khung).map(k => { // khung chỉ có tiếng Anh thì dùng tiếng Anh cho mọi lựa chọn
-      const lk = k[l] ? l : 'en', kl = k[lk], ku = k[ui] || k.ui?.[ui] || k.en; return nut(ui === lk ? kl.ten : `${kl.ten} · ${ku.ten}`, ku.mota, kl.text, () => trang(lk, kl), kl); }),
+    ...[['', 'Công việc'], ['school', 'Trường học'], ['paper', 'Bài báo']].flatMap(([nhom, ten]) => [el('h3', { textContent: ten }), ...Object.values(khung).filter(k => (k.en.nhom || '') === nhom).map(k => { // khung chỉ có tiếng Anh thì dùng tiếng Anh cho mọi lựa chọn
+      const lk = k[l] ? l : 'en', kl = k[lk], ku = k[ui] || k.ui?.[ui] || k.en; return nut(ui === lk ? kl.ten : `${kl.ten} · ${ku.ten}`, ku.mota, kl.text, () => trang(lk, kl), kl); })]), el('h3', { textContent: 'Xem thử' }),
     nut('Bài mẫu', 'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết', mau[l].text, () => baiMau(l), { khung: true, mucLuc: true })); };
   $('#mau-luu').onclick = moLuuMau; $('#mau-nhap').onclick = () => el('input', { type: 'file', accept: '.json', onchange: e => { if (e.target.files[0]) moTep(e.target.files[0]); } }).click();
   nn.value = D.meta.lang; nn.onchange = ve; await veLai(); h.showModal();

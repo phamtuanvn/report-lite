@@ -1,0 +1,53 @@
+# Đồ án môn học, bài tập lớn
+# Có bìa, mục lục, bảng phân công, phụ lục mã nguồn
+# on: toc, cover
+# group: school
+#unnumbered[Nhóm và phân công]
+
+#tbl([Phân công], ```
+Họ tên | MSSV | Phần đã làm | Đóng góp (%)
+ |  |  | 
+ |  |  | 
+```) <tbl-phan-cong>
+
+= Giới thiệu
+
+// Bài toán, mục tiêu, và phần nào không làm.
+
+= Cơ sở lý thuyết
+
+// Chỉ những gì một bạn cùng lớp cần để đọc tiếp.
+
+= Thiết kế
+
+== Yêu cầu
+
+#tbl([Yêu cầu], ```
+Yêu cầu | Mục tiêu | Lý do
+ |  | 
+```) <tbl-yeu-cau>
+
+== Sơ đồ chung
+
+// Thả sơ đồ khối vào đây, giải thích từng khối.
+
+== Chi tiết
+
+= Thực hiện
+
+= Kết quả kiểm thử
+
+#tbl([Kết quả kiểm thử], mark: true, ```
+Phép thử | Mục tiêu | Kết quả | Đánh giá
+ |  |  | 
+```) <tbl-kiem-thu>
+
+= Kết luận
+
+// Phần nào chạy được, phần nào chưa, làm gì tiếp.
+
+#appendix
+
+= Mã nguồn
+
+// #code([Vòng lặp chính], rồi đoạn mã giữa hai dòng ```) <ma-chinh>, sau đó nhắc tới bằng @ma-chinh.

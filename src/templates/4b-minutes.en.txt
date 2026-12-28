@@ -1,0 +1,37 @@
+# Meeting minutes
+# Decisions kept apart from actions. Every action has a name and a date
+#tbl([Meeting], cols: (auto, 1fr), ```
+Item | Details
+Date, place | 
+Present | 
+Absent | 
+Written by | 
+```) <tbl-meeting>
+
+= Decisions
+
+// Only what was decided. One line each, so people who were absent can read just this.
+
++ 
+
+= Actions
+
+#tbl([Actions], mark: true, ```
+Action | Who | Due | Status
+ |  |  | Open
+ |  |  | Open
+```) <tbl-actions>
+
+= Discussion
+
+== Topic 1
+
+// Who raised what, what the options were, why it was decided this way.
+
+= Still open
+
+- 
+
+= Next meeting
+
+// Date, place, topics.

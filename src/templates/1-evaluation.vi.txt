@@ -19,9 +19,14 @@ Nhiệt độ (°C) |
 Máy đo, board đo | 
 ```) <tbl-dieu-kien>
 
+#tbl([Thiết bị đo], ```
+Thiết bị | Kiểu máy | Số máy | Hạn hiệu chuẩn
+ |  |  | 
+```) <tbl-thiet-bi>
+
 = Kết quả
 
-#tbl([Kết quả đo], ```
+#tbl([Kết quả đo], mark: true, ```
 Mục | Spec | Min | Typ | Max | Đánh giá
  |  |  |  |  | 
  |  |  |  |  | 
@@ -35,6 +40,8 @@ Mục | Spec | Min | Typ | Max | Đánh giá
 Mục | Đo | Mô phỏng | Lệch | Lý do
  |  |  |  | 
 ```) <tbl-lech>
+
+// Chỗ nào làm khác quy trình đo thì ghi ở đây. Kết quả chỉ đúng cho các mẫu đã đo.
 
 = Việc tiếp theo
 

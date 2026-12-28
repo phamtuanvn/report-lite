@@ -66,7 +66,7 @@
           //その他
           bib-cite.at(0) + link(it.target, bib-cite.at(1)(cite-arr)) + bib-cite.at(3)
         } else {
-          link(it.target, it.supplement)
+          bib-cite.at(0) + link(it.target, bib-cite.at(1)(cite-arr)) + [, ] + it.supplement + bib-cite.at(3)
         }
       } else {
         it

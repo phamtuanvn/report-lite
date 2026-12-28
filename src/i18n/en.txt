@@ -28,7 +28,6 @@ Can font: ⇒ Fonts needed:
 `Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `This folder already has ${cu.join(', ')}. Overwrite?`
 'Ghi đè' ⇒ 'Overwrite'
 'File hình không đọc được' ⇒ 'This image file cannot be read'
-: chỉ nhận SVG, PNG, JPG` ⇒ : only SVG, PNG and JPG are accepted`
 `Đã cập nhật hình ${n}` ⇒ `Updated figure ${n}`
 'Bản' ⇒ 'Rev.'
 'Ngày' ⇒ 'Date'
@@ -164,7 +163,6 @@ ${Tên mục} ⇒ ${Section title}
 'Chưa có hình này. Kéo file vào trang' ⇒ 'This figure is missing. Drop the file onto the page'
 'Chỗ này không có số nên không tham chiếu được' ⇒ 'This item has no number, so it cannot be referred to'
 `Lệnh thiếu phần “${m[1]}”` ⇒ `The command is missing “${m[1]}”`
-`Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${i}) is wider than the column and runs off it. Add \\ where the line should break`
 'Thiếu nội dung sau dấu # hoặc trong công thức' ⇒ 'Something is missing after # or in the equation'
 'ô trống' ⇒ 'empty box'
 'nhãn' ⇒ 'label'
@@ -300,6 +298,60 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `font ${san.family} đã có sẵn` ⇒ `the font ${san.family} is already built in`
 'không có chữ cái Latin' ⇒ 'has no Latin letters'
 
+`${thieu.length} lỗi` ⇒ `${thieu.length} error${thieu.length === 1 ? '' : 's'}`
+`${demTu(chu).toLocaleString('en')} từ` ⇒ `${demTu(chu).toLocaleString('en')} words`
+`Bảng ${o.bang}, hàng ${o.hang}, cột ${o.cot}: ${x.loi}` ⇒ `Table ${o.bang}, row ${o.hang}, column ${o.cot}: ${x.loi}`
+`${f.name}: File hình không đọc được` ⇒ `${f.name}: this image file cannot be read`
+`${f.name}: mở bằng Excel, chọn các ô, chép rồi dán vào đây` ⇒ `${f.name}: open it in Excel, copy the cells and paste them here`
+`${f.name}: mở bằng Word, chọn chữ, chép rồi dán vào đây` ⇒ `${f.name}: open it in Word, copy the text and paste it here`
+`${f.name}: chưa nhận PDF. Xuất hình ra SVG hoặc PNG rồi kéo vào` ⇒ `${f.name}: PDF figures are not supported. Export the figure as SVG or PNG and drop it here`
+`${f.name}: chỉ nhận hình, bảng CSV, file BibTeX và file report` ⇒ `${f.name}: only images, CSV tables, BibTeX files and report files can be dropped here`
+'Chỗ này đã đổi. Ctrl+Z rồi dán lại' ⇒ 'This text has changed. Press Ctrl+Z and paste again'
+'Đoạn vừa dán giống mã nguồn.' ⇒ 'The pasted text looks like source code.'
+'Đặt vào khối mã' ⇒ 'Put it in a code block'
+'Đoạn vừa dán giống Markdown hoặc LaTeX.' ⇒ 'The pasted text looks like Markdown or LaTeX.'
+'Đổi sang cú pháp của tool' ⇒ 'Convert it'
+`Nên xem lại ${xl.length} chỗ trước khi gửi` ⇒ `Worth checking before you send it: ${xl.length}`
+'Công thức này viết kiểu LaTeX nên in ra sai' ⇒ 'This equation is written in LaTeX, so it prints wrong'
+'Tiêu đề mục viết bằng dấu =, không phải dấu #' ⇒ 'Headings start with =, not #'
+'Đổi thành =' ⇒ 'Change to ='
+'Dòng này giống mã nguồn. Đặt cả đoạn mã giữa hai dòng ```' ⇒ 'This looks like source code. Put the whole code between two ``` lines'
+`Dấu ${c} này chưa có dấu đóng` ⇒ `This ${c} is never closed`
+`Đổi thành \\${c}` ⇒ `Change to \\${c}`
+'Đổi thành \\]' ⇒ 'Change to \\]'
+`Đổi thành \\#${m[1]}` ⇒ `Change to \\#${m[1]}`
+`Chưa có hình “${ten}”. Kéo file vào trang` ⇒ `Figure “${ten}” is missing. Drop the file onto the page`
+`Không có hình, bảng, công thức hay tài liệu nào tên “${ten}”` ⇒ `No figure, table, equation or reference is named “${ten}”`
+`Đổi thành @${gan}` ⇒ `Change to @${gan}`
+`Đổi thành \\@${ten}` ⇒ `Change to \\@${ten}`
+'Chưa có tiêu đề' ⇒ 'The report has no title'
+'Chưa có tên người viết' ⇒ 'The report has no author'
+`Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”` ⇒ `The text never refers to “${x.ten || x.khoa}”`
+`Còn chỗ để ${m[0]}` ⇒ `${m[0]} is still in the text`
+'Hình chưa có chú thích' ⇒ 'A figure has no caption'
+`Ký tự ${m[1]} không dùng được ở đây` ⇒ `The character ${m[1]} cannot be used here`
+'Thiếu dấu phẩy giữa hai phần trong ngoặc của lệnh' ⇒ 'A comma is missing between two parts inside the command’s parentheses'
+'Dòng bắt đầu bằng / là mục giải nghĩa, viết: / từ: nghĩa' ⇒ 'A line starting with / defines a term. Write: / term: meaning'
+'Lệnh sau dấu # viết chưa đủ' ⇒ 'The command after # is incomplete'
+`Lệnh không có tuỳ chọn “${m[1]}”` ⇒ `The command has no option “${m[1]}”`
+'Phần trong ngoặc của lệnh viết chưa đúng' ⇒ 'Something inside the command’s parentheses is written wrong'
+'khung cảnh báo' ⇒ 'warning box'
+'mã nguồn có tên và số' ⇒ 'numbered source code'
+'từ đây là phụ lục A, B…' ⇒ 'start appendices A, B…'
+'mục không đánh số' ⇒ 'section without a number'
+'công thức không đánh số' ⇒ 'equation without a number'
+'mã nguồn' ⇒ 'code'
+'Công việc' ⇒ 'Work'
+'Trường học' ⇒ 'School'
+'Bài báo' ⇒ 'Papers'
+'Xem thử' ⇒ 'See how it works'
+'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'This equation is wider than the column, so it runs outside. Add \\ where the line should break'
+`Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${so(i)}) is wider than the column and runs off it. Add \\ where the line should break`
+`Tên “${ten}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${ten}” is used in more than one place. Rename one of them`
+'Đổi thành \\`' ⇒ 'Change to \\`'
+`Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `The new photos take ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, which makes the report and PDF large.`
+'Thu nhỏ ảnh' ⇒ 'Shrink photos'
+`Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `Saved ${(bot / 1e6).toFixed(1)} MB. The original photo files on this computer are unchanged`
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
 Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ On every save, regenerate a .files folder next to the report with text.txt and figs, for viewing without this tool
@@ -504,3 +556,7 @@ PDF đánh dấu thay đổi ⇒ PDF with changes marked
 <span>Góp ý ⇒ Comment
 Font chỉ lưu trong trình duyệt này, không kèm trong file report ⇒ The font is kept in this browser only and is not saved in the report file
 Thêm font từ máy… ⇒ Add a font file…
+Số từ trong phần chữ, không tính bảng, công thức và mã. Tiếng Nhật đếm từng chữ ⇒ Words in the text, without tables, equations and code. Japanese is counted by character
+Để nguyên ⇒ Keep as is
+Ô chỉ ghi Đạt, Không đạt, PASS, FAIL, 合格… sẽ có màu xanh, vàng, đỏ ⇒ Cells that only say PASS, FAIL, OK, TBD… turn green, yellow or red
+Tô màu kết quả ⇒ Colour the results

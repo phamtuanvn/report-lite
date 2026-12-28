@@ -1,0 +1,48 @@
+# Lab report
+# Theory, equipment with serial numbers, results with uncertainty, discussion
+# group: school
+#tbl([Experiment], cols: (auto, 1fr), ```
+Item | Details
+Course, class | 
+Student ID | 
+Lab partners | 
+Date of experiment | 
+Instructor | 
+```) <tbl-experiment>
+
+= Purpose
+
+// What this experiment measures or confirms, in 1 or 2 sentences.
+
+= Theory
+
+// Only the equations used later. Ctrl+M opens the equation editor.
+
+= Equipment
+
+#tbl([Equipment], ```
+Instrument | Model | Serial number | Accuracy
+ |  |  | 
+```) <tbl-equipment>
+
+= Method
+
+// What you did, in past tense. Drop the circuit or setup photo here.
+
++ 
+
+= Results
+
+#tbl([Measured and calculated values], ```
+Quantity | Measured | Uncertainty | Theory | Difference (%)
+ |  |  |  | 
+ |  |  |  | 
+```) <tbl-results>
+
+= Discussion
+
+// Does the difference fit inside the uncertainty? If not, what explains it?
+
+= Conclusion
+
+// Answer the purpose, with the main number and its uncertainty.

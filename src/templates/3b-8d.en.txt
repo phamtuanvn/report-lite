@@ -1,0 +1,74 @@
+# 8D problem report
+# Containment kept apart from the permanent fix, two root causes, effectiveness check
+# on: frame
+#status("Open")[
+  // Open, Contained or Closed. One line on who is affected and how many parts.
+]
+
+= Team
+
+#tbl([Team], ```
+Role | Name | Department
+Leader |  | 
+Member |  | 
+```) <tbl-team>
+
+= Problem description
+
+#tbl([Problem], cols: (auto, 1fr), ```
+Question | Answer
+What is wrong, on which part | 
+Where and when it was found | 
+How many, out of how many | 
+What should happen instead | 
+```) <tbl-problem>
+
+= Containment
+
+// What protects the customer today. This is not the fix.
+
+#tbl([Containment actions], mark: true, ```
+Action | Scope (stock, in transit, at customer) | Who | Date | Result
+ |  |  |  | 
+```) <tbl-containment>
+
+= Root cause
+
+// Two separate questions. Answer both.
+
+*Why it happened:*
+
++ Why:
++ Why:
++ Why:
+
+*Why it was not detected:*
+
++ Why:
++ Why:
+
+= Permanent corrective action
+
+#tbl([Corrective actions], ```
+Action | Root cause it removes | Who | Due
+ |  |  | 
+```) <tbl-action>
+
+= Effectiveness check
+
+// Same test as the one that showed the problem, before and after.
+
+#tbl([Before and after], mark: true, ```
+Check | Before | After | Judgment
+ |  |  | 
+```) <tbl-check>
+
+= Prevent recurrence
+
+// Documents, checklists and similar products to update.
+
+- 
+
+= Closing
+
+// Lessons learned, and thanks to the team.

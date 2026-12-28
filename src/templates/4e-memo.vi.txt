@@ -1,0 +1,15 @@
+# Thư nội bộ một trang
+# Kính gửi, người gửi, về việc, rồi vào thẳng đề nghị
+*Kính gửi:*  \
+*Người gửi:*  \
+*Về việc:* 
+
+// Đoạn đầu: đề nghị gì hoặc đã quyết gì, hạn khi nào. Giữ trong một trang.
+
+*Bối cảnh.* 
+
+*Lý do.*
+
+- 
+
+*Cần anh chị làm gì.* 

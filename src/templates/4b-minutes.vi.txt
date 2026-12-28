@@ -1,0 +1,37 @@
+# Biên bản họp
+# Quyết định tách khỏi việc cần làm. Việc nào cũng có người làm và hạn
+#tbl([Cuộc họp], cols: (auto, 1fr), ```
+Mục | Nội dung
+Thời gian, địa điểm | 
+Có mặt | 
+Vắng mặt | 
+Người ghi | 
+```) <tbl-cuoc-hop>
+
+= Quyết định
+
+// Chỉ ghi điều đã chốt, mỗi điều một dòng, để người vắng mặt đọc riêng phần này là đủ.
+
++ 
+
+= Việc cần làm
+
+#tbl([Việc cần làm], mark: true, ```
+Việc | Người làm | Hạn | Trạng thái
+ |  |  | Chưa xong
+ |  |  | Chưa xong
+```) <tbl-viec>
+
+= Nội dung trao đổi
+
+== Vấn đề 1
+
+// Ai nêu gì, có những cách nào, vì sao chọn cách đã chốt.
+
+= Chưa chốt
+
+- 
+
+= Lần họp sau
+
+// Thời gian, địa điểm, nội dung.

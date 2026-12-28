@@ -21,3 +21,12 @@ export async function xuLyHinh(n, h) { // → { dat, canh } cho engine. Hỏng t
     return { dat: duoi === 'jpeg' ? bocThongTin(b) : b, canh: [] };
   } catch { return { dat: await veLai(g => { g.strokeStyle = 'red'; g.strokeRect(1, 1, 198, 58); }, duoi, 200, 60), canh: [THAY] }; }
 }
+export async function sangPNG(f) { // WebP, GIF, BMP…: Typst không đọc được nên đổi ra PNG. GIF động chỉ còn khung đầu
+  const a = await createImageBitmap(f); return new File([await veLai(g => g.drawImage(a, 0, 0), 'png', a.width, a.height)], f.name.replace(/\.[^.]*$/, '') + '.png', { type: 'image/png' });
+}
+export const CANH_ANH = 2400; // px, cạnh dài: in ngang trang A4 vẫn hơn 300 dpi
+export async function thuNho(h) { // ảnh chụp quá to → cạnh dài CANH_ANH. Trả hình mới, hoặc null nếu không nhẹ hơn
+  const a = await createImageBitmap(new Blob([b64(h.data)])), k = CANH_ANH / Math.max(a.width, a.height); if (k >= 1) return null;
+  const w = Math.round(a.width * k), c = Math.round(a.height * k), b = await veLai(g => { g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, w, c); }, 'jpeg', w, c), data = await new Promise(r => { const d = new FileReader(); d.onload = () => r(d.result.slice(d.result.indexOf(',') + 1)); d.readAsDataURL(new Blob([b])); });
+  return data.length < h.data.length ? { type: h.type, data } : null;
+}

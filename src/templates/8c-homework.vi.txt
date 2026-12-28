@@ -1,0 +1,22 @@
+# Bài tập về nhà
+# Họ tên, MSSV, môn học ở đầu. Công thức không đánh số
+# group: school
+*Họ tên:*  \
+*MSSV:*  \
+*Môn học:* 
+
+= Bài 1
+
+// Chép đề, rồi tới lời giải.
+
+*Lời giải.* 
+
+#nonum[$ x = (-b plus.minus sqrt(b^2 - 4 a c)) / (2 a) $]
+
+*Đáp số:* 
+
+= Bài 2
+
+*Lời giải.* 
+
+*Đáp số:* 

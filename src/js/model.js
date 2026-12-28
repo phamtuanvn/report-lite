@@ -115,21 +115,23 @@ export function sinh(d, { ngoai = false, phan = 'tat', soat = false } = {}) { //
     else muc.push(`tk-${r.type}(<${r.key}>, ${q(r.title)}, author: ${q(r.author)}, ${r.type === 'noibo' ? `no: ${q(r.no)}, ` : ''}url: ${q(r.url)}, date: ${q(r.date)})`);
   }
   if (bib.length) muc.unshift(`..${m.kieu === 'isscc' || m.kieu === 'hai' && m.lang !== 'ja' ? 'ieee-' : ''}bib-file(read("/refs.bib"))`);
+  const tep = { '/refs.bib': bib.join('\n'), '/figures.typ': `#let co-hinh = ${soat ? mang(Object.keys(d.images).map(q)) : 'none'}\n` };
   const cuoi = refs.length ? `\n\n#danh-sach(\n  ${muc.join(',\n  ')},\n)\n` : '\n';
   if (m.kieu === 'isscc') {
     const { chu, tomTat } = demChu(d.text, k => d.refs.some(r => r.key === k)), qc = [...new Set((m.title + ' ' + tomTat).match(QUANG_CAO)?.map(x => x.toLowerCase()) || [])];
     const la = [...new Set((m.title + d.text.replace(/\/\/.*$/gm, '')).match(/[^\x00-\x7f\p{Script=Greek}\p{P}\p{S}\u00a0-\u00bf]/gu) || [])].slice(0, 12).join('');
     const c = than => `#isscc-cuoi(title: ${q(m.title)}, phan: ${q(phan)}, chu: ${chu.length}, chu-max: (${ISSCC_CHU}, ${q(ISSCC_CHU.toLocaleString('en'))}), tt: ${tomTat.length}, la: ${q(la)}, qc: ${mang(qc.map(q))}, ${than}${muc.join(', ')})\n`;
-    return { main: phan === 'hinh' ? '#import "/template.typ": *\n#show: isscc.with(nop: true, title: ' + q(m.title) + ')\n' + c(`than: [\n${text}\n], `) : dau + text + '\n\n' + c(''), dau: dau.length, than: text.length, ve, tep: { '/refs.bib': bib.join('\n') }, khoa, dung, soChu: chu.length, soChuMax: ISSCC_CHU };
+    return { main: phan === 'hinh' ? '#import "/template.typ": *\n#show: isscc.with(nop: true, title: ' + q(m.title) + ')\n' + c(`than: [\n${text}\n], `) : dau + text + '\n\n' + c(''), dau: dau.length, than: text.length, ve, tep, khoa, dung, soChu: chu.length, soChuMax: ISSCC_CHU };
   }
-  return { main: dau + text + cuoi, dau: dau.length, than: text.length, ve, tep: { '/refs.bib': bib.join('\n') }, khoa, dung };
+  return { main: dau + text + cuoi, dau: dau.length, than: text.length, ve, tep, khoa, dung };
 }
 
 // Địa chỉ mà soat-rong đặt vào trang xem trước, rl-tran:<tổng số công thức>:<thứ tự>,… → cảnh báo ở đúng dòng
 export function congThucTran(dich, text) {
   const m = /^rl-tran:(\d+):([\d,]+)$/.exec(dich || ''); if (!m) return [];
   const ds = congThucRieng(text), khop = ds.length === +m[1]; // số lượng lệch (công thức do lệnh khác sinh ra) thì chỉ nói số in trong trang
-  return m[2].split(',').map(i => ({ tu: khop ? ds[i - 1].tu : null, den: khop ? ds[i - 1].den : null, loi: `Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng`, goc: `equation (${i}) is wider than the column: break it into lines with \\`, muc: 'warning', sua: null, noi: '' }));
+  const khongSo = d => /#nonum\[\s*$/.test(text.slice(0, d.tu)), so = i => khop ? ds.slice(0, i).filter(d => !khongSo(d)).length : i;
+  return m[2].split(',').map(i => ({ tu: khop ? ds[i - 1].tu : null, den: khop ? ds[i - 1].den : null, loi: khop && khongSo(ds[i - 1]) ? 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' : `Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng`, goc: `equation (${so(i)}) is wider than the column: break it into lines with \\`, muc: 'warning', sua: null, noi: '' }));
 }
 // Dấu $ mở mà quên đóng: Typst ghép nó với dấu $ của công thức sau, nên báo lỗi ở rất xa. Công thức không bao giờ có dòng trống ở giữa, nên cái đầu tiên như thế là chỗ sai
 export function dollarLac(text) {
@@ -163,5 +165,11 @@ export function dichLoi(x, g) {
   else if (/cannot reference/.test(goc)) loi = 'Chỗ này không có số nên không tham chiếu được';
   else if ((m = /missing argument: (\S+)/.exec(goc))) loi = `Lệnh thiếu phần “${m[1]}”`;
   else if (/expected expression/.test(goc)) loi = 'Thiếu nội dung sau dấu # hoặc trong công thức';
+  else if ((m = /the character `?(.+?)`? is not valid/.exec(goc))) loi = `Ký tự ${m[1]} không dùng được ở đây`;
+  else if (/expected comma/.test(goc)) loi = 'Thiếu dấu phẩy giữa hai phần trong ngoặc của lệnh';
+  else if (/expected colon/.test(goc)) loi = 'Dòng bắt đầu bằng / là mục giải nghĩa, viết: / từ: nghĩa';
+  else if (/expected (?:block|path|identifier|pattern|keyword)/.test(goc)) loi = 'Lệnh sau dấu # viết chưa đủ';
+  else if ((m = /unexpected argument: (\S+)/.exec(goc))) loi = `Lệnh không có tuỳ chọn “${m[1]}”`;
+  else if (/unexpected argument|unexpected (?:comma|colon|equals|identifier|string|number)/.test(goc)) loi = 'Phần trong ngoặc của lệnh viết chưa đúng';
   return { tu, den, loi, goc: x.loi, muc: x.muc, sua, noi: tu == null ? (x.duong || '') : '' };
 }

@@ -1,6 +1,7 @@
 # ISSCC draft manuscript
 # ISSCC 2027 rules: Arial Narrow 12 pt, figures on their own pages, self-check page
 # ISSCC
+# group: paper
 # ja: ISSCC 原稿 | ISSCC 2027 の規定に準拠: Arial Narrow 12 pt、図は別ページ、セルフチェックページ付き
 # vi: Bản thảo ISSCC | Theo quy định ISSCC 2027: Arial Narrow 12 pt, hình ở trang riêng, có trang tự kiểm
 #abstract[

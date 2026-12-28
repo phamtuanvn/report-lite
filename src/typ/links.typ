@@ -6,3 +6,10 @@
   if ngoai and la-noi-bo(it.dest, noibo) { return if it.body.has("text") and la-noi-bo(it.body.text, noibo) { thay } else { it.body } }
   if tran { it.body } else if mau != none { text(fill: mau, it) } else { it }
 }
+
+// Chỉ ở trang xem trước: hình và tên chưa có thì vẽ khung đỏ thay vì dừng cả bài, kèm link ẩn cho thieuTrongBai ở explain.js đọc.
+#import "figures.typ": co-hinh
+#let do-thieu = rgb("#c01c28")
+#let nhac-thieu(it) = box(fill: rgb("#fdeaea"), outset: (y: 2pt), link("rl-nhac:" + str(it.target), text(fill: do-thieu, "@" + str(it.target))))
+#let hinh-thieu(file) = link("rl-hinh:" + file, block(width: 100%, height: 28mm, stroke: 1pt + do-thieu, fill: rgb("#fdeaea"), align(center + horizon, text(fill: do-thieu, file))))
+#let thieu-hinh(file) = co-hinh != none and file not in co-hinh

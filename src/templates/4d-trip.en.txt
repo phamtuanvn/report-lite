@@ -1,0 +1,32 @@
+# Trip report
+# Purpose, result, what to do next
+#tbl([Trip], cols: (auto, 1fr), ```
+Item | Details
+Dates | 
+Place, company | 
+People met | 
+Travelled with | 
+```) <tbl-trip>
+
+= Purpose
+
+// What the trip was meant to settle.
+
+= Result
+
+// Answer the purpose first, then the details.
+
+= What was discussed
+
+- 
+
+= Next actions
+
+#tbl([Actions], ```
+Action | Who | Due
+ |  | 
+```) <tbl-actions>
+
+= Comments
+
+// What you noticed that is not in the results.

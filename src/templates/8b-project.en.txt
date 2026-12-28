@@ -1,0 +1,53 @@
+# Course project report
+# Cover, contents, who did what, appendix with code
+# on: toc, cover
+# group: school
+#unnumbered[Team and work split]
+
+#tbl([Team], ```
+Name | Student ID | Work done | Share (%)
+ |  |  | 
+ |  |  | 
+```) <tbl-team>
+
+= Introduction
+
+// The problem, the goal, and what is outside the scope.
+
+= Background
+
+// Only what a classmate needs to follow the rest.
+
+= Design
+
+== Requirements
+
+#tbl([Requirements], ```
+Requirement | Target | Reason
+ |  | 
+```) <tbl-requirements>
+
+== Overall structure
+
+// Drop the block diagram here and explain each block.
+
+== Details
+
+= Implementation
+
+= Test results
+
+#tbl([Test results], mark: true, ```
+Test | Target | Result | Judgment
+ |  |  | 
+```) <tbl-tests>
+
+= Conclusion
+
+// What works, what does not, what to do next.
+
+#appendix
+
+= Source code
+
+// #code([Main loop], and the code between two ``` lines) <code-main>, then refer to it as @code-main.

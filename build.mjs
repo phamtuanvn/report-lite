@@ -78,12 +78,13 @@ for (const f of fs.readdirSync(p('node_modules/mathlive/fonts'))) {
 
 const ban = JSON.parse(doc('package.json')).version, vt = JSON.parse(doc(NM + 'typst.ts/package.json')).version;
 const fonts = fs.readdirSync(p('src/fonts')).filter(f => /\.(ttf|otf)$/.test(f));
-// khung report: src/templates/<thứ tự>-<tên>.<ngôn ngữ>.txt, 2 dòng đầu là tên và mô tả, sau đó có thể có "# 2 columns" hoặc "# ISSCC" (bố cục), "# on: frame, toc, cover, history" (thứ nào không ghi là tắt) và "# vi: tên | mô tả" (tên ở giao diện khác khi khung chỉ có một ngôn ngữ)
+// khung report: src/templates/<thứ tự>-<tên>.<ngôn ngữ>.txt, 2 dòng đầu là tên và mô tả, sau đó có thể có "# 2 columns" hoặc "# ISSCC" (bố cục), "# on: frame, toc, cover, history" (thứ nào không ghi là tắt) "# group: school" hoặc "# group: paper" (nhóm trong hộp Mới, không ghi là công việc) và "# vi: tên | mô tả" (tên ở giao diện khác khi khung chỉ có một ngôn ngữ)
 const khung = {};
 for (const f of fs.readdirSync(p('src/templates')).sort()) {
   const m = /^(.+)\.(ja|en|vi)\.txt$/.exec(f), k = /^# (.+)\n# (.+)\n((?:# .+\n)*)([\s\S]+)$/.exec(doc('src/templates/' + f).toString().replace(/\r\n/g, '\n')); if (!m || !k) throw new Error('khung sai dạng: ' + f);
   const K = khung[m[1]] ??= {}; K[m[2]] = { ten: k[1], mota: k[2], kieu: k[3].includes('# 2 columns\n') ? 'hai' : k[3].includes('# ISSCC\n') ? 'isscc' : '', text: k[4] }; const bat = /^# on: (.*)$/m.exec(k[3])?.[1].split(/, */) ?? []; for (const [c, t] of [['khung', 'frame'], ['mucLuc', 'toc'], ['bia', 'cover'], ['lichSu', 'history']]) K[m[2]][c] = bat.includes(t);
-  for (const l of k[3].split('\n')) { const b = /^# on: (.*)$/.exec(l); if (l && !/^# (2 columns|ISSCC|(ja|vi): .+ \| .+)$/.test(l) && !b?.[1].split(/, */).every(x => ['frame', 'toc', 'cover', 'history'].includes(x))) throw new Error(`khung ${f}: không hiểu dòng: ${l}`); }
+  for (const l of k[3].split('\n')) { const b = /^# on: (.*)$/.exec(l); if (l && !/^# (2 columns|ISSCC|(ja|vi): .+ \| .+|group: (school|paper))$/.test(l) && !b?.[1].split(/, */).every(x => ['frame', 'toc', 'cover', 'history'].includes(x))) throw new Error(`khung ${f}: không hiểu dòng: ${l}`); }
+  { const n = /^# group: (.*)$/m.exec(k[3]); if (n) K[m[2]].nhom = n[1]; }
   for (const [, n, ten, mota] of k[3].matchAll(/^# (ja|vi): (.+?) \| (.+)$/gm)) (K.ui ??= {})[n] = { ten, mota };
 }
 const chung = [

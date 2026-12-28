@@ -45,7 +45,7 @@ export function trongLenh(s, vi) {
 export const TUY_CHON = {
   fig: [['w', '60%', 'w: ${60%}'], ['h', '95mm', 'h: ${60mm}'], ['float', 'true', 'float: true'], ['wide', 'true', 'wide: true']],
   figs: [['cols', '2', 'cols: ${2}'], ['w', '100%', 'w: ${80%}'], ['h', '95mm', 'h: ${60mm}'], ['float', 'true', 'float: true'], ['wide', 'true', 'wide: true']],
-  tbl: [['cols', '(auto, 1fr)', 'cols: (${auto, 1fr})'], ['header', '2, false', 'header: ${2}'], ['wide', 'true', 'wide: true']],
+  tbl: [['cols', '(auto, 1fr)', 'cols: (${auto, 1fr})'], ['header', '2, false', 'header: ${2}'], ['mark', 'true', 'mark: true'], ['align', '"lcr"', 'align: "${lcr}"'], ['wide', 'true', 'wide: true']],
 };
 export const KET_LUAN = ['GO', 'NO-GO', 'Conditional', 'PASS', 'FAIL', 'TBD', '合格', '不合格'];
 

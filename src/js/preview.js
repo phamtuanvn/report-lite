@@ -5,11 +5,14 @@ const TOI_DA = 2.4e7; // canvas lớn hơn chừng này điểm ảnh thì để
 export function taoXem(khung, { nhay, mo, doiCo, doiTrang, boQua = () => false, day = () => false }) {
   const kho = document.createElement('div'); kho.className = 'kho'; kho.innerHTML = '<div></div><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs></defs></svg>'; const [khac, netSvg] = kho.children, net = new Map(); /* id nét chữ → { h, el } */ const to = document.createElement('div'); to.className = 'to'; let khacChu = ''; khung.append(kho, to);
   let lanVe = 0, dauCu = '', zoom = 1, rong = 596; const trang = [];
-  function ve({ dau, net: them, trang: ds }) { // kết quả của pages.js
-    let dauTien = null; lanVe++;
-    if (dau.svg != null) { khacChu = dau.svg; khac.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${dau.svg}</svg>`; } dauCu = dau.ma;
+  // Nét chữ mới. Worker chỉ gửi mỗi nét một lần, nên phải nhận kể cả khi không vẽ trang của lần dựng đó
+  function nhanNet(them = []) {
     const moi = them.filter(([id, h]) => net.get(id)?.h !== h);
     if (moi.length) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); t.innerHTML = moi.map(x => x[1]).join(''); for (const [id, h] of moi) { const el = t.firstElementChild; net.get(id)?.el.remove(); net.set(id, { h, el }); netSvg.firstElementChild.append(el); } }
+  }
+  function ve({ dau, trang: ds }) { // kết quả của pages.js
+    let dauTien = null; lanVe++;
+    if (dau.svg != null) { khacChu = dau.svg; khac.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${dau.svg}</svg>`; } dauCu = dau.ma;
     ds.forEach(({ ma, w, h, svg }, i) => {
       let t = trang[i]; if (!t) { t = trang[i] = { el: document.createElement('div') }; t.el.className = 'trang'; t.el.dataset.so = i + 1; t.el.t = t; to.append(t.el); gan.observe(t.el); }
       if (svg == null) return; dauTien ??= i; t.ma = ma; t.cao = h; t.ngang = w; t.svg = svg; t.chu = null; if (!i) rong = w; /* theo trang đầu: trang ngang ở giữa không đổi cỡ xem */
@@ -57,7 +60,7 @@ export function taoXem(khung, { nhay, mo, doiCo, doiTrang, boQua = () => false, 
     let y = 0; for (let g = e.closest('.typst-text')?.parentNode; g && g !== t.el; g = g.parentNode) y += +(/translate\([^,]+,\s*([-\d.]+)/.exec(g.getAttribute('transform') || '')?.[1] || 0); return { s: e.textContent, i, y: y / t.cao };
   }));
   return {
-    ve, khung, cacChu, lan: () => lanVe, cho: (i, y) => trang[i].el.offsetTop + y * trang[i].el.offsetHeight, co: () => ({ dau: dauCu, trang: trang.map(t => t.ma) }), phong, zoom: () => zoom,
+    ve, nhanNet, khung, cacChu, lan: () => lanVe, cho: (i, y) => trang[i].el.offsetTop + y * trang[i].el.offsetHeight, co: () => ({ dau: dauCu, trang: trang.map(t => t.ma) }), phong, zoom: () => zoom,
     hien(cau, tiLe) { // cuộn tới đoạn chứa câu này nếu đang khuất
       const ds = []; for (const t of trang) for (const e of chu(t.el)) if (e.textContent.includes(cau)) ds.push([t, e]); if (!ds.length) return false;
       const vt = ([t]) => trang.indexOf(t) / Math.max(1, trang.length); ds.sort((a, b) => Math.abs(vt(a) - tiLe) - Math.abs(vt(b) - tiLe)); const g = ds[0][1].closest('.typst-text'); if (!g) return false;

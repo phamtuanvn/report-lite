@@ -1,0 +1,48 @@
+# Báo cáo thí nghiệm
+# Lý thuyết, thiết bị kèm số máy, kết quả kèm sai số, nhận xét
+# group: school
+#tbl([Buổi thí nghiệm], cols: (auto, 1fr), ```
+Mục | Nội dung
+Môn học, lớp | 
+MSSV | 
+Làm cùng | 
+Ngày làm | 
+Giảng viên hướng dẫn | 
+```) <tbl-buoi-tn>
+
+= Mục đích
+
+// Bài này đo hoặc kiểm chứng điều gì, 1–2 câu.
+
+= Lý thuyết
+
+// Chỉ những công thức sẽ dùng ở dưới. Ctrl+M để soạn công thức.
+
+= Thiết bị
+
+#tbl([Thiết bị], ```
+Thiết bị | Kiểu máy | Số máy | Độ chính xác
+ |  |  | 
+```) <tbl-thiet-bi>
+
+= Cách làm
+
+// Đã làm gì, theo thứ tự. Thả sơ đồ mạch hoặc ảnh bố trí vào đây.
+
++ 
+
+= Kết quả
+
+#tbl([Giá trị đo và tính], ```
+Đại lượng | Đo được | Sai số | Lý thuyết | Lệch (%)
+ |  |  |  | 
+ |  |  |  | 
+```) <tbl-ket-qua>
+
+= Nhận xét
+
+// Độ lệch có nằm trong sai số không? Nếu không thì do đâu?
+
+= Kết luận
+
+// Trả lời mục đích, kèm con số chính và sai số.

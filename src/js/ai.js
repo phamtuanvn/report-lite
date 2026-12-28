@@ -63,10 +63,21 @@ const LA_TEX = /\\[A-Za-z{,;:!]|[_^]\{/;
 const LA_TYPST = /"|[_^]\(|(?<![\\A-Za-z])(?:sqrt|root|overline|integral|approx|times|infinity|plus|dot|frac|alpha|beta|gamma|delta|Delta|epsilon|zeta|theta|kappa|lambda|sigma|Sigma|omega|Omega|phi|psi|rho|tau|pi|mu|eta)(?![A-Za-z])/;
 const canNgoac = s => { let d = 0; for (const c of s) { if (c === '[') d++; if (c === ']' && --d < 0) return false; } return !d; };
 const RIENG = /(?<!\\)\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g, TRONG = /(?<!\\)\\\(([\s\S]*?)\\\)|(?<![\\$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\$)/g; // công thức đứng riêng, công thức trong dòng
+// Bài viết bằng LaTeX: đổi mục, danh sách, trích dẫn, công thức có số về cú pháp của tool (hoặc Markdown, để phần sau đổi tiếp)
+function texVanBan(s) {
+  if (!/\\(?:(?:sub)*section|begin|textbf|textit|emph|cite[pt]?|eqref)\*?\{/.test(s)) return s; const nhom = '\\{((?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*)\\}', R = (ten, f, sau = '') => { const re = new RegExp('\\\\(?:' + ten + ')\\*?' + nhom + sau, 'g'); for (let i = 0; i < 4 && re.test(s); i++) { re.lastIndex = 0; s = s.replace(re, f); } };
+  s = s.replace(/^[\s\S]*?\\begin\{document\}|\\end\{document\}[\s\S]*$/g, '').replace(/(?<!\\)%.*$/gm, '');
+  s = s.replace(/\\begin\{(equation|align|gather|multline)(\*?)\}([\s\S]*?)\\end\{\1\2\}/g, (_, t, sao, x) => { const n = /\\label\{([^}]*)\}/.exec(x)?.[1]; x = x.replace(/\\label\{[^}]*\}|\\nonumber/g, '').trim(); return `\n\\[${t === 'align' ? `\\begin{aligned}${x}\\end{aligned}` : x}\\]${n ? ` <${n}>` : ''}\n`; });
+  s = s.replace(new RegExp('\\\\((?:sub)*)section\\*?' + nhom + '(?:\\s*\\\\label\\{([^}]*)\\})?', 'g'), (_, sub, t, n) => `\n${'='.repeat(sub.length / 3 + 1)} ${t}${n ? ` <${n}>` : ''}\n`);
+  R('textbf', '**$1**'); R('textit|emph', '_$1_'); R('texttt', '`$1`'); R('underline', '#underline[$1]'); R('footnote', '#footnote[$1]');
+  s = s.replace(/\\cite[pt]?(?:\[[^\]]*\])?\{([^}]*)\}/g, (_, k) => k.split(',').map(x => '@' + x.trim()).join(' ')).replace(/([\p{L}\d]?)[ ~]?\\(?:eq|auto|c|C)?ref\{([^}]*)\}/gu, (m, c, k) => c + (c || /^[ ~]/.test(m) ? ' ' : '') + '@' + k);
+  const tang = []; s = s.split('\n').map(d => { let m; if ((m = /^\s*\\begin\{(itemize|enumerate)\}/.exec(d))) { tang.push(m[1] === 'itemize' ? '-' : '+'); d = d.slice(m[0].length).replace(/^\[[^\]]*\]/, ''); if (!d.trim()) return null; } if ((m = /^\s*\\end\{(?:itemize|enumerate)\}/.exec(d))) { tang.pop(); d = d.slice(m[0].length); return tang.length && !d.trim() ? null : d; } return d.replace(/^\s*\\item\s*/, () => '  '.repeat(Math.max(0, tang.length - 1)) + (tang.at(-1) || '-') + ' '); }).filter(d => d != null).join('\n');
+  return s.replace(/\\([%&#_])/g, (_, c) => c === '%' || c === '&' ? c : '\\' + c).replace(/(?<=[\p{L}\d.)])~(?=\S)/gu, ' ').replace(/``(?!`)([^`\n]*?)''/g, '“$1”');
+}
 const CAT = /\u0001(\d+)\u0001/g;
 // AI hay quen tay viết Markdown và LaTeX: đổi về cú pháp của Report Lite. Phần trong ``` … ``` và ` … ` giữ nguyên
 export function docTraLoi(s, chuThich = 'Table', la = []) { // la: nhận các lệnh LaTeX không hiểu
-  s = lay(s.replace(/\r\n?/g, '\n')).replace(/^\n+|\s+$/g, '');
+  s = texVanBan(lay(s.replace(/\r\n?/g, '\n'))).replace(/^\n+|\s+$/g, '');
   const giu = [], cat = x => `\u0001${giu.push(x) - 1}\u0001`, tra = s => s.replace(CAT, (_, i) => giu[i]);
   const ghi = {}; s = s.replace(/```[\s\S]*?```/g, cat).replace(/^\[\^([^\]\s]+)\]:[ \t]*(.*(?:\n[ \t]+\S.*)*)\n?/gm, (m, k, x) => canNgoac(x) ? (ghi[k] = x.replace(/\s*\n\s*/g, ' ').trim(), '') : m).replace(/[ \t]*\[\^([^\]\s]+)\](?!:)/g, (m, k) => ghi[k] ? `#footnote[${ghi[k]}]` : m); // chú thích [^1]
   s = s.replace(/`[^`\n]+`/g, cat);

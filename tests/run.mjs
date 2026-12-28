@@ -82,7 +82,7 @@ await p.evaluate(() => { __rl.lay().meta.lang = 'ja'; }); // phần dưới th�
 await dat('= A\n\n本文\n\n図は@fig-khongco を見る。'); xet('lỗi đúng dòng', T(/^Dòng 5: Không có hình/, /^Line 5: No figure/).test(await loi()), await loi()); xet('giữ trang đúng gần nhất', await p.locator('.trang').count() >= 1);
 await dat('= A\n\n$ x + zeb $'); xet('lỗi biến + cách sửa', T(/Dòng 3: “zeb” không phải ký hiệu/, /Line 3: “zeb” is not a symbol/).test(await loi()), await loi()); xet('gạch đỏ trong ô soạn', await p.locator('.cm-lintRange-error').count() === 1);
 await dat('= A\n\n$ x + "zeb" $'); bang('hết lỗi', await loi(), '');
-await dat('#fig("thieu.svg", [a])'); xet('thiếu hình', T(/Chưa có hình/, /This figure is missing/).test(await loi()), await loi());
+await dat('#fig("thieu.svg", [a])'); xet('thiếu hình', T(/Chưa có hình/, /Figure “thieu\.svg” is missing/).test(await loi()), await loi());
 
 await dat('#tbl([a], header: false, ```\nx | 1\n```)'); bang('header: false', await loi(), '');
 // vị trí ngang của từng ô: góc trên trái trống thì tiêu đề không được lệch cột
@@ -181,7 +181,7 @@ for (const l of ['ja', 'en', 'vi']) {
     await cho(async () => { await p.locator('#moi-ds button').nth(i).click(); await p.waitForTimeout(80); if (await p.locator('#h-hoi[open]').count()) await p.click('#hoi-co'); });
     bang(`khung ${l} ${ten}`, await loi(), ''); bang('ngôn ngữ khung ' + ten, await p.evaluate(() => __rl.lay().meta.lang), /ISSCC/.test(ten) ? 'en' : l);
   }
-  bang('số khung ' + l, n, 10);
+  bang('số khung ' + l, n, 18);
 }
 
 // 2 cột kiểu IEEE, đủ 3 ngôn ngữ, hình và bảng chạy ngang, tham khảo kiểu IEEE

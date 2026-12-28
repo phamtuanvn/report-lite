@@ -1,0 +1,15 @@
+# One-page memo
+# To, From, Subject, then the request in the first paragraph
+*To:*  \
+*From:*  \
+*Subject:* 
+
+// First paragraph: what you ask for or what you decided, and by when. Keep the memo to one page.
+
+*Background.* 
+
+*Reasons.*
+
+- 
+
+*What I need from you.* 

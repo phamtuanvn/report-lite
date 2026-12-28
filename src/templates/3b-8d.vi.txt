@@ -1,0 +1,74 @@
+# Báo cáo 8D
+# Chặn tạm tách khỏi sửa gốc, hai nguyên nhân, kiểm lại hiệu quả
+# on: frame
+#status("Open")[
+  // Open, Đã chặn hoặc Closed. Một dòng: ai bị ảnh hưởng, bao nhiêu sản phẩm.
+]
+
+= Nhóm xử lý
+
+#tbl([Nhóm xử lý], ```
+Vai trò | Họ tên | Bộ phận
+Trưởng nhóm |  | 
+Thành viên |  | 
+```) <tbl-nhom>
+
+= Mô tả vấn đề
+
+#tbl([Vấn đề], cols: (auto, 1fr), ```
+Câu hỏi | Trả lời
+Hỏng gì, ở sản phẩm nào | 
+Thấy ở đâu, khi nào | 
+Bao nhiêu trên bao nhiêu | 
+Đúng ra phải thế nào | 
+```) <tbl-van-de>
+
+= Chặn tạm
+
+// Hôm nay cái gì đang bảo vệ khách hàng. Đây chưa phải là cách sửa.
+
+#tbl([Việc chặn tạm], mark: true, ```
+Việc | Phạm vi (tồn kho, đang chuyển, ở khách) | Người làm | Ngày | Kết quả
+ |  |  |  | 
+```) <tbl-chan-tam>
+
+= Nguyên nhân gốc
+
+// Hai câu hỏi riêng, trả lời cả hai.
+
+*Vì sao xảy ra:*
+
++ Vì sao:
++ Vì sao:
++ Vì sao:
+
+*Vì sao không phát hiện được:*
+
++ Vì sao:
++ Vì sao:
+
+= Cách sửa gốc
+
+#tbl([Việc sửa gốc], ```
+Việc | Bỏ được nguyên nhân nào | Người làm | Hạn
+ |  |  | 
+```) <tbl-sua-goc>
+
+= Kiểm lại hiệu quả
+
+// Cùng phép thử đã làm lộ ra vấn đề, trước và sau khi sửa.
+
+#tbl([Trước và sau khi sửa], mark: true, ```
+Phép thử | Trước | Sau | Đánh giá
+ |  |  | 
+```) <tbl-hieu-qua>
+
+= Phòng lặp lại
+
+// Tài liệu, checklist và sản phẩm tương tự cần cập nhật.
+
+- 
+
+= Kết thúc
+
+// Bài học rút ra, ghi nhận công sức của nhóm.

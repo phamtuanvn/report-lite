@@ -1,6 +1,7 @@
 # Two-column paper
 # IEEE journal style: abstract, index terms, Roman section numbers
 # 2 columns
+# group: paper
 #abstract[
   // The problem, what you did, and the main result with its number. One paragraph, 150 to 250 words.
 ]

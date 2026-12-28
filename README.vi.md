@@ -20,7 +20,7 @@ Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](exampl
 - Kéo thả hình SVG, PNG, JPG vào bài. Thả lại file trùng tên thì hình cập nhật.
 - Công thức: gõ thẳng, soạn trực quan, hoặc dán LaTeX (Ctrl+M).
 - Tham khảo: BibTeX, trang web, tài liệu nội bộ (link SharePoint, ổ mạng, số report).
-- Bấm Mới để chọn khung có sẵn: đo đánh giá, thiết kế, khảo sát khả thi, phân tích lỗi, design review, khảo sát kỹ thuật, bài báo 2 cột (Nhật, Anh, Việt).
+- Bấm Mới để chọn khung có sẵn: đo đánh giá, thiết kế, khảo sát khả thi, phân tích lỗi, design review, khảo sát kỹ thuật, 8D, biên bản họp, báo cáo tuần, báo cáo công tác, thư nội bộ, báo cáo thí nghiệm, đồ án môn học, bài tập, bài báo 2 cột (Nhật, Anh, Việt).
 - Mẫu riêng: trong nút Mới, bấm "Lưu report đang mở làm mẫu". Mẫu xuất ra file `.template.json` để chia cho người khác; mở hay kéo thả file đó vào tool là nhập mẫu.
 - Bố cục 1 cột (báo cáo) hoặc 2 cột: tiếng Anh, tiếng Việt theo kiểu IEEE journal, tiếng Nhật theo bài 2段組 của học hội.
 - Bản thảo ISSCC theo quy định 2027: hình tự dồn về trang 6 ô, có trang tự kiểm giới hạn, xuất đúng 2 PDF để nộp. Quy định đổi thì sửa `src/typ/isscc.typ`, riêng giới hạn số ký tự ở `src/js/model.js`.
@@ -53,9 +53,10 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/typ/template.typ` | Mẫu trang: sửa layout ở đây |
 | `src/typ/ieee.typ` | Danh sách tham khảo kiểu IEEE cho bài 2 cột |
 | `src/typ/isscc.typ` | Bản thảo ISSCC và trang tự kiểm |
-| `src/typ/links.typ` | Bỏ link nội bộ khi gửi ra ngoài |
+| `src/typ/links.typ`, `figures.typ` | Bỏ link nội bộ khi gửi ra ngoài; khung đỏ ở trang xem trước cho hình và tên chưa có |
 | `src/js/ai.js`, `src/ai-guide.md` | Lời nhắc và đọc câu trả lời của AI chat |
 | `src/js/scan.js` | Quét nguồn, tự sửa chỗ hay vấp trước khi đưa cho Typst |
+| `src/js/explain.js` | Chỉ ra chỗ sai trong bài và cách sửa: công thức LaTeX, hình thiếu, ô bảng hỏng, việc nên xem lại trước khi gửi |
 | `src/js/suggest.js` | Tìm xem chỗ con trỏ cần gợi ý gì |
 | `src/js/fileformat.js` | Tên trường tiếng Anh trong file report ↔ tên trong code |
 | `src/js/latex.js` | LaTeX → Typst |

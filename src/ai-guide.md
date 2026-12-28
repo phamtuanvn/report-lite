@@ -34,12 +34,16 @@ This is not Markdown. Do not use `#` for headings, `**` for bold, `|---|` lines 
 | `#figs(("a.svg", [Text A]), ("b.svg", [Text B]), [Caption]) <fig-name>` | Figures side by side, marked (a), (b) automatically. Refer to one as `@fig-name (a)`. Options: `cols: 2`, `w: 80%`, `float: true`, `wide: true` |
 | `#landscape[...]` | Puts a wide table or figure on its own landscape page |
 | `#note[*Key point:* ...]` | Highlight box |
+| `#warning[...]` | Warning box |
+| `#code([Caption], ```c ... ```) <code-name>` | Source code with a caption and number |
+| `#appendix` alone on a line | Sections after it become Appendix A, B |
+| `#unnumbered[Title]`, `#nonum[$ x = y $]` | Section, equation without a number |
 | `#status("GO")[Reason]` | Verdict box: GO, PASS, NO-GO, FAIL, Conditional, TBD |
 | `#link("https://...")[text]` | Link |
 | `#footnote[...]` | Footnote |
 | `// text` | Comment, not printed |
 
-Table: one row per line, columns separated by `|`, first row is the header, no separator line. For a line break inside a cell write `<br>`. Options after the data: `cols: (1fr, auto, auto)` for column widths, `header: 2` for a two-row header, where an empty cell in the first row joins the cell on its left and an empty cell in the second row joins the cell above:
+Table: one row per line, columns separated by `|`, first row is the header, no separator line. For a line break inside a cell write `<br>`. Options after the data: `cols: (1fr, auto, auto)` for column widths, `header: 2` for a two-row header, where an empty cell in the first row joins the cell on its left and an empty cell in the second row joins the cell above, `mark: true` to colour cells that hold only a verdict (PASS, FAIL, TBD), `align: "lcr"` to align each column:
 
 ```
 #tbl([Caption], ```

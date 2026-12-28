@@ -1,7 +1,7 @@
 // Bản thảo ISSCC. Số đo lấy từ Sample Draft Manuscript và Figure Template của ISSCC 2027:
 // khổ Letter, Arial Narrow 12 pt, dòng cách 27.55 pt; hình dồn về trang riêng, 6 ô mỗi trang, bảng cũng tính là hình; không in tên tác giả.
 #import "ieee.typ": ieee-list
-#import "links.typ": kieu-link
+#import "links.typ": kieu-link, nhac-thieu
 #import "enja/bib-setting-custom/bib-setting-tieice.typ": bib-init
 #let cau-hinh = state("rl-cau-hinh", (:))
 #let ds-hinh = state("rl-isscc-hinh", ())
@@ -17,7 +17,7 @@
   parbreak(); if ten != none { context if query(ref.where(target: ten)).len() > 0 { c } }
 }
 // nop: true là 2 PDF để nộp: không còn link nào, vì link có thể lộ nhóm tác giả
-#let isscc(title: "", ngoai: false, noibo: (), nop: false, tren: none, duoi: none, body) = {
+#let isscc(title: "", ngoai: false, noibo: (), nop: false, tren: none, duoi: none, soat: false, body) = {
   cau-hinh.update((lang: "en", ngoai: ngoai, noibo: noibo, hai: false, ieee: true, isscc: true))
   set document(title: title) // không ghi tác giả vào metadata
   set page(width: 612pt, height: 792pt, margin: (left: 83pt, right: 58pt, top: 65.6pt, bottom: 80pt), foreground: tren, background: duoi)
@@ -33,7 +33,7 @@
   show figure.where(kind: table): thu
   show ref: it => {
     let e = it.element
-    if e == none { it } else if e.func() == math.equation { link(e.location(), numbering("(1)", ..counter(math.equation).at(e.location()))) }
+    if e == none { if soat { nhac-thieu(it) } else { it } } else if e.func() == math.equation { link(e.location(), numbering("(1)", ..counter(math.equation).at(e.location()))) }
     else if e.func() == figure and e.kind in (image, table) { link(e.location(), so-hinh(e)) }
     else if e.func() == heading { emph(e.body) } else { it }
   }

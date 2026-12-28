@@ -19,9 +19,14 @@ Temperature (°C) |
 Instruments, test board | 
 ```) <tbl-conditions>
 
+#tbl([Instruments], ```
+Instrument | Model | Serial number | Calibration due
+ |  |  | 
+```) <tbl-instruments>
+
 = Results
 
-#tbl([Measurement results], ```
+#tbl([Measurement results], mark: true, ```
 Item | Spec | Min | Typ | Max | Judgment
  |  |  |  |  | 
  |  |  |  |  | 
@@ -35,6 +40,8 @@ Item | Spec | Min | Typ | Max | Judgment
 Item | Measured | Simulated | Gap | Reason
  |  |  |  | 
 ```) <tbl-gap>
+
+// Deviations from the test procedure, if any. The results apply only to the samples listed above.
 
 = Next actions
 

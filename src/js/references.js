@@ -35,9 +35,9 @@ export function moTK(type, r = null) {
   h.showModal();
 }
 let dangSua = null; // mục BibTeX đang sửa, null là đang thêm
-export function moBib(r = null) {
+export function moBib(r = null, chu = '') {
   dangSua = r; $('#bib-h').textContent = r ? 'Sửa BibTeX' : 'Dán BibTeX'; $('#bib-xong').textContent = r ? 'Lưu' : 'Thêm'; $('#bib-y').hidden = !!r;
-  $('#bib-dl').value = r ? TL.vietBib(r) : ''; $('#h-bib .bao').textContent = ''; $('#h-bib').showModal();
+  $('#bib-dl').value = r ? TL.vietBib(r) : chu; $('#h-bib .bao').textContent = ''; $('#h-bib').showModal();
 }
 $('#bib-xong').onclick = () => {
   try {

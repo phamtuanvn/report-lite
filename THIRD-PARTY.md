@@ -8,7 +8,7 @@
 | 418 Rust crates in the engine | MIT, Apache-2.0, BSD, Unicode-3.0 and others | List and texts in `src/licenses/rust.txt`. No license file could be found for 4 crates, so only their name, license type and authors are given |
 | CodeMirror 6 | MIT | Text editor |
 | MathLive (with the KaTeX fonts) | MIT, OFL | Visual equation editor |
-| enja-bib 0.2.0 | MIT | In `src/typ/enja`, modified: auto-jrubby removed, the tieice style prints vol./no., `@x[]` is accepted, line spacing of the list can be set, "and others" is understood, and the characters `<` `#` `$` `//` are printed correctly |
+| enja-bib 0.2.0 | MIT | In `src/typ/enja`, modified: auto-jrubby removed, the tieice style prints vol./no., `@x[]` is accepted, `@x[p. 5]` keeps the number and prints [1, p. 5], line spacing of the list can be set, "and others" is understood, and the characters `<` `#` `$` `//` are printed correctly |
 | citegeist 0.3.1 | MIT | In `src/typ/citegeist` |
 | BIZ UDMincho, BIZ UDGothic | OFL 1.1 | Japanese fonts |
 | Arimo | OFL 1.1 | Static instances cut from the Google Fonts variable font |

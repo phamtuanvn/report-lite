@@ -1,0 +1,24 @@
+# Báo cáo tuần
+# Xanh, vàng, đỏ cho từng việc, rủi ro kèm cách xử lý, việc tuần sau
+#status("Đúng hạn")[
+  // Đúng hạn, Có rủi ro hoặc Trễ. Một dòng về điều quan trọng nhất tuần này.
+]
+
+= Tiến độ
+
+#tbl([Tiến độ từng việc], mark: true, ```
+Việc | Trạng thái | Đã làm tuần này | Hạn
+ | Xanh |  | 
+ | Vàng |  | 
+```) <tbl-tien-do>
+
+= Vướng mắc và rủi ro
+
+#tbl([Rủi ro], ```
+Vướng mắc, rủi ro | Ảnh hưởng | Đang xử lý thế nào | Cần ai giúp
+ |  |  | 
+```) <tbl-rui-ro>
+
+= Tuần sau
+
+- 

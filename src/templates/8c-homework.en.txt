@@ -1,0 +1,22 @@
+# Homework
+# Name, student ID and course on top. Equations are not numbered
+# group: school
+*Name:*  \
+*Student ID:*  \
+*Course:* 
+
+= Problem 1
+
+// Copy the question, then the solution.
+
+*Solution.* 
+
+#nonum[$ x = (-b plus.minus sqrt(b^2 - 4 a c)) / (2 a) $]
+
+*Answer:* 
+
+= Problem 2
+
+*Solution.* 
+
+*Answer:* 

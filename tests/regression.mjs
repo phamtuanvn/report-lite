@@ -88,9 +88,49 @@ await nhom('dấu ~, @ và < viết như chữ', async () => {
   for (const s of ['= A <a-1>', 'a < b', '\\<5', 'x <- y']) bang('< giữ nguyên: ' + s, f(s), s);
   bang('trong ô của bảng', f('#tbl([x], ' + BT + '\nS1~S3 | @25°C | <5 | a<br>b\n' + BT + ')'), '#tbl([x], ' + BT + '\nS1\\~S3 | \\@25°C | \\<5 | a<br>b\n' + BT + ')');
 });
+await nhom('chữ thường không bị nuốt', async () => { // khi không chắc là cú pháp hay chữ thì in ra đúng ký tự đã gõ
+  const f = (s, khoa = []) => Q.chuanBi(s, [...Q.nhan(s).map(x => x.khoa), ...khoa]).text, giu = (ten, ...ds) => { for (const s of ds) bang(ten + ': ' + s, f(s), s); }, ra = (ten, vao, can) => bang(ten + ': ' + vao, f(vao), can), o = x => `#tbl([x], ${BT}\na | b\n${x} | 1\n${BT}) <tbl-a>`;
+  ra('sao và gạch chéo', 'src/*.c và lib/*.h ở đây.\n\nĐoạn sau.', 'src/\\*.c và lib/\\*.h ở đây.\n\nĐoạn sau.'); ra('hai gạch chéo', 'Tỉ số A//B là 3.', 'Tỉ số A/\\/B là 3.'); ra('phép chia', '5 // 6 lần', '5 /\\/ 6 lần'); ra('file', 'file:///C:/x', 'file:/\\//C:/x'); ra('đóng lẻ', 'x */ y', 'x \\*\\/ y'); ra('đậm sát gạch chéo', '*TT*/*SS*', '*TT*\\/*SS*');
+  giu('chú thích vẫn là chú thích', 'a // ghi chú', '// ghi chú', '/* ghi chú */ a', 'a /* ghi chú */ b', '/*\nnhiều dòng\n*/', 'https://a.b//c');
+  ra('chỉ số bus', 'DATA<7:0> và <3:0>', 'DATA\\<7:0> và \\<3:0>'); ra('kiểu', 'vector<int> x', 'vector\\<int> x'); ra('chỗ điền', 'Thay <name> bằng tên', 'Thay \\<name> bằng tên'); ra('br', 'một<br>hai <br/> ba', 'một \\ hai \\ ba'); bang('không vào gợi ý @', Q.nhan('vector<int> và DATA<7:0>\n\n= Mục <sec-a>').map(x => x.khoa), ['sec-a']);
+  giu('nhãn vẫn là nhãn', '= Mục <sec-a>', '#fig("a.svg", [b]) <fig-a>', '#fig("a.svg", [b])\n<fig-a>', '$ x $ <eq-a>', '```\nx\n``` <ma>', '#status("GO")[x] <kl>', '#link(<sec-a>)[x] và chữ <sec-a>', '#landscape[\n#fig("a.svg", [b]) <fig-a>\n]', '*REQ-1* <req-1> xem @req-1');
+  ra('phép nhân', 'S = a * b * c', 'S = a \\* b \\* c'); ra('tên chân', 'Kéo _CS xuống, giữ _WR cao.', 'Kéo \\_CS xuống, giữ \\_WR cao.'); ra('lệnh SCPI', '*RST; rồi *IDN?', '\\*RST; rồi \\*IDN?'); ra('gạch để điền', 'Ngày: ___/___/2026', 'Ngày: \\_\\_\\_/\\_\\_\\_/2026'); ra('hai gạch dưới', '__init__', '\\_\\_init\\_\\_'); ra('sao lẻ', 'Giá trị có * là điển hình.', 'Giá trị có \\* là điển hình.'); ra('con trỏ', 'int *p', 'int \\*p'); ra('qua đoạn', '*a\n\nb*', '\\*a\n\nb\\*'); ra('đậm kiểu Markdown', 'Rất **quan trọng** đấy', 'Rất *quan trọng* đấy'); ra('đậm nghiêng', '***x***', '*_x_*'); ra('danh sách bằng sao', '* a\n* b', '- a\n- b');
+  giu('đậm, nghiêng thật', '*đậm*', '*đậm có $x$ ở giữa* và _nghiêng_', 'これは*重要*です', '*_cả hai_*', '- *Tên:* chữ\n- *Khác:* chữ', '#note[*Ý chính:* chữ]', 'snake_case và 2*3', '*hai\ndòng*', '\\*RST', '`a*b _c`', 'https://a.b/c_d_e_ x', '#set text(size: 2 * 5pt)', '#let f(x) = x * 2\nchữ', '#text(size: 2 * 5pt)[a]', '#{ 2 * 3 }');
+  ra('tiền', 'Giá $5 hoặc $10 một cái.', 'Giá \\$5 hoặc \\$10 một cái.'); ra('tiền lẻ', 'Giá $5 thôi', 'Giá \\$5 thôi'); ra('tiền rồi công thức', 'Giá $5 còn $V_x$ là áp', 'Giá \\$5 còn $V_x$ là áp'); giu('công thức bắt đầu bằng số', '$5 "mV"$', '$5$', '$ 5 x $', '$2 x + 1$ và $3$');
+  ra('dấu # lẻ', 'CS# thấp, C#, PG#.', 'CS\\# thấp, C\\#, PG\\#.'); giu('dấu # của lệnh', '#fig("a", [b])', '#"a"', '#(1 + 2)', '#[a]', '#$x$'); ra('cộng trừ', '$(9.78 +- 0.05)$', '$(9.78 plus.minus 0.05)$'); giu('cộng số âm', '$a+-b$');
+  for (const [a, b] of [['DATA<7:0>', 'DATA\\<7:0>'], ['src/*.c', 'src/\\*.c'], ['A//B', 'A/\\/B'], ['CS#', 'CS\\#'], ['#', '\\#'], ['_CS', '\\_CS'], ['A*', 'A\\*'], ['$5', '\\$5'], ['US$', 'US\\$'], ['[0, 5)', '\\[0, 5)'], ['5]', '5\\]'], ['**a**', '*a*'], ['*a* và $x*y$', '*a* và $x*y$'], ['[1]', '[1]'], ['a<br>b', 'a<br>b'], ['#link("http://a")[b]', '#link("http://a")[b]'], ['`a*b`', '`a*b`']]) bang('ô bảng: ' + a, f(o(a)), o(b));
+  bang('ô này không kéo sang ô kia', f(o('*RST | *IDN?')), o('\\*RST | \\*IDN?')); bang('vị trí ngược', (() => { const s = 'a *b DATA<7:0> **x** zz', c = Q.chuanBi(s); return s.slice(c.ve(c.text.indexOf('zz'))); })(), 'zz');
+});
+await nhom('chỉ ra chỗ sai trong bài', async () => {
+  const X = await import('../src/js/explain.js').catch(() => ({})), l = s => X.toanLatex(s).map(x => [s.slice(x.tu, x.den), x.sua.thay]);
+  bang('công thức kiểu LaTeX', l('a $\\beta x$ b $V_{th}$ và $V_"th" / 2$'), [['$\\beta x$', '$beta x$'], ['$V_{th}$', '$V_"th"$']]); bang('riêng dòng giữ cách viết', l('$ \\frac{a}{b} $')[0]?.[1], '$ (a)/(b) $');
+  bang('mã, ghi chú, công thức đúng thì không', l(BT + '\n$\\beta$\n' + BT + '\n// $\\beta$\n$beta \\ gamma$ $"a_{b}"$'), []); bang('trong ô bảng', l('#tbl([c], ' + BT + '\n$\\alpha$ | 1\n' + BT + ')').length, 1);
+  const lr = (s, goc, tu, den = tu + 1) => X.lamRo([{ tu, den, loi: 'cũ', goc, muc: 'error', sua: null, noi: '' }], s).map(x => [x.loi === 'cũ', x.sua?.thay ?? null, x.tu]);
+  bang('# Tên mục', lr('a\n## Kết quả', 'expected expression', 4), [[false, '==', 2]]); bang('#include', lr('#include <a.h>', 'x', 1), [[false, null, 1]]); bang('[ chưa đóng', lr('#fig("a", [b', 'unclosed delimiter', 10), [[false, '\\[', 10]]);
+  bang('#tên lạ', lr('màu #ff0 nhé', 'unknown variable: ff0', 5, 8), [[true, '\\#ff0', 4]]); bang('lỗi trong công thức LaTeX chỉ còn một câu', X.lamRo([{ tu: 1, den: 3, loi: 'cũ', goc: 'x', muc: 'error' }], '$\\foo x$').map(x => x.muc), ['error']);
+  bang('đặt trùng tên', X.thieuTrongBai(['rl-nhac:x'], '= A <x>\n= B <x>\n@x', ['x', 'x']).map(x => [/nhiều chỗ/.test(x.loi), x.sua]), [[true, null]]); bang('` lẻ', lr('phím ` này', 'unclosed raw text', 5), [[true, '\\`', 5]]);
+  const pl = Q.chuanBi('= A\n\n#appendix\n\n= B @lac', []); bang('vị trí sau #appendix không lệch', pl.ve(pl.text.indexOf('@lac')), 20); bang('#appendix trong mã', Q.chuanBi(BT + '\n#appendix\n' + BT, []).text, BT + '\n#appendix\n' + BT); bang('ngoặc kép cong trong lệnh', Q.chuanBi('#fig(“a.svg”, [“b”])', []).text, '#fig("a.svg", [“b”])');
+  const th = X.thieuTrongBai(['rl-hinh:a%20b.png', 'rl-nhac:Fig-Loop', 'rl-nhac:gmail', 'https://a'], '#fig("a b.png", [c])\nxem @Fig-Loop\nab@gmail và @gmailx', ['fig-loop']);
+  bang('hình và tên chưa có', th.map(x => [x.tu, x.sua?.thay ?? null]), [[5, null], [25, '@fig-loop'], [37, '\\@gmail']]);
+  const o = X.oCuaBang('x\n#tbl([c], ' + BT + '\na | b\n1 | *2\n' + BT + ')\n#tbl([d], ' + BT + '\n| m | n |\n| 3 | $4 |\n' + BT + ')'); bang('ô của bảng', o.map(x => [x.chu, x.bang, x.hang, x.cot].join(' ')), ['a 1 1 1', 'b 1 1 2', '1 1 2 1', '*2 1 2 2', 'm 2 1 1', 'n 2 1 2', '3 2 2 1', '$4 2 2 2']);
+  bang('dòng lỗi về đúng ô', X.oHong({ vung: '4:3-4:5' }, o)?.chu, '*2'); bang('không có dòng', X.oHong({}, o), null);
+  const D = TL.moi(); Object.assign(D.meta, { title: '', author: '' }); D.text = '#fig("a.png", [Chú thích]) <fig-a>\nTBD và ' + BT + '\nTODO\n' + BT; bang('xem lại trước khi gửi', X.soatBai(D, Q.nhan(D.text), ['Chú thích']).length, 5);
+  bang('đếm từ', [X.demTu('một hai ba $x + y$ @fig-a'), X.demTu('結果です。'), X.demTu('')], [3, 4, 0]);
+  bang('đoạn dán là gì', ['chữ thường, giá $5', '# Tên\n**đậm**', '\\section{A}\nx', 'import os\ndef f(x):\n  return x', '= Mục\n#fig("a", [b])', 'a; b;', '$V_"th"$'].map(X.loaiDan), ['', 'md', 'md', 'ma', '', '', '']);
+});
+await nhom('file CSV', async () => { const { docCSV } = await import('../src/js/table.js'); bang('phẩy, nháy kép', docCSV('\ufeffa,b\r\n"1,5","x ""y"""\r\n\r\n'), 'a\tb\n1,5\tx "y"'); bang('chấm phẩy', docCSV('a;b\n1,5;2'), 'a\tb\n1,5\t2'); bang('xuống dòng trong ô', docCSV('a,b\n"1\n2",3'), 'a\tb\n1<br>2\t3'); });
+await nhom('bài LaTeX', async () => {
+  bang('mục, danh sách, trích dẫn', AI.docTraLoi('\\documentclass{article}\n\\begin{document}\n\\section{Intro}\\label{sec:a}\nText \\textbf{b} and \\emph{i} \\cite{r1,r2}.\n\\begin{itemize}\n\\item one\n\\item two\n\\end{itemize}\n\\end{document}').replace(/\n+/g, '\n'), '= Intro <sec:a>\nText *b* and _i_ @r1 @r2.\n- one\n- two');
+  const c = AI.docTraLoi('\\section{A}\n\\begin{equation}\\label{eq:v}\nV = \\frac{I}{g_m}\n\\end{equation}\nsee \\eqref{eq:v}'); xet('công thức có số', /\$ V = \(I\)\/\(g_m\) \$ <eq:v>/.test(c) && /see @eq:v/.test(c), c);
+});
+await nhom('danh sách gõ quen tay', async () => {
+  const f = s => Q.chuanBi(s, []).text; bang('• là gạch đầu dòng', f('a\n\n• một\n• hai'), 'a\n\n- một\n- hai'); bang('1) 2)', f('1) một\n2) hai'), '1. một\n2. hai'); bang('một dòng 1) thì để nguyên', f('1) một'), '1) một'); bang('a) b) mỗi mục một dòng', f('a) một\nb) hai'), 'a) một \\\nb) hai');
+  bang('Nhãn: giá trị', f('To: An\nFrom: Bình\nSubject: Họp\n\nChữ thường: một câu\nnối tiếp'), 'To: An \\\nFrom: Bình \\\nSubject: Họp\n\nChữ thường: một câu\nnối tiếp'); bang('=Tên', f('=Overview\n\na =b'), '= Overview\n\na =b');
+  bang('trong mã thì không đụng', f(BT + '\n1) a\n2) b\n' + BT), BT + '\n1) a\n2) b\n' + BT);
+});
 await nhom('dấu $ lạc', async () => {
   const f = s => { const x = TL.dollarLac(s); return x && [x.tu, x.den]; };
-  bang('chỉ đúng chỗ đầu tiên', f('a $x$ b\n\nGiá $5 một con\n\nrồi $y$ và $z$\n\n$ a = b $'), [13, 14]); bang('bài lành', [f('a $x$ b\n\n$ a \\\n = b $\n\nc'), f(''), f('giá \\$5')], [null, null, null]); bang('thiếu dấu đóng ở cuối bài', f('ab $x'), [3, 4]);
+  bang('chỉ đúng chỗ đầu tiên', f('a $x$ b\n\nGiá $a một con\n\nrồi $y$ và $z$\n\n$ a = b $'), [13, 14]); bang('bài lành', [f('a $x$ b\n\n$ a \\\n = b $\n\nc'), f(''), f('giá \\$5')], [null, null, null]); bang('thiếu dấu đóng ở cuối bài', f('ab $x'), [3, 4]);
 });
 await nhom('url trong BibTeX', async () => {
   const g = o => TL.sinh({ ...TL.moi(), text: '@a', refs: [{ key: 'a', type: 'bib', loai: 'misc', f: { title: 'T', year: '2020', ...o } }] }), h = g({ howpublished: '{\\url{https://a.b/c\\_d}}', note: 'xem \\href{https://e.f}{trang E}' }).tep['/refs.bib'];
@@ -265,7 +305,7 @@ const gia = () => {
   const the = n => ({ name: n, getFile: async () => new File([window.__dia[n] ?? ''], n), remove: async () => { delete window.__dia[n]; }, createWritable: async () => { let x; return { write: async v => { x = v; }, close: async () => { window.__dia[n] = x; } }; } });
   window.__dia = {}; window.showSaveFilePicker = async o => the(window.__ten || o.suggestedName); window.showOpenFilePicker = async () => [the(window.__mo)];
   window.showDirectoryPicker = async () => ({ getFileHandle: async (n, o) => { if (!o?.create && !(n in window.__dia)) throw new DOMException('không có', 'NotFoundError'); return the(n); } });
-  const G = Worker; window.Worker = class extends G { postMessage(m, t) { if (window.__hongW && m.viec === 'dung') return void setTimeout(() => this.onmessage({ data: { so: m.so, hong: 'giả' } }), 5); if (window.__cham && m.viec === 'pdf') { const c = window.__cham; window.__cham = 0; return void setTimeout(() => super.postMessage(m, t), c); } super.postMessage(m, t); } };
+  const G = Worker; window.Worker = class extends G { postMessage(m, t) { if (window.__chamD && m.viec === 'dung') { const c = window.__chamD; window.__chamD = 0; return void setTimeout(() => super.postMessage(m, t), c); } if (window.__hongW && m.viec === 'dung') return void setTimeout(() => this.onmessage({ data: { so: m.so, hong: 'giả' } }), 5); if (window.__cham && m.viec === 'pdf') { const c = window.__cham; window.__cham = 0; return void setTimeout(() => super.postMessage(m, t), c); } super.postMessage(m, t); } };
 };
 const moTrang = async cx => { const p = await cx.newPage(); await p.goto(URLT); await p.waitForFunction(() => window.__rl?.sanSang || window.__rl?.hong, null, { timeout: 60000 }); await p.evaluate(() => document.querySelectorAll('details.nhom').forEach(d => { d.open = true; })); return p; };
 const trang = (ten, f) => nhom(ten, async () => { const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }); await cx.addInitScript(gia); try { await f(await moTrang(cx), cx); } finally { await cx.close(); } });
@@ -720,7 +760,7 @@ await trang('công thức dài hơn cột', async p => {
 
 await trang('chữ dễ bị hiểu là lệnh in ra đủ', async p => {
   await nap(p, { text: 'VIN 1.6 ~ 3.6 V, S01~S30, đo @125°C, hỏi a.b@c.com, nhiễu <5 mV.', meta: { mucLuc: false } }); bang('không lỗi', await loi(p), ''); const c = await chu(p); for (const x of ['1.6 ~ 3.6 V', 'S01~S30', '@125°C', 'a.b@c.com', '<5 mV']) xet('in ' + x, c.includes(x), c);
-  await nap(p, { text: 'x\n\nGiá $5 một con\n\nrồi $y$ và\n\n$ a = b $\n\nhết $z$.' }); const l = await loi(p); xet('dấu $ lạc: chỉ một lỗi, đúng dòng', AN ? /^Line 3: This \$/.test(l) && !l.includes('Line 5') : /^Dòng 3: Dấu \$/.test(l) && !l.includes('Dòng 5'), l); await cho(p, () => p.click('#loi button')); bang('bấm sửa là hết', await loi(p), '');
+  await nap(p, { text: 'x\n\nGiá $a một con\n\nrồi $y$ và\n\n$ a = b $\n\nhết $z$.' }); const l = await loi(p); xet('dấu $ lạc: chỉ một lỗi, đúng dòng', AN ? /^Line 3: This \$/.test(l) && !l.includes('Line 5') : /^Dòng 3: Dấu \$/.test(l) && !l.includes('Dòng 5'), l); await cho(p, () => p.click('#loi button')); bang('bấm sửa là hết', await loi(p), '');
   await nap(p, { text: '@a', refs: [{ key: 'a', type: 'bib', loai: 'misc', f: { title: 'T', year: '2020', howpublished: '{\\url{https://a.b/c\\_d}}' } }] }); const t = (await chu(p)).replace(/\s/g, ''); xet('\\url trong BibTeX', t.includes('https://a.b/c_d') && !t.includes('url{'), t);
 });
 await trang('tham chiếu theo cách đánh số người viết đặt', async p => {
@@ -828,14 +868,63 @@ await trang('đang chọn trong danh sách gợi ý thì chưa báo lỗi', asyn
   await nap(p, { text: '= Mục một <sec-a>\n\nMột.' }); const cu = () => p.evaluate(() => [document.querySelector('#xem').classList.contains('cu'), !document.querySelector('#loi').hidden]), mo = () => p.isVisible('.cm-tooltip-autocomplete'); await p.click('.cm-content'); await p.keyboard.press('Control+End');
   await p.keyboard.type(' Xem @se', { delay: 30 }); await p.waitForSelector('.cm-tooltip-autocomplete'); await ngu(1500); bang('dừng ở danh sách', [await mo(), ...await cu()], [true, false, false]);
   await cho(p, () => p.keyboard.press('Enter')); await ngu(600); bang('chọn xong', [await p.evaluate(() => __rl.S.lay().endsWith('Xem @sec-a')), ...await cu()], [true, false, false]);
-  await p.keyboard.type(', @se', { delay: 30 }); await p.waitForSelector('.cm-tooltip-autocomplete'); await ngu(1200); bang('lại dừng', await cu(), [false, false]); await p.keyboard.press('Escape'); await ngu(1200); bang('đóng danh sách mà chưa chọn thì báo lỗi', [await mo(), ...await cu()], [false, true, true]);
-  await p.keyboard.type('c-a'); await ngu(1200); bang('gõ nốt bằng tay thì hết lỗi', await cu(), [false, false]); await p.keyboard.type(' @zz', { delay: 30 }); await ngu(1200); bang('không có gì để chọn thì báo ngay', await cu(), [true, true]);
+  await p.keyboard.type(', @se', { delay: 30 }); await p.waitForSelector('.cm-tooltip-autocomplete'); await ngu(1200); bang('lại dừng', await cu(), [false, false]); await p.keyboard.press('Escape'); await ngu(1200); bang('đóng danh sách mà chưa chọn thì báo lỗi, trang vẫn vẽ', [await mo(), ...await cu()], [false, false, true]);
+  await p.keyboard.type('c-a'); await ngu(1200); bang('gõ nốt bằng tay thì hết lỗi', await cu(), [false, false]); await p.keyboard.type(' @zz', { delay: 30 }); await ngu(1200); bang('không có gì để chọn thì báo ngay, trang vẫn vẽ', await cu(), [false, true]);
 });
 await trang('mở lại chính file đang sửa, chọn Lưu', async p => {
   await nap(p, { text: 'cu' }); await p.evaluate(() => { __ten = __mo = 'a.report.json'; }); await p.click('#b-luu'); await p.waitForFunction(() => __dia['a.report.json']); await p.evaluate(() => __rl.S.thay(0, 2, 'MOI'));
   await cho(p, async () => { await p.click('#b-mo'); await p.waitForSelector('#h-hoi[open]'); await p.keyboard.press('Enter'); }); bang('chữ trên màn hình là bản vừa lưu', [await p.evaluate(() => __rl.S.lay()), await p.evaluate(() => JSON.parse(__dia['a.report.json']).text)], ['MOI', 'MOI']);
   await p.evaluate(() => __rl.S.thay(0, 3, 'BO')); await cho(p, async () => { await p.click('#b-mo'); await p.click('#hoi-khac'); }); bang('Không lưu: về bản trên đĩa', await p.evaluate(() => __rl.S.lay()), 'MOI');
 });
+await trang('khối mới: mã có số, phụ lục, mục và công thức không số', async p => {
+  await nap(p, { text: '= Mot\n\n#unnumbered[Loi cam on]\n\n#nonum[$ a = b $]\n\n$ c = d $ <eq-c>\n\n#code([Vong lap], ' + BT + 'c\nint x;\n' + BT + ') <ma-x>\n\nXem @ma-x, @eq-c, @sec-p, @sec-q.\n\n#warning[nong]\n\n#appendix\n\n= Phan them <sec-p>\n\n== Con <sec-q>', meta: { mucLuc: true } }); const c = await chu(p); bang('không lỗi', await loi(p), '');
+  xet('mã có số', /Mã 1\. Vong lap/.test(c) && /Xem Mã 1/.test(c), c); xet('chỉ công thức sau có số (1)', (c.match(/\(1\)/g) || []).length === 2, c); xet('phụ lục', /Phụ lục A ?Phan them/.test(c) && /Phụ lục A , Mục A\.1|Phụ lục A, Mục A\.1/.test(c), c); xet('mục không số', !/2\. ?Loi cam on/.test(c)); xet('cảnh báo', /Cảnh báo ?nong/.test(c), c);
+  for (const lang of ['en', 'ja']) { await nap(p, { text: '#appendix\n\n= A <s>\n\n@s\n\n#code([c], ' + BT + '\nx\n' + BT + ') <k>\n\n@k #warning[w]', meta: { lang } }); bang('không lỗi ' + lang, await loi(p), ''); xet(lang, (lang === 'en' ? /Appendix A[\s\S]*Listing 1/ : /付録 ?A[\s\S]*リスト ?1/).test(await chu(p)), await chu(p)); }
+  for (const kieu of ['hai', 'isscc']) { await nap(p, { text: 'a\n\n#code([c], ' + BT + '\nx\n' + BT + ') <k>\n\n@k\n\n#appendix\n\n= B', meta: { kieu, lang: 'en' } }); bang('không lỗi ' + kieu, await loi(p), ''); }
+});
+await trang('bảng: tô màu kết quả, căn cột', async p => {
+  const t = (o = '') => '#tbl([c], ' + BT + '\nMuc | Ket qua\nPass filter | PASS\nB | *Không đạt*\nC | TBD\n' + BT + o + ')', mau = () => p.evaluate(() => [...new Set([...document.querySelectorAll('.trang [fill]')].map(e => e.getAttribute('fill')))].filter(x => /^#(1a7f37|b42318|b45309)$/.test(x)).sort());
+  await nap(p, { text: t() }); bang('mặc định không tô', await mau(), []); await nap(p, { text: t(', mark: true') }); bang('ba màu', await mau(), ['#1a7f37', '#b42318', '#b45309']); bang('không lỗi', await loi(p), ''); await nap(p, { text: t(', align: "rc"') }); bang('căn cột', await loi(p), ''); await nap(p, { text: t(', align: (left, center)') }); bang('căn kiểu Typst', await loi(p), '');
+  await nap(p, { text: t() }); await p.evaluate(() => { __rl.S.v.focus(); __rl.S.v.dispatch({ selection: { anchor: 20 } }); }); await p.click('[data-l=bang]'); await p.check('#bg-mau'); await cho(p, () => p.click('#bg-xong')); bang('ô chọn trong hộp Bảng', await p.evaluate(() => __rl.S.lay()), t(', mark: true')); await p.evaluate(() => __rl.S.v.dispatch({ selection: { anchor: 20 } })); await p.click('[data-l=bang]'); bang('mở lại vẫn chọn', await p.isChecked('#bg-mau'), true); await p.uncheck('#bg-mau'); await cho(p, () => p.click('#bg-xong')); xet('bỏ chọn', /mark: false/.test(await p.evaluate(() => __rl.S.lay())));
+});
+await trang('mở bài khác trong lúc đang dựng: không mất nét chữ', async p => {
+  await nap(p, { text: 'x' }); await p.evaluate(() => { __chamD = 600; __rl.S.chen('ΩЖ'); }); await ngu(700); await nap(p, { text: 'ΩЖ' }); await ngu(300);
+  const thieu = await p.evaluate(() => [...document.querySelectorAll('.trang use')].filter(u => /Ω/.test(u.closest('.typst-text')?.textContent)).map(u => (u.getAttribute('href') || u.getAttribute('xlink:href')).slice(1)).filter(id => !document.getElementById(id))); bang('nét nào cũng có (dấu cách không có nét)', thieu, []);
+});
+await trang('thiếu hình, tên lạ: phần còn lại vẫn hiện', async p => {
+  await nap(p, { text: 'DAU BAI\n\n#fig("khong co.png", [c]) <fig-a>\n\nxem @fig-b\n\nCUOI BAI' }); const c = await chu(p), l = await loi(p); xet('vẫn thấy đầu và cuối bài', /DAU BAI/.test(c) && /CUOI BAI/.test(c), c); xet('báo cả hai chỗ', /khong co\.png/.test(l) && /fig-b/.test(l), l);
+  await p.click('#b-pdf'); await p.click('[data-x=pdf]'); await ngu(500); xet('chưa cho xuất', NN(/Còn lỗi/, /error/i).test(await toast(p)), await toast(p));
+  await cho(p, () => p.evaluate(() => __rl.themHinh([new File(['<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'], 'khong co.svg')]))); xet('hình khác tên thì chèn thêm', (await p.evaluate(() => __rl.S.lay())).match(/#fig\(/g).length === 2);
+  await nap(p, { text: '#fig("b.svg", [c]) <fig-a>' }); await cho(p, () => thaFile(p, 'b.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>')); bang('kéo đúng hình đang thiếu: không chèn thêm', [(await p.evaluate(() => __rl.S.lay())).match(/#fig\(/g).length, await loi(p)], [1, '']);
+  await nap(p, { text: 'A #fig("x.png", [c])', meta: { kieu: 'isscc' } }); xet('ISSCC cũng báo', /x\.png/.test(await loi(p)), await loi(p));
+});
+await trang('lỗi trong ô bảng chỉ đúng ô', async p => { await nap(p, { text: 'a\n\n#tbl([c], ' + BT + '\nTen | So\nA | #khonco(1)\n' + BT + ')' }); xet('hàng 2, cột 2', NN(/Bảng 1, hàng 2, cột 2/, /Table 1, row 2, column 2/).test(await loi(p)), await loi(p)); });
+await trang('công thức LaTeX: một nút là đúng', async p => {
+  await nap(p, { text: 'Hệ số $\\beta$ và $V_{th}$.' }); xet('có báo', /LaTeX/.test(await loi(p)), await loi(p)); for (let i = 0; i < 2; i++) await cho(p, () => p.click('#loi button')); bang('đã đổi', [await p.evaluate(() => __rl.S.lay()), await loi(p)], ['Hệ số $beta$ và $V_"th"$.', '']);
+});
+await trang('dán Markdown, thả CSV và BibTeX', async p => {
+  const dan = s => p.evaluate(s => { const d = new DataTransfer(); d.setData('text/plain', s); __rl.S.v.contentDOM.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, s), lay = () => p.evaluate(() => __rl.S.lay());
+  await nap(p, { text: '' }); await p.evaluate(() => __rl.S.v.focus()); await dan('# Ten\n\nmot **hai**'); bang('dán đúng như chép', await lay(), '# Ten\n\nmot **hai**'); bang('có mời đổi', await p.locator('#moi-lam').isVisible(), true); await p.click('#ml-lam'); bang('đổi', await lay(), '= Ten\n\nmot *hai*'); await p.evaluate(() => __rl.S.v.focus()); await p.keyboard.press('Control+z'); bang('một lần Ctrl+Z là về', await lay(), '# Ten\n\nmot **hai**');
+  await dan('chu thuong'); bang('chữ thường thì không mời', await p.locator('#moi-lam').isVisible(), false);
+  await thaFile(p, 'do.csv', 'a,b\n1,2'); await ngu(300); bang('CSV mở hộp bảng', [await p.locator('#h-bang').isVisible(), await p.inputValue('#bg-dl')], [true, 'a\tb\n1\t2']); await p.click('#h-bang .dau-hop [data-dong]');
+  await thaFile(p, 'r.bib', '@article{k, title={T}}'); await ngu(300); bang('bib mở hộp BibTeX', [await p.locator('#h-bib').isVisible(), await p.inputValue('#bib-dl')], [true, '@article{k, title={T}}']);
+});
+await trang('ảnh chụp to: mời thu nhỏ; biểu tượng màu vẫn in ra', async p => {
+  await nap(p, { text: '' }); await cho(p, () => p.evaluate(async () => { const c = new OffscreenCanvas(3600, 2700), g = c.getContext('2d'), d = g.createImageData(3600, 2700); for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : Math.random() * 256; g.putImageData(d, 0, 0); await __rl.themHinh([new File([await c.convertToBlob({ type: 'image/jpeg', quality: .9 })], 'anh.jpg')]); }));
+  const n0 = await p.evaluate(() => __rl.lay().images['anh.jpg'].data.length); bang('có mời', await p.locator('#moi-lam').isVisible(), true); await cho(p, () => p.click('#ml-lam')); const n1 = await p.evaluate(() => __rl.lay().images['anh.jpg'].data.length); xet('nhẹ hơn', n1 < n0 * .7, [n0, n1]); bang('không lỗi', await loi(p), '');
+  await nap(p, { text: '✅ xong ❌ hỏng 🟢 🔴 ⚠️ nóng\n\n#tbl([c], ' + BT + '\na | b\n✅ | 🟡\n' + BT + ')' }); const c = await chu(p); bang('không lỗi', await loi(p), ''); xet('ký tự có trong font', /☑ ?xong ?✗ ?hỏng ?● ?● ?⚠ ?nóng/.test(c.replace(/ +/g, ' ')) && !/[✅❌🟢🔴🟡\ufe0f]/u.test(c), c);
+});
+await trang('phím trong danh sách, đậm bấm hai lần', async p => {
+  const lay = () => p.evaluate(() => __rl.S.lay()), dat = async (t, a, c = a) => { await nap(p, { text: t }); await p.evaluate(([a, c]) => { __rl.S.v.focus(); __rl.S.v.dispatch({ selection: { anchor: a, head: c } }); }, [a, c]); };
+  await dat('- mot', 5); await p.keyboard.press('Enter'); await p.keyboard.type('hai'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.keyboard.type('x'); bang('gạch đầu dòng', await lay(), '- mot\n- hai\nx'); await dat('1. mot', 6); await p.keyboard.press('Enter'); bang('số tăng', await lay(), '1. mot\n2. ');
+  await dat('mot', 3); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('hai'); bang('Shift+Enter', await lay(), 'mot \\\nhai'); await dat('mot hai', 4, 7); await p.keyboard.press('Control+b'); bang('đậm', await lay(), 'mot *hai*'); await p.keyboard.press('Control+b'); bang('bỏ đậm', await lay(), 'mot hai');
+  await dat('', 0); await p.keyboard.type('Ngon ngu C#'); await ngu(400); bang('C# không mở danh sách lệnh', await p.locator('.cm-tooltip-autocomplete').count(), 0);
+});
+await trang('mã dài hơn một trang, trích dẫn kèm số trang', async p => {
+  await nap(p, { text: '#figure([\n' + BT + '\n' + Array.from({ length: 90 }, (_, i) => 'dong' + i).join('\n') + '\n' + BT + '\n], caption: [ma])' }); const c = await chu(p); xet('còn dòng cuối', c.includes('dong89'), c.slice(-200)); xet('sang trang hai', await p.locator('.trang').count() >= 2);
+  await nap(p, { text: 'xem @k[tr. 5].', refs: [{ key: 'k', type: 'web', url: 'https://a.b', title: 'T' }] }); xet('còn số [1]', /\[ ?1 ?, tr\. ?5\]/.test(await chu(p)), await chu(p));
+});
+await trang('nhãn trạng thái đúng màu', async p => { const mau = async t => { await nap(p, { text: '#status("' + t + '")[x]' }); return p.evaluate(() => [...document.querySelectorAll('.trang [fill]')].map(e => e.getAttribute('fill')).filter(x => !/^(none|#000|#fff)$/.test(x))[0]); }, ok = await mau('Pass'); bang('đúng hạn và trễ', [await mau('On track') === ok, await mau('Đúng hạn') === ok, await mau('Late') === await mau('FAIL'), await mau('At risk') === await mau('TBD')], [true, true, true, true]); for (const t of ['Not approved', 'NOK', 'Not tested', 'On hold']) xet(t + ' không cùng màu với Pass', await mau(t) !== ok, ok); });
 await nhom('kéo thả chính file đang sửa, chọn Lưu', async () => { // file thật (OPFS): file đổi rồi thì File cũ không đọc được nữa
   const cx = await b.newContext({ viewport: { width: 1500, height: 900 }, locale: NN('vi-VN', 'en-US') }), html = fs.readFileSync(fileURLToPath(URLT)); await cx.route('http://localhost/**', r => r.fulfill({ contentType: 'text/html', body: html }));
   await cx.addInitScript(() => { window.__tep = async () => (await navigator.storage.getDirectory()).getFileHandle('k.report.json', { create: true }); window.showSaveFilePicker = () => __tep(); });

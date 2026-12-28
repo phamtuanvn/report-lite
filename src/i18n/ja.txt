@@ -27,7 +27,6 @@ Can font: ⇒ 必要なフォント:
 `Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `このフォルダーには ${cu.join(', ')} がすでにあります。上書きしますか？`
 'Ghi đè' ⇒ '上書き'
 'File hình không đọc được' ⇒ '画像ファイルを読み込めません'
-: chỉ nhận SVG, PNG, JPG` ⇒ : 使える形式は SVG、PNG、JPG です`
 `Đã cập nhật hình ${n}` ⇒ `図 ${n} を更新しました`
 'Bản' ⇒ '版'
 'Ngày' ⇒ '日付'
@@ -163,7 +162,6 @@ ${Tên mục} ⇒ ${見出し}
 'Chưa có hình này. Kéo file vào trang' ⇒ 'この図がありません。ファイルをこの画面にドロップしてください'
 'Chỗ này không có số nên không tham chiếu được' ⇒ '番号のない箇所なので参照できません'
 `Lệnh thiếu phần “${m[1]}”` ⇒ `コマンドに必要な引数「${m[1]}」がありません`
-`Công thức (${i}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${i}) が段の幅を超えています。改行したい位置に \\ を入れてください`
 'Thiếu nội dung sau dấu # hoặc trong công thức' ⇒ '# の後ろ、または数式の中に内容がありません'
 'ô trống' ⇒ '空欄'
 'nhãn' ⇒ 'ラベル'
@@ -299,6 +297,60 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `font ${san.family} đã có sẵn` ⇒ `フォント ${san.family} は最初から入っています`
 'không có chữ cái Latin' ⇒ 'ラテン文字が入っていません'
 
+`${thieu.length} lỗi` ⇒ `エラー ${thieu.length} 件`
+`${demTu(chu).toLocaleString('en')} từ` ⇒ `${demTu(chu).toLocaleString('en')} 字`
+`Bảng ${o.bang}, hàng ${o.hang}, cột ${o.cot}: ${x.loi}` ⇒ `表 ${o.bang} の ${o.hang} 行 ${o.cot} 列: ${x.loi}`
+`${f.name}: File hình không đọc được` ⇒ `${f.name}：画像ファイルを読み込めません`
+`${f.name}: mở bằng Excel, chọn các ô, chép rồi dán vào đây` ⇒ `${f.name}：Excel で開き、セルをコピーしてここに貼り付けてください`
+`${f.name}: mở bằng Word, chọn chữ, chép rồi dán vào đây` ⇒ `${f.name}：Word で開き、文章をコピーしてここに貼り付けてください`
+`${f.name}: chưa nhận PDF. Xuất hình ra SVG hoặc PNG rồi kéo vào` ⇒ `${f.name}：PDF の図には対応していません。SVG か PNG で書き出してからドロップしてください`
+`${f.name}: chỉ nhận hình, bảng CSV, file BibTeX và file report` ⇒ `${f.name}：ドロップできるのは画像、CSV の表、BibTeX、レポートファイルだけです`
+'Chỗ này đã đổi. Ctrl+Z rồi dán lại' ⇒ 'この部分は変更されています。Ctrl+Z で戻してから貼り付け直してください'
+'Đoạn vừa dán giống mã nguồn.' ⇒ '貼り付けた文はソースコードのようです。'
+'Đặt vào khối mã' ⇒ 'コードブロックに入れる'
+'Đoạn vừa dán giống Markdown hoặc LaTeX.' ⇒ '貼り付けた文は Markdown か LaTeX のようです。'
+'Đổi sang cú pháp của tool' ⇒ 'このツールの書き方に変換'
+`Nên xem lại ${xl.length} chỗ trước khi gửi` ⇒ `送る前に確認したい箇所：${xl.length}`
+'Công thức này viết kiểu LaTeX nên in ra sai' ⇒ 'この数式は LaTeX の書き方なので、正しく表示されません'
+'Tiêu đề mục viết bằng dấu =, không phải dấu #' ⇒ '見出しは # ではなく = で書きます'
+'Đổi thành =' ⇒ '= に変更'
+'Dòng này giống mã nguồn. Đặt cả đoạn mã giữa hai dòng ```' ⇒ 'ソースコードのようです。コード全体を ``` の行で囲んでください'
+`Dấu ${c} này chưa có dấu đóng` ⇒ `この ${c} が閉じられていません`
+`Đổi thành \\${c}` ⇒ `\\${c} に変更`
+'Đổi thành \\]' ⇒ '\\] に変更'
+`Đổi thành \\#${m[1]}` ⇒ `\\#${m[1]} に変更`
+`Chưa có hình “${ten}”. Kéo file vào trang` ⇒ `図「${ten}」がありません。ファイルをページにドロップしてください`
+`Không có hình, bảng, công thức hay tài liệu nào tên “${ten}”` ⇒ `「${ten}」という図、表、数式、文献はありません`
+`Đổi thành @${gan}` ⇒ `@${gan} に変更`
+`Đổi thành \\@${ten}` ⇒ `\\@${ten} に変更`
+'Chưa có tiêu đề' ⇒ 'タイトルがありません'
+'Chưa có tên người viết' ⇒ '作成者名がありません'
+`Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”` ⇒ `本文で「${x.ten || x.khoa}」に触れていません`
+`Còn chỗ để ${m[0]}` ⇒ `${m[0]} が残っています`
+'Hình chưa có chú thích' ⇒ '図の説明がありません'
+`Ký tự ${m[1]} không dùng được ở đây` ⇒ `文字 ${m[1]} はここでは使えません`
+'Thiếu dấu phẩy giữa hai phần trong ngoặc của lệnh' ⇒ 'コマンドの括弧の中で、項目の間のコンマが抜けています'
+'Dòng bắt đầu bằng / là mục giải nghĩa, viết: / từ: nghĩa' ⇒ '/ で始まる行は用語の説明です。「/ 用語: 説明」と書きます'
+'Lệnh sau dấu # viết chưa đủ' ⇒ '# の後のコマンドが不完全です'
+`Lệnh không có tuỳ chọn “${m[1]}”` ⇒ `このコマンドに「${m[1]}」という指定はありません`
+'Phần trong ngoặc của lệnh viết chưa đúng' ⇒ 'コマンドの括弧の中の書き方が正しくありません'
+'khung cảnh báo' ⇒ '警告の枠'
+'mã nguồn có tên và số' ⇒ '番号付きのソースコード'
+'từ đây là phụ lục A, B…' ⇒ 'ここから付録 A、B…'
+'mục không đánh số' ⇒ '番号なしの見出し'
+'công thức không đánh số' ⇒ '番号なしの数式'
+'mã nguồn' ⇒ 'コード'
+'Công việc' ⇒ '仕事'
+'Trường học' ⇒ '学校'
+'Bài báo' ⇒ '論文'
+'Xem thử' ⇒ '使い方を見る'
+'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'この数式は段の幅より長く、はみ出しています。改行したい位置に \\ を入れてください'
+`Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${so(i)}) が段の幅を超えています。改行したい位置に \\ を入れてください`
+`Tên “${ten}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${ten}」が複数の箇所で使われています。重複しない名前に変更してください`
+'Đổi thành \\`' ⇒ '\\` に変更'
+`Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `追加した写真は ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB あり、レポートと PDF も重くなります。`
+'Thu nhỏ ảnh' ⇒ '写真を縮小'
+`Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `${(bot / 1e6).toFixed(1)} MB 減りました。パソコンにある元の写真はそのままです`
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
 Mỗi lần lưu, sinh lại thư mục .files cạnh file report, gồm text.txt và figs, để xem khi không có tool ⇒ 保存のたびに、閲覧用の .files フォルダー（text.txt と figs）を報告書と同じ場所に作り直します
@@ -503,3 +555,7 @@ PDF đánh dấu thay đổi ⇒ 変更箇所付き PDF
 <span>Góp ý ⇒ コメント
 Font chỉ lưu trong trình duyệt này, không kèm trong file report ⇒ フォントはこのブラウザーにだけ保存され、報告書ファイルには入りません
 Thêm font từ máy… ⇒ フォントファイルを追加…
+Số từ trong phần chữ, không tính bảng, công thức và mã. Tiếng Nhật đếm từng chữ ⇒ 本文の字数。表、数式、コードは含みません。英文は単語で数えます
+Để nguyên ⇒ このままにする
+Ô chỉ ghi Đạt, Không đạt, PASS, FAIL, 合格… sẽ có màu xanh, vàng, đỏ ⇒ 合格、不合格、PASS、FAIL などだけのセルを緑、黄、赤で表示します
+Tô màu kết quả ⇒ 判定に色を付ける
