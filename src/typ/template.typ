@@ -342,9 +342,15 @@
   }
   let grouped = if header-rows == 2 { header-cells.filter(cell => cell.at(3) > 1).map(cell => range(cell.at(1), cell.at(1) + cell.at(3))).flatten() } else { () } // the columns under a merged cell
   let strokes = (x, y) => (top: if y == 0 { .9pt } else if y == header-rows { .5pt } else if y < header-rows { if x in grouped { .4pt } else { 0pt } } else { .25pt + luma(190) }, bottom: if y == rows.len() - 1 { .9pt } else { 0pt })
-  let build = (size, pad, widths) => { set text(size); table(columns: widths, align: (x, y) => alignments.at(x) + horizon, inset: (x: pad, y: if pad < 5pt { 3pt } else { 4.5pt }), stroke: strokes,
-    ..if header-rows > 0 { (table.header(..header-cells.map(((c, x, y, colspan, rowspan)) => table.cell(x: x, y: y, colspan: colspan, rowspan: rowspan, align: if colspan > 1 { center + horizon } else { auto }, strong(cell(c))))),) },
-    ..rows.slice(header-rows).flatten().map(x => if is-colored(x) { let m = result-color(x); table.cell(fill: m.lighten(88%), text(fill: m, strong(cell(x)))) } else { cell(x) })) }
+  // Typst lets a tall inline equation stick out of its line by up to 0.7 of the leading on each side, so a fraction touched the rules. The hidden part is what appears when the leading is 0; beyond the little that a subscript needs, it is added to the padding of the cell
+  let extra = (x, size) => if "$" not in x or x.contains("\\$") or x.contains("`") or calc.odd(x.matches("$").len()) { 0pt } else {
+    let height = (m, leading) => measure(text(size, { set par(leading: leading); eval(m, mode: "markup", scope: cell-commands) })).height
+    let hidden = x.matches(regex("\\$[^$]*\\$")).map(m => m.text).filter(m => m.match(regex("\\\\\\s")) == none).map(m => height(m, 0pt) - height(m, .55em))
+    calc.max(0pt, ..hidden.map(h => (h - .45 * size) / 2))
+  }
+  let build = (size, pad, widths) => { set text(size); let pad-y = if pad < 5pt { 3pt } else { 4.5pt }; let inset = x => (x: pad, y: pad-y + extra(x, size)); table(columns: widths, align: (x, y) => alignments.at(x) + horizon, inset: (x: pad, y: pad-y), stroke: strokes,
+    ..if header-rows > 0 { (table.header(..header-cells.map(((c, x, y, colspan, rowspan)) => table.cell(x: x, y: y, colspan: colspan, rowspan: rowspan, inset: inset(c), align: if colspan > 1 { center + horizon } else { auto }, strong(cell(c))))),) },
+    ..rows.slice(header-rows).flatten().map(x => if is-colored(x) { let m = result-color(x); table.cell(fill: m.lighten(88%), text(fill: m, strong(cell(x)))) } else { table.cell(inset: inset(x), cell(x)) })) }
   // Typst splits the width evenly when space is short, so long words run into the next column. Here every column is at least as wide as its longest word. If that still does not fit, the padding is reduced and then the text is scaled down, to 65% at most
   let fit = (size, pad, available) => {
     let contents = range(n).map(c => header-cells.filter(cell => cell.at(1) == c and cell.at(3) == 1).map(cell => (cell.at(0), true)) + rows.slice(header-rows).map(r => (r.at(c), is-colored(r.at(c)))))

@@ -14,6 +14,8 @@
 
 日本語の記載例は [`rc-filter.ja.pdf`](examples/rc-filter.ja.pdf) と [`failure-analysis.ja.pdf`](examples/failure-analysis.ja.pdf) です（故障解析の事例と数値は架空）。アプリで開けるファイルを含むすべての記載例は [`examples/`](examples/) にあります。
 
+記法とショートカットの早見表（2 ページ）: [`cheatsheet.ja.pdf`](examples/cheatsheet.ja.pdf)
+
 **使い方：**[Releases](../../releases/latest) から `report-lite.html` をダウンロードし、Chrome か Edge で開きます。画面は日本語、英語、ベトナム語に対応しています。最初はブラウザーの言語で表示され、右上でいつでも切り替えられます。起動すると見本が開き、「ヘルプ」タブにコマンドの一覧があります。
 
 ## 主な機能

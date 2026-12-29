@@ -1,0 +1,44 @@
+{
+ "format": "report-lite",
+ "version": 2,
+ "meta": {
+  "title": "Report Lite Cheat Sheet",
+  "subtitle": "Type on the left, read the finished page on the right",
+  "author": "",
+  "dept": "",
+  "date": "",
+  "id": "",
+  "confidentiality": "",
+  "lang": "en",
+  "layout": "two-column",
+  "bodyFont": "arial",
+  "headingFont": "arial",
+  "fontSize": "normal",
+  "tableOfContents": false,
+  "coverPage": false,
+  "approvalBox": false,
+  "approver": "",
+  "checker": "",
+  "history": [],
+  "internalDomains": "sharepoint.com",
+  "header": {
+   "left": "",
+   "center": "",
+   "right": ""
+  },
+  "footer": {
+   "left": "Report Lite v0.1.11",
+   "center": "",
+   "right": "{page} / {pages}"
+  },
+  "watermark": "",
+  "watermarkColor": "red",
+  "watermarkStrength": "medium",
+  "repeatedText": "",
+  "backgroundImage": "",
+  "copyright": ""
+ },
+ "text": "// Look and spacing of this sheet only. A normal report does not need these lines.\n#show heading: it => block(width: 100%, above: 1.1em, below: .5em, sticky: true, fill: rgb(\"#1f4fa3\"), inset: (x: 6pt, y: 4pt), radius: 2pt, text(9.5pt, fill: white, weight: \"bold\", it.body))\n#show figure.caption.where(kind: table): it => if it.body == [] { none } else { it }\n#show figure.where(kind: table): set block(above: .5em, below: .7em)\n#show raw: set text(size: 7.5pt)\n#show math.equation: set text(size: 9pt)\n#show raw.where(block: true): set block(above: .6em, below: .6em)\n#set par(first-line-indent: 0pt, justify: false)\n#set text(size: 8pt)\n\n= Text\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`= Title` | Section. `==`, `===` are levels 2, 3\nempty line | New paragraph\n`*bold*` | *bold* (Ctrl+B)\n`_italic_` | _italic_ (Ctrl+I)\n`- item` | Bullet list\n`+ item` | Numbered list\n`one \\ two` | Line break (Shift+Enter)\n`#link(\"https://…\")[text]` | Link. Or just paste the address\n`#footnote[…]` | Footnote\n`\\@  \\$  \\#  \\*  \\_` | Print the character itself: \\@ \\$ \\# \\* \\_\n`// note` | Not printed\n```)\n\n= Parts of a report\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#abstract[…]` | Abstract\n`#keywords[…]` | Index terms\n`#unnumbered[Thanks]` | Section without a number\n`#appendix` | Sections after it become Appendix A, B…\n`#references` | Prints the reference list here, not at the end\n`#pagebreak()` | Page break\n```)\n\n= Names and references\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`= Method <sec-method>` | Names a section\n`#fig(…) <fig-amp>` | Names a figure. Same for tables, code and equations\n`@fig-amp` | Prints “Fig. 1” and links to it. The number is automatic\n`@razavi2017` | Cites a source from the References tab\n```)\n\n= Figures\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#fig(\"a.svg\", [Caption])` | Figure. Drop the file into the window first\n`#figs((\"a.svg\", [A]), (\"b.svg\", [B]), [Caption])` | Side by side, marked (a), (b). `cols: 2` sets the columns\n`w: 60%` | Width\n`float: true` | Moves to the top or bottom of a page, less empty space\n`wide: true` | Spans both columns (tables too)\n`#img(\"a.svg\", h: 8mm)` | Small picture in a line or a cell\n`#landscape[…]` | Landscape page for a wide figure or table\n```)\n\n#colbreak()\n\n= Tables\n\nOne row per line, columns split by `|`. Numbers align right by themselves. This text:\n\n````\n#tbl([Gain per corner], mark: true, ```\nItem | TT | SS | Result\nGain (dB) | 74.3 | 71.0 | PASS\nPM (deg) | 62 | 48 | FAIL\n```) <tbl-gain>\n````\n\nprints:\n\n#v(3pt)\n#counter(figure.where(kind: table)).update(0)\n#tbl([Gain per corner], mark: true, ```\nItem | TT | SS | Result\nGain (dB) | 74.3 | 71.0 | PASS\nPM (deg) | 62 | 48 | FAIL\n```) <tbl-gain>\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`header: 2` | Two-row header. An empty cell joins the one on its left (row 1) or above (row 2)\n`mark: true` | Colors cells that hold only a result: PASS, FAIL, TBD\n`align: \"lcr\"` | Left, center, right, one letter per column\n`cols: (2fr, 1fr, auto)` | Column widths\n`<br>` | Line break inside a cell\n```)\n\n= Boxes and code\n\n#note[*Key point:* the gain is 74 dB.]\n\n#warning[Do not exceed 1.98 V.]\n\n#status(\"GO\")[All specs are met.]\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#note[…]` | Highlight box\n`#warning[…]` | Warning box\n`#status(\"GO\")[…]` | Verdict box. GO, PASS green; NO-GO, FAIL red; Conditional, TBD amber\n`#code([Name], …)` | Source code with a caption and number. The code goes between two lines of three backticks\n```)\n\n#pagebreak()\n\n= Equations\n\nCtrl+M opens an editor with buttons, so there is no need to memorize these. Fractions, sums and integrals are shown at the size they have on a line of their own.\n\n#v(3pt)\n#tbl([], header: false, cols: (1.25fr, 1fr), ```\n`$g_m$` | $g_m$ inline\n`$ x = y $` | Own line, numbered\n`#nonum[$ x = y $]` | Own line, no number\n`$a/b$` | $display(a/b)$\n`$(a + b)/c$` | $display((a + b)/c)$\n`$x^2$`, `$e^(-t/tau)$` | $x^2$, $e^(-t/tau)$\n`$V_GS$`, `$x_(k+1)$` | $V_GS$, $x_(k+1)$\n`$sqrt(x)$`, `$root(3, x)$` | $sqrt(x)$, $root(3, x)$\n`$sum_(k=0)^(N-1) x_k$` | $display(sum_(k=0)^(N-1) x_k)$\n`$integral_0^T v(t) dif t$` | $display(integral_0^T v(t) dif t)$\n`$(dif v)/(dif t)$` | $display((dif v)/(dif t))$\n`$(partial I)/(partial V)$` | $display((partial I)/(partial V))$\n`$overline(v^2)$`, `$hat(x)$`, `$arrow(E)$` | $overline(v^2)$, $hat(x)$, $arrow(E)$\n`$abs(H)$`, `$norm(x)$` | $abs(H)$, $norm(x)$\n`$10 \"mV\"$` | $10 \"mV\"$\n`$log_10 x$`, `$sin x$`, `$exp(x)$` | $log_10 x$, $sin x$, $exp(x)$\n`$mat(a, b; c, d)$` | $mat(a, b; c, d)$\n`$cases(a & \"if\" t > 0, b & \"else\")$` | $cases(a & \"if\" t > 0, b & \"else\")$\n`$ y &= a + b \\ &= c $` | Several lines, aligned at `&`\n```)\n\n= Symbols\n\n#tbl([], header: false, cols: (1.25fr, 1fr), ```\n`alpha beta tau omega` | $alpha beta tau omega$\n`Delta Omega Phi` | $Delta Omega Phi$\n`dot  times  plus.minus` | $dot$ #h(.6em) $times$ #h(.6em) $plus.minus$\n`<=  >=  !=  approx  prop` | $<=$ #h(.6em) $>=$ #h(.6em) $!=$ #h(.6em) $approx$ #h(.6em) $prop$\n`<<  >>  ->  =>  infinity` | $<<$ #h(.6em) $>>$ #h(.6em) $->$ #h(.6em) $=>$ #h(.6em) $infinity$\n```)\n\n#colbreak()\n\n= Shortcuts\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\nCtrl+M | Equation editor with buttons. Also reads LaTeX\nCtrl+Space | Suggestions. On an empty line: everything you can insert\nCtrl+Enter | Update the page now\nCtrl+S, Ctrl+Shift+S | Save, save as another file\nCtrl+O, Ctrl+F | Open, find\nCtrl+Alt+M | Comment on the selected text\nDouble-click the page | Jump to that text in the editor\n```)\n\n= How do I…\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\nPaste a table from Excel | Paste into the text, then *Insert*. To edit it later, put the cursor in it and press *Table*\nAdd references | *References* tab, *BibTeX*, paste one or more entries\nChange layout or font | *Info* tab: report, two-column paper, thesis, ISSCC\nAsk for comments | *Review* tab, *Start review*, save and send the file\nSend it out | *Export PDF*. The report file stays the master copy\n```)\n",
+ "refs": [],
+ "images": {}
+}

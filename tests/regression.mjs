@@ -647,6 +647,21 @@ await onPage('font và cỡ chữ cho tiếng Việt', async p => {
   equal('đủ 6 font, có tên', await p.evaluate(() => ['bodyFont', 'headingFont'].map(n => [...document.querySelector(`[name=${n}]`).options].filter(o => o.textContent.trim()).length)), [6, 6]);
 });
 
+await onPage('công thức cao trong ô bảng không chạm vạch', async p => {
+  // For each table, the smallest distance in pt between the ink of an equation and the horizontal rules, and the positions of the rules (not the page header line or fraction bars)
+  const measure = () => p.evaluate(() => {
+    const t = document.querySelector('.sheet'), k = t.getBoundingClientRect().width / 595.28, box = e => { const r = e.getBoundingClientRect(); return [r.top / k, r.bottom / k, r.width / k, r.left / k]; };
+    const rules = [...t.querySelectorAll('path')].filter(e => !e.closest('.typst-text, defs, symbol')).map(box).filter(r => r[1] - r[0] < 1.5 && r[2] > 8 && r[0] > 130), left = Math.min(...rules.map(r => r[3])), ys = [...new Set(rules.filter(r => r[3] < left + 1).map(r => Math.round((r[0] + r[1]) * 5) / 10))].sort((a, b) => a - b);
+    const ink = [...t.querySelectorAll('.typst-text use')].map(box).filter(r => r[2] > 0 && r[0] > ys[0] && r[1] < ys.at(-1)); return { ys, n: ink.length, gap: Math.min(...ink.flatMap(r => ys.map(y => y >= r[1] ? y - r[1] : y <= r[0] ? r[0] - y : -Math.min(r[1] - y, y - r[0])))) };
+  });
+  const table = rows => '#tbl([c], ' + FENCE + '\nA | B\n' + rows.join('\n') + '\n' + FENCE + ')', tall = ['a | $display(a/b)$', 'b | $display(sum_(k=0)^(N-1) x_k)$', 'c | $display((dif v)/(dif t))$', 'd | $mat(a, b; c, d; e, f)$'];
+  for (const [name, meta] of [['1 cột', {}], ['2 cột', { layout: 'two-column' }], ['2 cột tiếng Nhật', { layout: 'two-column', lang: 'ja' }], ['cỡ 13', { fontSize: 'large' }]]) {
+    await load(p, { text: table(tall), meta }); const o = await measure(); check(`${name}: cách vạch ít nhất 1 pt`, o.ys.length >= 6 && o.n > 12 && o.gap >= 1, JSON.stringify(o));
+    await load(p, { text: table(['a | is $V_GS$, $V_DS$ here', 'b | $I_D$', 'c | x']), meta }); const { ys } = await measure(), h = ys.slice(-3).map((y, i) => y - ys.at(-4 + i)); check(`${name}: hàng có chữ lẫn công thức không cao hơn hàng thường quá 0.4 pt`, ys.length === 5 && Math.max(h[0], h[1]) - h[2] < .4, JSON.stringify(ys));
+  }
+  equal('không lỗi', await p.innerText('#errors'), '');
+});
+
 await onPage('font tự thêm', async p => {
   // test fonts: bundled fonts with the first letter of the name changed, so nothing depends on the fonts of this machine
   const renameFont = (f, before, after) => { const b = Buffer.from(fs.readFileSync(path.join(ROOT, 'src/fonts', f))); for (const [x, y] of [[before, after], [before.replaceAll(' ', ''), after.replaceAll(' ', '')]]) for (const m of [s => Buffer.from(s, 'latin1'), s => Buffer.from(s, 'utf16le').swap16()]) for (let i = 0; (i = b.indexOf(m(x), i)) >= 0; i++) m(y).copy(b, i); return { name: f, mimeType: 'font/ttf', buffer: b }; };

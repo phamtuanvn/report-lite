@@ -14,6 +14,8 @@ Viết báo cáo kỹ thuật bằng text, layout cố định, ra PDF. Một fi
 
 Bài mẫu đầy đủ, kèm file mở được trong app: [`examples/`](examples/README.md).
 
+Tờ tra nhanh cú pháp và phím tắt, 2 trang: [`cheatsheet.vi.pdf`](examples/cheatsheet.vi.pdf).
+
 **Dùng:** tải `report-lite.html` ở trang [Releases](../../releases/latest), rồi mở bằng Chrome hoặc Edge. Giao diện có tiếng Việt, Anh và Nhật: lần đầu theo ngôn ngữ của trình duyệt, đổi ở góc trên bên phải. Bài mẫu mở sẵn, tab Trợ giúp có bảng lệnh.
 
 - Trái gõ text, phải là trang A4 đúng như PDF. Hình, bảng, công thức, mục, tài liệu tham khảo tự đánh số.

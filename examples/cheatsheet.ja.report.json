@@ -1,0 +1,44 @@
+{
+ "format": "report-lite",
+ "version": 2,
+ "meta": {
+  "title": "Report Lite 早見表",
+  "subtitle": "左に入力すると、右に仕上がりのページが表示されます",
+  "author": "",
+  "dept": "",
+  "date": "",
+  "id": "",
+  "confidentiality": "",
+  "lang": "ja",
+  "layout": "two-column",
+  "bodyFont": "arial",
+  "headingFont": "arial",
+  "fontSize": "normal",
+  "tableOfContents": false,
+  "coverPage": false,
+  "approvalBox": false,
+  "approver": "",
+  "checker": "",
+  "history": [],
+  "internalDomains": "sharepoint.com",
+  "header": {
+   "left": "",
+   "center": "",
+   "right": ""
+  },
+  "footer": {
+   "left": "Report Lite v0.1.11",
+   "center": "",
+   "right": "{page} / {pages}"
+  },
+  "watermark": "",
+  "watermarkColor": "red",
+  "watermarkStrength": "medium",
+  "repeatedText": "",
+  "backgroundImage": "",
+  "copyright": ""
+ },
+ "text": "// この早見表だけの体裁。通常の報告書では不要。\n#show heading: it => block(width: 100%, above: 1.1em, below: .5em, sticky: true, fill: rgb(\"#1f4fa3\"), inset: (x: 6pt, y: 4pt), radius: 2pt, text(9.5pt, fill: white, weight: \"bold\", it.body))\n#show figure.caption.where(kind: table): it => if it.body == [] { none } else { it }\n#show figure.where(kind: table): set block(above: .5em, below: .7em)\n#show raw: set text(size: 7.5pt)\n#show math.equation: set text(size: 9pt)\n#show raw.where(block: true): set block(above: .6em, below: .6em)\n#set par(first-line-indent: 0pt, justify: false)\n#set text(size: 8pt)\n\n= 文章\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`= Title` | 見出し。`==`、`===` はレベル 2、3\n空行 | 段落を分ける\n`*bold*` | *bold* (Ctrl+B)\n`_italic_` | _italic_ (Ctrl+I)。和文には斜体なし\n`- item` | 箇条書き\n`+ item` | 番号付きの箇条書き\n`one \\ two` | 改行 (Shift+Enter)\n`#link(\"https://…\")[text]` | リンク。URL を貼るだけでも可\n`#footnote[…]` | 脚注\n`\\@  \\$  \\#  \\*  \\_` | 記号をそのまま印刷: \\@ \\$ \\# \\* \\_\n`// note` | 印刷されない\n```)\n\n= 報告書の構成\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#abstract[…]` | あらまし（要旨）\n`#keywords[…]` | キーワード\n`#unnumbered[Thanks]` | 番号なしの見出し\n`#appendix` | 以降の見出しが付録 A、B…になる\n`#references` | 参考文献を末尾ではなくここに印刷\n`#pagebreak()` | 改ページ\n```)\n\n= 参照名と参照\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`= Method <sec-method>` | 見出しに参照名を付ける\n`#fig(…) <fig-amp>` | 図に参照名を付ける。表、コード、数式も同じ\n`@fig-amp` | 「図1」と印刷し、リンクも付く。番号は自動\n`@razavi2017` | 「文献」タブの文献を引用\n```)\n\n= 図\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#fig(\"a.svg\", [Caption])` | 図。先にファイルをドロップしておく\n`#figs((\"a.svg\", [A]), (\"b.svg\", [B]), [Caption])` | 横に並べて (a)、(b) を付ける。`cols: 2` で列数\n`w: 60%` | 幅\n`float: true` | ページの上か下に移し、余白を減らす\n`wide: true` | 2 段にまたがる（表も可）\n`#img(\"a.svg\", h: 8mm)` | 行内や表のセルに入れる小さな図\n`#landscape[…]` | 幅の広い図や表を横向きのページに置く\n```)\n\n#colbreak()\n\n= 表\n\n1 行が表の 1 行、列は `|` で区切る。数値は自動で右揃え。次のように書くと:\n\n````\n#tbl([コーナーごとの利得], mark: true, ```\n項目 | TT | SS | 判定\n利得 (dB) | 74.3 | 71.0 | 合格\n位相余裕 (°) | 62 | 48 | 不合格\n```) <tbl-gain>\n````\n\n次のように印刷される:\n\n#v(3pt)\n#counter(figure.where(kind: table)).update(0)\n#tbl([コーナーごとの利得], mark: true, ```\n項目 | TT | SS | 判定\n利得 (dB) | 74.3 | 71.0 | 合格\n位相余裕 (°) | 62 | 48 | 不合格\n```) <tbl-gain>\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`header: 2` | 見出し 2 行。空のセルは左（1 行目）か上（2 行目）と結合\n`mark: true` | 合格、FAIL、TBD など判定だけのセルに色を付ける\n`align: \"lcr\"` | 左、中央、右。1 列に 1 文字\n`cols: (2fr, 1fr, auto)` | 列幅\n`<br>` | セル内の改行\n```)\n\n= 枠とコード\n\n#note[*要点:* 利得は 74 dB。]\n\n#warning[1.98 V を超えないこと。]\n\n#status(\"GO\")[すべての仕様を満たす。]\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\n`#note[…]` | 強調枠\n`#warning[…]` | 警告の枠\n`#status(\"GO\")[…]` | 結論枠。GO、PASS、合格は緑、NO-GO、FAIL、不合格は赤、Conditional、TBD は黄\n`#code([Name], …)` | 名前と番号が付いたソースコード。コードはバッククォート 3 つの行で挟む\n```)\n\n#pagebreak()\n\n= 数式\n\nCtrl+M の編集画面ではボタンで入力できるので、覚える必要はない。分数、総和、積分は別行に置いたときの大きさで示す。\n\n#v(3pt)\n#tbl([], header: false, cols: (1.25fr, 1fr), ```\n`$g_m$` | $g_m$ 文中\n`$ x = y $` | 別行、番号付き\n`#nonum[$ x = y $]` | 別行、番号なし\n`$a/b$` | $display(a/b)$\n`$(a + b)/c$` | $display((a + b)/c)$\n`$x^2$`, `$e^(-t/tau)$` | $x^2$, $e^(-t/tau)$\n`$V_GS$`, `$x_(k+1)$` | $V_GS$, $x_(k+1)$\n`$sqrt(x)$`, `$root(3, x)$` | $sqrt(x)$, $root(3, x)$\n`$sum_(k=0)^(N-1) x_k$` | $display(sum_(k=0)^(N-1) x_k)$\n`$integral_0^T v(t) dif t$` | $display(integral_0^T v(t) dif t)$\n`$(dif v)/(dif t)$` | $display((dif v)/(dif t))$\n`$(partial I)/(partial V)$` | $display((partial I)/(partial V))$\n`$overline(v^2)$`, `$hat(x)$`, `$arrow(E)$` | $overline(v^2)$, $hat(x)$, $arrow(E)$\n`$abs(H)$`, `$norm(x)$` | $abs(H)$, $norm(x)$\n`$10 \"mV\"$` | $10 \"mV\"$\n`$log_10 x$`, `$sin x$`, `$exp(x)$` | $log_10 x$, $sin x$, $exp(x)$\n`$mat(a, b; c, d)$` | $mat(a, b; c, d)$\n`$cases(a & \"if\" t > 0, b & \"else\")$` | $cases(a & \"if\" t > 0, b & \"else\")$\n`$ y &= a + b \\ &= c $` | 複数行。`&` の位置でそろえる\n```)\n\n= 記号\n\n#tbl([], header: false, cols: (1.25fr, 1fr), ```\n`alpha beta tau omega` | $alpha beta tau omega$\n`Delta Omega Phi` | $Delta Omega Phi$\n`dot  times  plus.minus` | $dot$ #h(.6em) $times$ #h(.6em) $plus.minus$\n`<=  >=  !=  approx  prop` | $<=$ #h(.6em) $>=$ #h(.6em) $!=$ #h(.6em) $approx$ #h(.6em) $prop$\n`<<  >>  ->  =>  infinity` | $<<$ #h(.6em) $>>$ #h(.6em) $->$ #h(.6em) $=>$ #h(.6em) $infinity$\n```)\n\n#colbreak()\n\n= ショートカット\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\nCtrl+M | 数式の編集画面。LaTeX も使える\nCtrl+Space | 入力候補。空行では挿入できる項目の一覧\nCtrl+Enter | すぐにプレビューを更新\nCtrl+S, Ctrl+Shift+S | 保存、別名で保存\nCtrl+O, Ctrl+F | 開く、検索\nCtrl+Alt+M | 選択箇所にコメント\nプレビューをダブルクリック | 本文のその位置に移動\n```)\n\n= こんなときは\n\n#tbl([], header: false, cols: (1fr, 1.15fr), ```\nExcel の表を貼る | 本文に貼り付けて *挿入* を押す。後で直すときは表にカーソルを置いて *表* を押す\n文献を追加 | *文献* タブの *BibTeX* に貼り付ける。複数件も可\nレイアウトやフォントを変更 | *情報* タブ: 報告書、2 段組、学位論文、ISSCC\nコメントをもらう | *レビュー* タブの *レビューを開始* を押し、保存して送る\n提出・送付 | *PDF 書き出し*。編集用の元データは報告書ファイル\n```)\n",
+ "refs": [],
+ "images": {}
+}
