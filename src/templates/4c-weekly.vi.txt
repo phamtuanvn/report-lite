@@ -1,5 +1,6 @@
 # Báo cáo tuần
 # Xanh, vàng, đỏ cho từng việc, rủi ro kèm cách xử lý, việc tuần sau
+# group: office
 #status("Đúng hạn")[
   // Đúng hạn, Có rủi ro hoặc Trễ. Một dòng về điều quan trọng nhất tuần này.
 ]

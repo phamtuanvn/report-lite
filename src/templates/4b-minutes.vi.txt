@@ -1,5 +1,6 @@
 # Biên bản họp
 # Quyết định tách khỏi việc cần làm. Việc nào cũng có người làm và hạn
+# group: office
 #tbl([Cuộc họp], cols: (auto, 1fr), ```
 Mục | Nội dung
 Thời gian, địa điểm | 

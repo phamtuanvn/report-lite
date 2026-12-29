@@ -177,8 +177,8 @@ await afterBuild(() => p.evaluate(() => { const d = structuredClone(__rl.report(
 for (const l of ['ja', 'en', 'vi']) {
   let n = 1; for (let i = 0; i < n; i++) {
     await p.click('#b-new'); await p.waitForSelector('#dlg-new[open]');
-    await p.selectOption('#new-lang', l); n = await p.locator('#new-list button').count(); const name = await p.locator('#new-list button b').nth(i).innerText();
-    await afterBuild(async () => { await p.locator('#new-list button').nth(i).click(); await p.waitForTimeout(80); if (await p.locator('#dlg-ask[open]').count()) await p.click('#ask-yes'); });
+    await p.selectOption('#new-lang', l); n = await p.locator('#new-list .choice').count(); const name = await p.locator('#new-list .choice b').nth(i).textContent();
+    await afterBuild(async () => { const c = p.locator('#new-list .choice').nth(i); if (!await c.isVisible()) await c.locator('xpath=ancestor::details/summary').click(); await c.click(); await p.waitForTimeout(80); if (await p.locator('#dlg-ask[open]').count()) await p.click('#ask-yes'); });
     equal(`khung ${l} ${name}`, await errorText(), ''); equal('ngôn ngữ khung ' + name, await p.evaluate(() => __rl.report().meta.lang), /ISSCC/.test(name) ? 'en' : l);
   }
   equal('số khung ' + l, n, 19);

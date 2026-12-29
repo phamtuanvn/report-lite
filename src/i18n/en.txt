@@ -342,10 +342,10 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'mục không đánh số' ⇒ 'section without a number'
 'công thức không đánh số' ⇒ 'equation without a number'
 'mã nguồn' ⇒ 'code'
-'Công việc' ⇒ 'Work'
+'Kỹ thuật' ⇒ 'Engineering'
+'Họp, văn phòng' ⇒ 'Meetings and office'
 'Trường học' ⇒ 'School'
 'Bài báo' ⇒ 'Papers'
-'Xem thử' ⇒ 'See how it works'
 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'This equation is wider than the column, so it runs outside. Add \\ where the line should break'
 `Công thức (${number(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${number(i)}) is wider than the column and runs off it. Add \\ where the line should break`
 `Tên “${name}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${name}” is used in more than one place. Rename one of them`
@@ -514,6 +514,7 @@ Tên tài liệu ⇒ Document title
 Người viết / đơn vị ⇒ Author / organization
 Tên gọi trong bài (@…) ⇒ Name used in the text (@…)
 Dán BibTeX ⇒ Paste BibTeX
+Mẫu của tôi ⇒ My templates
 Lưu report đang mở làm mẫu ⇒ Save the open report as a template
 Nhập mẫu từ file ⇒ Import a template file
 Lưu làm mẫu ⇒ Save as template

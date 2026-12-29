@@ -341,10 +341,10 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'mục không đánh số' ⇒ '番号なしの見出し'
 'công thức không đánh số' ⇒ '番号なしの数式'
 'mã nguồn' ⇒ 'コード'
-'Công việc' ⇒ '仕事'
+'Kỹ thuật' ⇒ '技術'
+'Họp, văn phòng' ⇒ '会議・事務'
 'Trường học' ⇒ '学校'
 'Bài báo' ⇒ '論文'
-'Xem thử' ⇒ '使い方を見る'
 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'この数式は段の幅より長く、はみ出しています。改行したい位置に \\ を入れてください'
 `Công thức (${number(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${number(i)}) が段の幅を超えています。改行したい位置に \\ を入れてください`
 `Tên “${name}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${name}」が複数の箇所で使われています。重複しない名前に変更してください`
@@ -513,6 +513,7 @@ Tên tài liệu ⇒ タイトル
 Người viết / đơn vị ⇒ 作成者・組織
 Tên gọi trong bài (@…) ⇒ 本文での参照名 (@…)
 Dán BibTeX ⇒ BibTeX を貼り付け
+Mẫu của tôi ⇒ 自分のひな形
 Lưu report đang mở làm mẫu ⇒ 開いている報告書をひな形として保存
 Nhập mẫu từ file ⇒ ファイルからひな形を読み込む
 Lưu làm mẫu ⇒ ひな形として保存

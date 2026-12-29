@@ -1,5 +1,6 @@
 # One-page memo
 # To, From, Subject, then the request in the first paragraph
+# group: office
 *To:*  \
 *From:*  \
 *Subject:* 

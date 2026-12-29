@@ -1,5 +1,6 @@
 # Trip report
 # Purpose, result, what to do next
+# group: office
 #tbl([Trip], cols: (auto, 1fr), ```
 Item | Details
 Dates | 

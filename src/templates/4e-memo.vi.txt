@@ -1,5 +1,6 @@
 # Thư nội bộ một trang
 # Kính gửi, người gửi, về việc, rồi vào thẳng đề nghị
+# group: office
 *Kính gửi:*  \
 *Người gửi:*  \
 *Về việc:* 

@@ -1,5 +1,6 @@
 # Meeting minutes
 # Decisions kept apart from actions. Every action has a name and a date
+# group: office
 #tbl([Meeting], cols: (auto, 1fr), ```
 Item | Details
 Date, place | 

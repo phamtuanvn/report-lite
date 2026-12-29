@@ -1,4 +1,4 @@
-// The New dialog: blank page, the user's own templates, outlines with ready sections, sample reports
+// The New dialog: blank page and sample report, the user's own templates, then outlines with ready sections in groups that open one at a time
 import { $, el, svgIcon, iconButton, toast, ask } from './dom.js';
 import { unpackText } from './engine.js';
 import { D, FIRST_ENTRY } from './doc.js';
@@ -38,8 +38,8 @@ function openSaveTemplate() { // the open report → a template
   $('#f-template').onsubmit = async e => { e.preventDefault(); const name = $('#tpl-name').value.trim(); if (!name) return showError('Điền tên mẫu'); if (await keepTemplate(D, name, $('#tpl-note').value.trim())) { h.close(); toast(`Đã thêm mẫu “${name}” vào nút Mới`); } };
   h.showModal(); $('#tpl-name').select();
 }
-// confirmLeave(): asks before leaving the open report; load(d): opens a report; exportFile: the save dialog; openReport(f): opens a report file or a template file
-export async function openNewDialog({ confirmLeave, load, exportFile, openReport }) {
+// confirmLeave(): asks before leaving the open report; load(d): opens a report; exportFile: the save dialog; openReport(f): opens a report file or a template file; openGroup, setGroup(g): the group left open last time
+export async function openNewDialog({ confirmLeave, load, exportFile, openReport, openGroup, setGroup }) {
   const h = $('#dlg-new'), lang = $('#new-lang'), frames = await readData('d-outlines'), samples = { vi: await readData('d-sample-vi'), en: await readData('d-sample-en'), ja: await readData('d-sample-ja') }, ui = document.documentElement.lang;
   const choice = (name, note, text, make, k = {}) => el('button', { className: 'choice', onclick: async () => { h.close(); if (await confirmLeave()) await load(await make()); } }, sketch(text, k), el('div', {}, el('b', { textContent: name }), el('span', { textContent: note })));
   const blank = (l, k) => { const d = TL.newReport(); Object.assign(d.meta, { lang: l, date: TL.today(l) }); if (k) { d.text = k.text; d.meta.title = k.name; Object.assign(d.meta, { layout: k.layout || 'one-column', approvalBox: k.approvalBox, tableOfContents: k.tableOfContents, coverPage: k.coverPage, listsOfFigures: k.layout === 'thesis', history: k.history ? [['1.0', d.meta.date, FIRST_ENTRY[l], '']] : [] }); } return d; };
@@ -47,10 +47,13 @@ export async function openNewDialog({ confirmLeave, load, exportFile, openReport
     iconButton('download', 'Xuất mẫu ra file', () => exportFile(m.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 80) + '.template.json', { description: 'Report Lite', accept: { 'application/json': ['.json'] } }, async () => new Blob([m.report], { type: 'application/json' }))),
     iconButton('delete', 'Xoá mẫu', async () => { if (!await ask(`Xoá mẫu “${m.name}”? Report đã tạo từ mẫu không bị ảnh hưởng.`, 'Xoá')) return; try { await deleteTemplate(m.name); } catch (e) { toast(e.message); } await redraw(); }, 'delete'));
   let own = []; redraw = async () => { try { own = await listTemplates(); } catch (e) { console.warn(e); own = []; } render(); };
-  const render = () => { const l = lang.value; $('#new-list').replaceChildren(choice('Trang trắng', 'Chỉ có phần đầu trang', '', () => blank(l)), ...own.map(mine),
-    ...[['', 'Công việc'], ['school', 'Trường học'], ['paper', 'Bài báo']].flatMap(([group, name]) => [el('h3', { textContent: name }), ...Object.values(frames).filter(k => (k.en.group || '') === group).map(k => { // an outline that only exists in English uses English for every choice
-      const lk = k[l] ? l : 'en', kl = k[lk], ku = k[ui] || k.ui?.[ui] || k.en; return choice(ui === lk ? kl.name : `${kl.name} · ${ku.name}`, ku.note, kl.text, () => blank(lk, kl), kl); })]), el('h3', { textContent: 'Xem thử' }),
-    choice('Bài mẫu', 'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết', samples[l].text, () => sampleReport(l), { approvalBox: true, tableOfContents: true })); };
+  const section = (group, title) => { // one closed section per group; opening one closes the others
+    const list = Object.values(frames).filter(k => (k.en.group || '') === group).map(k => { const code = k[lang.value] ? lang.value : 'en', o = k[code], own = k[ui] || k.ui?.[ui] || k.en; return { code, o, name: ui === code ? o.name : `${o.name} · ${own.name}`, short: own.name, note: own.note }; }); // an outline that only exists in English uses English for every choice
+    const d = el('details', { className: 'group', name: 'new-group', open: openGroup === (group || 'work') }, el('summary', {}, title, el('small', { textContent: list.map(x => x.short).join(', ') })), el('div', { className: 'choices' }, ...list.map(x => choice(x.name, x.note, x.o.text, () => blank(x.code, x.o), x.o))));
+    d.ontoggle = () => { const g = group || 'work'; if (d.open && openGroup !== g) { setGroup(openGroup = g); d.scrollIntoView({ block: 'nearest' }); } else if (!d.open && openGroup === g) setGroup(openGroup = ''); }; return d;
+  };
+  const render = () => { const l = lang.value; $('#new-start').replaceChildren(choice('Trang trắng', 'Chỉ có phần đầu trang', '', () => blank(l)), choice('Bài mẫu', 'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết', samples[l].text, () => sampleReport(l), { approvalBox: true, tableOfContents: true }));
+    $('#new-own').replaceChildren(...own.map(mine)); $('#new-groups').replaceChildren(...[['', 'Kỹ thuật'], ['office', 'Họp, văn phòng'], ['school', 'Trường học'], ['paper', 'Bài báo']].map(x => section(...x))); };
   $('#tpl-save').onclick = openSaveTemplate; $('#tpl-import').onclick = () => el('input', { type: 'file', accept: '.json', onchange: e => { if (e.target.files[0]) openReport(e.target.files[0]); } }).click();
   lang.value = D.meta.lang; lang.onchange = render; await redraw(); h.showModal();
 }

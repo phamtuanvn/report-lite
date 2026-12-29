@@ -1,5 +1,6 @@
 # Báo cáo công tác
 # Mục đích, kết quả, việc tiếp theo
+# group: office
 #tbl([Chuyến công tác], cols: (auto, 1fr), ```
 Mục | Nội dung
 Thời gian | 

@@ -1,5 +1,6 @@
 # Weekly report
 # Green, yellow or red for each task, risks with a plan, next week
+# group: office
 #status("On track")[
   // On track, At risk or Late. One line on the most important thing this week.
 ]

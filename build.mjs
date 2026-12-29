@@ -79,13 +79,13 @@ for (const f of fs.readdirSync(p('node_modules/mathlive/fonts'))) {
 const version = JSON.parse(read('package.json')).version, typstVersion = JSON.parse(read(NM + 'typst.ts/package.json')).version;
 const fonts = fs.readdirSync(p('src/fonts')).filter(f => /\.(ttf|otf)$/.test(f));
 // Report outlines: src/templates/<order>-<name>.<language>.txt. The first 2 lines are the name and the description; then may come "# 2 columns", "# ISSCC" or "# Thesis" (layout), "# on: frame, toc, cover, history" (whatever is not listed is off),
-// "# group: school" or "# group: paper" (group in the New dialog, work when absent) and "# vi: name | description" (the name in another interface language, when the outline exists in one language only)
+// "# group: office", "# group: school" or "# group: paper" (group in the New dialog, engineering when absent) and "# vi: name | description" (the name in another interface language, when the outline exists in one language only)
 const outlines = {};
 for (const f of fs.readdirSync(p('src/templates')).sort()) {
   const m = /^(.+)\.(ja|en|vi)\.txt$/.exec(f), k = /^# (.+)\n# (.+)\n((?:# .+\n)*)([\s\S]+)$/.exec(read('src/templates/' + f).toString().replace(/\r\n/g, '\n')); if (!m || !k) throw new Error('outline in a wrong format: ' + f);
   const byLang = outlines[m[1]] ??= {}, o = byLang[m[2]] = { name: k[1], note: k[2], layout: k[3].includes('# 2 columns\n') ? 'two-column' : k[3].includes('# ISSCC\n') ? 'isscc' : k[3].includes('# Thesis\n') ? 'thesis' : '', text: k[4] };
   const on = /^# on: (.*)$/m.exec(k[3])?.[1].split(/, */) ?? []; for (const [field, word] of [['approvalBox', 'frame'], ['tableOfContents', 'toc'], ['coverPage', 'cover'], ['history', 'history']]) o[field] = on.includes(word);
-  for (const l of k[3].split('\n')) { const b = /^# on: (.*)$/.exec(l); if (l && !/^# (2 columns|ISSCC|Thesis|(ja|vi): .+ \| .+|group: (school|paper))$/.test(l) && !b?.[1].split(/, */).every(x => ['frame', 'toc', 'cover', 'history'].includes(x))) throw new Error(`outline ${f}: unknown line: ${l}`); }
+  for (const l of k[3].split('\n')) { const b = /^# on: (.*)$/.exec(l); if (l && !/^# (2 columns|ISSCC|Thesis|(ja|vi): .+ \| .+|group: (office|school|paper))$/.test(l) && !b?.[1].split(/, */).every(x => ['frame', 'toc', 'cover', 'history'].includes(x))) throw new Error(`outline ${f}: unknown line: ${l}`); }
   { const n = /^# group: (.*)$/m.exec(k[3]); if (n) o.group = n[1]; }
   for (const [, n, name, note] of k[3].matchAll(/^# (ja|vi): (.+?) \| (.+)$/gm)) (byLang.ui ??= {})[n] = { name, note };
 }
