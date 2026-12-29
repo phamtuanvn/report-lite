@@ -1,4 +1,4 @@
-# Đưa report-lite.html của bản phát hành mới nhất lên GitHub Pages, y nguyên file đã phát hành, không dựng lại
+# Puts report-lite.html of the latest release on GitHub Pages: the released file itself, not rebuilt
 name: pages
 on:
   release: { types: [published] }
@@ -6,7 +6,7 @@ on:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages }
 jobs:
-  dua-len:
+  deploy:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.dl.outputs.page_url }}' }
     steps:

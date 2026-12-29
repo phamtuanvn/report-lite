@@ -59,7 +59,7 @@ node tests/memory.mjs                               # RAM khi gõ lâu
 | `src/js/scan.js` | Quét nguồn, tự sửa chỗ hay vấp trước khi đưa cho Typst |
 | `src/js/explain.js` | Chỉ ra chỗ sai trong bài và cách sửa: công thức LaTeX, hình thiếu, ô bảng hỏng, việc nên xem lại trước khi gửi |
 | `src/js/suggest.js` | Tìm xem chỗ con trỏ cần gợi ý gì |
-| `src/js/fileformat.js` | Tên trường tiếng Anh trong file report ↔ tên trong code |
+| `src/js/fileformat.js` | Đọc, ghi trường của file report, kể cả tên trường cũ của v0.1.0 |
 | `src/js/latex.js` | LaTeX → Typst |
 | `src/js/svg.js` | Nhập SVG: nướng CSS, đổi font, bỏ script |
 | `src/js/sync.js` | Khớp chữ trên trang với chữ trong bài, để hai bên cuộn theo nhau |

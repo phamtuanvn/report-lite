@@ -1,201 +1,200 @@
-// Mô hình tài liệu và phần sinh main.typ
-import { chuanBi, congThucRieng, demChu, nhan, quet, trichDan, boDau } from './scan.js'; import { docTen, ghiTen, tenFileCua } from './fileformat.js'; import { docReview } from './review.js';
-export const MAC = globalThis.document?.documentElement.lang || 'vi'; // report mới theo ngôn ngữ giao diện
-export const homNay = (lang = MAC) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: homNay(), id: '', mat: '', lang: MAC, kieu: 'mot', fThan: 'times', fMuc: 'arial', co: 'thuong', mucLuc: true, bia: false, khung: false, duyet: '', kiem: '', lichSu: [], noiBo: 'sharepoint.com', dauTrang: null, chanTrang: null, dauCheo: '', dauMau: 'do', dauDam: 'vua', chimChu: '', chimHinh: '', banQuyen: '', truong: '', mssv: '', gvhd: '', logo: '', le: null, coChu: null, gian: null, dsHinh: false, trich: '' });
-// Luận văn, khi người viết chưa tự đặt: lề trái, phải, trên, dưới (mm), cỡ chữ (pt), giãn dòng. Mỗi trường một khác, đây chỉ là trị hay gặp
-export const LUAN_MAC = { vi: { le: [35, 20, 35, 30], coChu: 13, gian: 1.5 }, en: { le: [38, 25, 25, 25], coChu: 12, gian: 1.5 }, ja: { le: [25, 25, 25, 25], coChu: 11, gian: 1.5 } };
-export const FONT = { times: 'Times', arial: 'Arial', hep: 'Arial Narrow', plexs: 'IBM Plex Serif', plex: 'IBM Plex Sans', bvn: 'Be Vietnam Pro' }; // tên trong code → tên hiện ra; tên trong file report ở fileformat.js; font thật ở ho trong template.typ
-// Font người dùng tự thêm (fonts.js): giá trị là 'custom:<họ font>', trong code và trong file report như nhau. RIENG: họ font → { ten, ids, chan, ja, vi, dam, nghieng }, chỉ có những font đang có trong trình duyệt này
-export const RIENG = new Map(), LA_RIENG = /^custom:(\S.{0,199})$/;
-export const hoFont = x => LA_RIENG.exec(x)?.[1], tenFont = x => FONT[x] ?? hoFont(x) ?? x;
-const CO_SAN = ['Tinos', 'Arimo', 'Cousine', 'BIZ UDMincho', 'BIZ UDGothic', 'Be Vietnam Pro', 'IBM Plex Sans', 'IBM Plex Serif', 'DejaVu Sans Mono', 'TeX Gyre Heros', 'TeX Gyre Heros Cn', 'TeX Gyre Termes Math'].map(x => x.toLowerCase());
-const VIET = String.fromCodePoint(0x103, 0x111, 0x1a1, 0x1b0, 0x1ea3, 0x1eb7, 0x1ed7, 0x1ef1, 0x1ef9, 0x110, 0x1ec4); // chữ có dấu, viết bằng mã vì bước dịch tìm chữ Việt trong code
-const fontDung = (x, thay) => hoFont(x) && !RIENG.has(hoFont(x)) ? thay : x;
-export const fontThieu = m => m.kieu === 'isscc' ? [] : [...new Set([m.fThan, m.kieu === 'hai' && m.lang !== 'ja' ? '' : m.fMuc].map(hoFont).filter(x => x && !RIENG.has(x)))];
-export const phuChu = (cov, chu) => [...chu].every(c => { let p = 0; const n = c.codePointAt(0); for (let i = 0; i < cov.length; i++) { p += cov[i]; if (n < p) return i % 2 === 1; } return false; }); // coverage của Typst: số mã bỏ qua, số mã có, xen nhau
-export function soatFont(info) { // lý do không nhận file font, hoặc ''
+// The report model and the generation of main.typ
+import { prepare, displayEquations, countChars, findLabels, scanSource, citations, stripMarks } from './scan.js'; import { fromFile, toFile } from './fileformat.js'; import { parseReview } from './review.js';
+export const DEFAULT_LANG = globalThis.document?.documentElement.lang || 'vi'; // a new report follows the interface language
+export const today = (lang = DEFAULT_LANG) => { const d = new Date(); return lang === 'ja' ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : lang === 'vi' ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const META = () => ({ title: '', subtitle: '', author: '', dept: '', date: today(), id: '', confidentiality: '', lang: DEFAULT_LANG, layout: 'one-column', bodyFont: 'times', headingFont: 'arial', fontSize: 'normal', tableOfContents: true, coverPage: false, approvalBox: false, approver: '', checker: '', history: [], internalDomains: 'sharepoint.com', header: null, footer: null, watermark: '', watermarkColor: 'red', watermarkStrength: 'medium', repeatedText: '', backgroundImage: '', copyright: '', school: '', studentId: '', advisor: '', logo: '', margins: null, fontPoints: null, lineSpacing: null, listsOfFigures: false, citationStyle: '' });
+// Thesis values used until the author sets their own: margins left, right, top, bottom (mm), font size (pt), line spacing. Every university differs; these are only common values
+export const THESIS_DEFAULTS = { vi: { margins: [35, 20, 35, 30], fontPoints: 13, lineSpacing: 1.5 }, en: { margins: [38, 25, 25, 25], fontPoints: 12, lineSpacing: 1.5 }, ja: { margins: [25, 25, 25, 25], fontPoints: 11, lineSpacing: 1.5 } };
+export const FONT = { times: 'Times', arial: 'Arial', 'arial-narrow': 'Arial Narrow', 'ibm-plex-serif': 'IBM Plex Serif', 'ibm-plex-sans': 'IBM Plex Sans', 'be-vietnam-pro': 'Be Vietnam Pro' }; // name in code and in the report file → name shown; the real font is in families in template.typ
+// Fonts added by the user (fonts.js): the value is 'custom:<font family>', the same in code and in the report file. CUSTOM_FONTS: font family → { name, ids, serif, ja, vi, bold, italic }, only for fonts stored in this browser
+export const CUSTOM_FONTS = new Map(), IS_CUSTOM = /^custom:(\S.{0,199})$/;
+export const fontFamily = x => IS_CUSTOM.exec(x)?.[1], fontName = x => FONT[x] ?? fontFamily(x) ?? x;
+const BUILT_IN = ['Tinos', 'Arimo', 'Cousine', 'BIZ UDMincho', 'BIZ UDGothic', 'Be Vietnam Pro', 'IBM Plex Sans', 'IBM Plex Serif', 'DejaVu Sans Mono', 'TeX Gyre Heros', 'TeX Gyre Heros Cn', 'TeX Gyre Termes Math'].map(x => x.toLowerCase());
+const VIETNAMESE = String.fromCodePoint(0x103, 0x111, 0x1a1, 0x1b0, 0x1ea3, 0x1eb7, 0x1ed7, 0x1ef1, 0x1ef9, 0x110, 0x1ec4); // accented letters, written as code points because the translation step looks for Vietnamese letters in the code
+const usableFont = (x, fallback) => fontFamily(x) && !CUSTOM_FONTS.has(fontFamily(x)) ? fallback : x;
+export const missingFonts = m => m.layout === 'isscc' ? [] : [...new Set([m.bodyFont, m.layout === 'two-column' && m.lang !== 'ja' ? '' : m.headingFont].map(fontFamily).filter(x => x && !CUSTOM_FONTS.has(x)))];
+export const coversChars = (cov, chars) => [...chars].every(c => { let p = 0; const n = c.codePointAt(0); for (let i = 0; i < cov.length; i++) { p += cov[i]; if (n < p) return i % 2 === 1; } return false; }); // Typst's coverage: counts of code points skipped and covered, alternating
+export function checkFont(info) { // why a font file is refused, or ''
   if (!info.length) return 'không đọc được. Font cần là file TTF, OTF hoặc TTC'; if (info.some(i => /VARIABLE/.test(i.flags))) return 'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại';
-  const san = info.find(i => CO_SAN.includes(i.family.toLowerCase())); if (san) return `font ${san.family} đã có sẵn`; if (!info.some(i => phuChu(i.coverage, 'AZaz09'))) return 'không có chữ cái Latin'; return '';
+  const builtIn = info.find(i => BUILT_IN.includes(i.family.toLowerCase())); if (builtIn) return `font ${builtIn.family} đã có sẵn`; if (!info.some(i => coversChars(i.coverage, 'AZaz09'))) return 'không có chữ cái Latin'; return '';
 }
-export function gomFont(ds) { // ds: [{ id, info }] → Map như RIENG
-  const ra = new Map(); for (const { id, info } of ds) for (const i of info) {
-    const f = ra.get(i.family) || { ten: i.family, ids: [], chan: false, ja: false, vi: false, dam: false, nghieng: false }; ra.set(i.family, f); if (!f.ids.includes(id)) f.ids.push(id);
-    f.chan ||= /\bSERIF/.test(i.flags); f.ja ||= phuChu(i.coverage, 'あア日本語'); f.vi ||= phuChu(i.coverage, VIET); f.dam ||= i.variant.weight >= 600; f.nghieng ||= i.variant.style !== 'normal';
-  } return ra;
+export function groupFonts(files) { // files: [{ id, info }] → a Map like CUSTOM_FONTS
+  const out = new Map(); for (const { id, info } of files) for (const i of info) {
+    const f = out.get(i.family) || { name: i.family, ids: [], serif: false, ja: false, vi: false, bold: false, italic: false }; out.set(i.family, f); if (!f.ids.includes(id)) f.ids.push(id);
+    f.serif ||= /\bSERIF/.test(i.flags); f.ja ||= coversChars(i.coverage, 'あア日本語'); f.vi ||= coversChars(i.coverage, VIETNAMESE); f.bold ||= i.variant.weight >= 600; f.italic ||= i.variant.style !== 'normal';
+  } return out;
 }
-export const BAN = 2; // số bản của định dạng file, chỉ khai ở đây
-export const moi = () => ({ format: 'report-lite', version: BAN, meta: META(), text: '', refs: [], images: {} });
+export const FORMAT_VERSION = 2; // version number of the file format, declared only here
+export const newReport = () => ({ format: 'report-lite', version: FORMAT_VERSION, meta: META(), text: '', refs: [], images: {} });
 
-export function docFile(s) {
+export function parseFile(s) {
   let d; try { d = JSON.parse(s); } catch { throw new Error('File không phải report của Report Lite'); }
   if (d?.format !== 'report-lite') throw new Error('File không phải report của Report Lite');
-  if (d.version > BAN) throw new Error('File này do bản Report Lite mới hơn lưu');
-  d = docTen(d);
-  const cu = { mincho: ['times', 'arial'], gakkai: ['times', 'times'], gothic: ['arial', 'arial'] }[d.meta?.font]; // file viết trước khi tách 2 ô font
-  if (cu && !d.meta.fThan) [d.meta.fThan, d.meta.fMuc] = cu; if (d.meta) delete d.meta.font;
-  const goc = META(), meta = { ...goc, ...d.meta }, laDT = x => !!x && typeof x === 'object' && !Array.isArray(x), hong = p => { throw new Error('File report bị hỏng ở phần ' + p); };
-  for (const k in goc) if (meta[k] == null) meta[k] = goc[k]; if (!['mot', 'hai', 'isscc', 'luan'].includes(meta.kieu)) meta.kieu = 'mot';
-  for (const k of ['fThan', 'fMuc']) if (!Object.hasOwn(FONT, meta[k]) && !(typeof meta[k] === 'string' && LA_RIENG.test(meta[k]))) meta[k] = goc[k]; if (meta.co !== 'to') meta.co = goc.co;
-  const so = (x, a, b) => typeof x === 'number' && x >= a && x <= b; if (!Array.isArray(meta.le) || meta.le.length !== 4 || !meta.le.every(x => so(x, 0, 80))) meta.le = null; if (!so(meta.coChu, 6, 24)) meta.coChu = null; if (!so(meta.gian, .8, 3)) meta.gian = null;
-  if (!['ieee', 'apa', 'mu'].includes(meta.trich)) meta.trich = '';
-  const refs = d.refs ?? [], images = d.images ?? {}; if (typeof d.text !== 'string') hong('text'); if (d.meta != null && !laDT(d.meta)) hong('meta');
-  if (!Array.isArray(meta.lichSu) || !meta.lichSu.every(Array.isArray)) hong('history'); for (const k of ['dauTrang', 'chanTrang']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) hong(tenFileCua(k));
-  if (!Array.isArray(refs) || !refs.every(r => laDT(r) && typeof r.key === 'string' && (r.type === 'bib' ? laDT(r.f) && typeof r.f.title === 'string' : ['web', 'noibo'].includes(r.type)))) hong('refs');
-  if (!laDT(images) || !Object.values(images).every(laDT)) hong('images');
-  const ra = { ...moi(), ...d, version: BAN, meta, refs, images }; if (d.review != null && !(ra.review = docReview(d.review, x => docFile(JSON.stringify({ format: 'report-lite', version: BAN, text: x.text, meta: x.meta, refs: x.refs, images: x.images }))))) hong('review');
-  return ra;
+  if (d.version > FORMAT_VERSION) throw new Error('File này do bản Report Lite mới hơn lưu');
+  d = fromFile(d);
+  const legacy = { mincho: ['times', 'arial'], gakkai: ['times', 'times'], gothic: ['arial', 'arial'] }[d.meta?.font]; // file written before the font setting was split in two
+  if (legacy && !d.meta.bodyFont) [d.meta.bodyFont, d.meta.headingFont] = legacy; if (d.meta) delete d.meta.font;
+  const defaults = META(), meta = { ...defaults, ...d.meta }, isObject = x => !!x && typeof x === 'object' && !Array.isArray(x), broken = p => { throw new Error('File report bị hỏng ở phần ' + p); };
+  for (const k in defaults) if (meta[k] == null) meta[k] = defaults[k]; if (!['one-column', 'two-column', 'isscc', 'thesis'].includes(meta.layout)) meta.layout = 'one-column';
+  for (const k of ['bodyFont', 'headingFont']) if (!Object.hasOwn(FONT, meta[k]) && !(typeof meta[k] === 'string' && IS_CUSTOM.test(meta[k]))) meta[k] = defaults[k]; if (meta.fontSize !== 'large') meta.fontSize = defaults.fontSize;
+  const inRange = (x, a, b) => typeof x === 'number' && x >= a && x <= b; if (!Array.isArray(meta.margins) || meta.margins.length !== 4 || !meta.margins.every(x => inRange(x, 0, 80))) meta.margins = null; if (!inRange(meta.fontPoints, 6, 24)) meta.fontPoints = null; if (!inRange(meta.lineSpacing, .8, 3)) meta.lineSpacing = null;
+  if (!['ieee', 'apa', 'superscript'].includes(meta.citationStyle)) meta.citationStyle = '';
+  const refs = d.refs ?? [], images = d.images ?? {}; if (typeof d.text !== 'string') broken('text'); if (d.meta != null && !isObject(d.meta)) broken('meta');
+  if (!Array.isArray(meta.history) || !meta.history.every(Array.isArray)) broken('history'); for (const k of ['header', 'footer']) if (meta[k] != null && !(Array.isArray(meta[k]) && meta[k].length === 3)) broken(k);
+  if (!Array.isArray(refs) || !refs.every(r => isObject(r) && typeof r.key === 'string' && (r.type === 'bib' ? isObject(r.fields) && typeof r.fields.title === 'string' : ['web', 'internal'].includes(r.type)))) broken('refs');
+  if (!isObject(images) || !Object.values(images).every(isObject)) broken('images');
+  const out = { ...newReport(), ...d, version: FORMAT_VERSION, meta, refs, images }; if (d.review != null && !(out.review = parseReview(d.review, x => parseFile(JSON.stringify({ format: 'report-lite', version: FORMAT_VERSION, text: x.text, meta: x.meta, refs: x.refs, images: x.images }))))) broken('review');
+  return out;
 }
-export const ghiFile = d => JSON.stringify({ ...ghiTen(d), version: BAN }, null, 1);
-const sachTen = s => s.replace(/[\\/:*?"<>|\s]+/g, '_');
-// Số tài liệu, tiêu đề, rồi số bản cuối trong lịch sử sửa đổi (1.0 → r1.0), để bản sau không trùng tên bản trước
-export const tenFile = d => { const b = sachTen((d.meta.lichSu.at(-1)?.[0] || '').trim()).slice(0, 20); return sachTen([d.meta.id, d.meta.title].filter(Boolean).join('_') || 'report').slice(0, 80) + (b ? '_' + (/^\d/.test(b) ? 'r' : '') + b : ''); };
-export { tenFileCua };
+export const serialize = d => JSON.stringify({ ...toFile(d), version: FORMAT_VERSION }, null, 1);
+const cleanName = s => s.replace(/[\\/:*?"<>|\s]+/g, '_');
+// Document number, title, then the last version in the revision history (1.0 → r1.0), so a later version never gets the name of an earlier one
+export const fileName = d => { const b = cleanName((d.meta.history.at(-1)?.[0] || '').trim()).slice(0, 20); return cleanName([d.meta.id, d.meta.title].filter(Boolean).join('_') || 'report').slice(0, 80) + (b ? '_' + (/^\d/.test(b) ? 'r' : '') + b : ''); };
 
 const q = s => '"' + String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ') + '"';
-const mang = a => '(' + a.map(x => x + ',').join('') + ')';
+const tuple = a => '(' + a.map(x => x + ',').join('') + ')';
 
 // ---- BibTeX ----
-const LOAI = new Set(['article', 'book', 'booklet', 'inbook', 'incollection', 'inproceedings', 'conference', 'manual', 'mastersthesis', 'misc', 'phdthesis', 'proceedings', 'techreport', 'unpublished']);
-export function docBib(s) {
-  const ra = [], bien = {}, re = /@(\w+)\s*([{(])/g;
+const ENTRY_TYPES = new Set(['article', 'book', 'booklet', 'inbook', 'incollection', 'inproceedings', 'conference', 'manual', 'mastersthesis', 'misc', 'phdthesis', 'proceedings', 'techreport', 'unpublished']);
+export function parseBib(s) {
+  const out = [], variables = {}, re = /@(\w+)\s*([{(])/g;
   for (let m; (m = re.exec(s));) {
-    const loai = m[1].toLowerCase(), dau = re.lastIndex; let i = dau, sau = 0, nhay = false;
-    for (; i < s.length; i++) { const c = s[i]; if (c === '{') sau++; else if (c === '}') { if (!sau && m[2] === '{') break; sau--; } else if (c === '"' && !sau) nhay = !nhay; else if (c === ')' && m[2] === '(' && !sau && !nhay) break; }
-    if (['comment', 'preamble'].includes(loai)) { re.lastIndex = i + 1; continue; }
+    const entryType = m[1].toLowerCase(), start = re.lastIndex; let i = start, depth = 0, quoted = false;
+    for (; i < s.length; i++) { const c = s[i]; if (c === '{') depth++; else if (c === '}') { if (!depth && m[2] === '{') break; depth--; } else if (c === '"' && !depth) quoted = !quoted; else if (c === ')' && m[2] === '(' && !depth && !quoted) break; }
+    if (['comment', 'preamble'].includes(entryType)) { re.lastIndex = i + 1; continue; }
     if (i >= s.length) throw new Error('BibTeX thiếu dấu } ở mục @' + m[1]);
-    const than = s.slice(dau, i); re.lastIndex = i + 1;
-    const phay = loai === 'string' ? -1 : than.indexOf(','), key = loai === 'string' ? '' : (phay < 0 ? than : than.slice(0, phay)).trim().replace(/[^\p{L}\d_\-.:]/gu, '-');
-    const f = {}; let p = loai !== 'string' && phay < 0 ? than.length : phay + 1;
-    const dungLai = () => { throw new Error(`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${than.slice(p).trim().slice(0, 40)}”`); };
-    const manh = () => { // một mảnh giá trị: {…}, "…", số, hoặc tên khai bằng @string
-      while (/\s/.test(than[p])) p++; const a = p;
-      if (than[p] === '{') { let d = 0; do { if (than[p] === '{') d++; if (than[p] === '}') d--; p++; } while (d && p < than.length); return than.slice(a + 1, p - 1); }
-      if (than[p] === '"') { let d = 0; p++; while (p < than.length && (d || than[p] !== '"')) { if (than[p] === '{') d++; if (than[p] === '}') d--; p++; } if (p >= than.length) { p = a; dungLai(); } return than.slice(a + 1, p++); }
-      while (p < than.length && !/[,\s#{}"]/.test(than[p])) p++; if (p === a) dungLai(); const x = than.slice(a, p); return bien[x.toLowerCase()] ?? x;
+    const body = s.slice(start, i); re.lastIndex = i + 1;
+    const comma = entryType === 'string' ? -1 : body.indexOf(','), key = entryType === 'string' ? '' : (comma < 0 ? body : body.slice(0, comma)).trim().replace(/[^\p{L}\d_\-.:]/gu, '-');
+    const fields = {}; let p = entryType !== 'string' && comma < 0 ? body.length : comma + 1;
+    const fail = () => { throw new Error(`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${body.slice(p).trim().slice(0, 40)}”`); };
+    const piece = () => { // one piece of a value: {…}, "…", a number, or a name defined with @string
+      while (/\s/.test(body[p])) p++; const a = p;
+      if (body[p] === '{') { let d = 0; do { if (body[p] === '{') d++; if (body[p] === '}') d--; p++; } while (d && p < body.length); return body.slice(a + 1, p - 1); }
+      if (body[p] === '"') { let d = 0; p++; while (p < body.length && (d || body[p] !== '"')) { if (body[p] === '{') d++; if (body[p] === '}') d--; p++; } if (p >= body.length) { p = a; fail(); } return body.slice(a + 1, p++); }
+      while (p < body.length && !/[,\s#{}"]/.test(body[p])) p++; if (p === a) fail(); const x = body.slice(a, p); return variables[x.toLowerCase()] ?? x;
     };
-    while (/[^\s,]/.test(than.slice(p))) {
-      const k = /[\s,]*([\w-]+)\s*=/y; k.lastIndex = p; const mk = k.exec(than); if (!mk) dungLai(); p = k.lastIndex;
-      let v = manh(); for (let n; (n = /\s*#/y, n.lastIndex = p, n.test(than));) { p = n.lastIndex; v += manh(); }
-      if (!/^\s*(,|$)/.test(than.slice(p))) dungLai(); f[mk[1].toLowerCase()] = v.replace(/\s+/g, ' ').trim();
+    while (/[^\s,]/.test(body.slice(p))) {
+      const k = /[\s,]*([\w-]+)\s*=/y; k.lastIndex = p; const mk = k.exec(body); if (!mk) fail(); p = k.lastIndex;
+      let v = piece(); for (let n; (n = /\s*#/y, n.lastIndex = p, n.test(body));) { p = n.lastIndex; v += piece(); }
+      if (!/^\s*(,|$)/.test(body.slice(p))) fail(); fields[mk[1].toLowerCase()] = v.replace(/\s+/g, ' ').trim();
     }
-    if (loai === 'string') { Object.assign(bien, f); continue; }
-    if (!key) throw new Error('Có mục BibTeX không có khoá'); if (!f.title) throw new Error(`Mục ${key} thiếu title`);
-    ra.push({ key, type: 'bib', loai, f });
+    if (entryType === 'string') { Object.assign(variables, fields); continue; }
+    if (!key) throw new Error('Có mục BibTeX không có khoá'); if (!fields.title) throw new Error(`Mục ${key} thiếu title`);
+    out.push({ key, type: 'bib', entryType, fields });
   }
-  return ra;
+  return out;
 }
-// Một mục đã nhập → BibTeX để sửa tay: giữ mọi trường, docBib đọc lại ra đúng như cũ
-export const vietBib = r => `@${r.loai || 'misc'}{${r.key},\n${Object.entries(r.f).map(([k, v]) => `  ${k} = {${v}},\n`).join('')}}`;
-// $\Delta\Sigma$, $\mu$W… trong tên paper: đổi sang ký tự. Công thức phức tạp hơn thì để nguyên
-const KY_BIB = { mu: 'µ', Omega: 'Ω', omega: 'ω', Delta: 'Δ', delta: 'δ', Sigma: 'Σ', sigma: 'σ', alpha: 'α', beta: 'β', gamma: 'γ', lambda: 'λ', pi: 'π', phi: 'φ', eta: 'η', times: '×', pm: '±', circ: '°', sim: '~', cdot: '·', leq: '≤', le: '≤', geq: '≥', ge: '≥', lt: '<', gt: '>', approx: '≈', rightarrow: '→', to: '→' };
-const kyBib = s => s.replace(/\\(['`^"~=.uvHcdbrk])\s*(?:\{\s*\\([ij])\s*\}|\\([ij])(?![A-Za-z]))/g, (_, d, a, b) => `\\${d}{${a || b}}`).replace(/\\url\s*\{([^{}]*)\}|\\href\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, (_, u, t) => t ?? u.replace(/\\([_%&#~])/g, '$1')).replace(/\\text(less|greater)(?:\{\}|\s+|(?![A-Za-z]))/g, (_, x) => x === 'less' ? '<' : '>').replace(/\$([^$]*)\$/g, (m, x) => { const y = x.replace(/\^\{?\\circ\}?/g, '°').replace(/\\(?:math(?:rm|bf|it)|text)\s*/g, '').replace(/\\([A-Za-z]+)\s*/g, (m, n) => KY_BIB[n] ?? m); return /[\\^_]/.test(y) ? m : y; });
-const tron = s => kyBib(s || '').replace(/[{}]/g, '').replace(/\\([&%_#$])/g, '$1');
-export const tenRef = r => r.type === 'bib' ? tron(r.f.title) : r.title;
-// Bộ dựng danh mục đọc từng trường như mã Typst: các ký tự này gửi đi bằng mã riêng U+E011…, tới bib-tex.typ mới đổi lại thành ký tự thường
-const kinBib = s => s.replace(/\\?</g, '\uE011').replace(/\\?#/g, '\uE012').replace(/\\\$/g, '\uE013').replace(/(?<!:)\/(?=\/)/g, '\uE014');
-const kDOI = x => '\uE015' + [...new TextEncoder().encode(x)].map(b => b.toString(16).padStart(2, '0')).join('') + '\uE016';
-// DOI in ở cuối mục, thành link. Nằm trong note vì kiểu nào cũng in note; U+E015…E016 bao quanh DOI, xem mo-ky trong bib-tex.typ
-const layDOI = f => { const x = /10\.\d{4,9}\/[^\s"{}]+/.exec((f.doi || '').replace(/\\([_%&#])/g, '$1').replace(/\\/g, ''))?.[0].replace(/[.,;]+$/, ''); return x && !Object.entries(f).some(([k, v]) => k !== 'doi' && k !== 'url' && v.toLowerCase().includes(x.toLowerCase())) ? x : ''; };
-// Loại mục của biblatex: đổi sang loại mà bộ dựng danh mục biết, giữ trường riêng của loại đó
-const chuanLoai = r => { const l = r.loai, f = { ...r.f }, them = x => { if (x && !f.howpublished) f.howpublished = x; };
-  if (l === 'thesis') return { ...r, loai: /master|bachelor|^m\.?s/i.test(f.type || '') ? 'mastersthesis' : 'phdthesis', f: { ...f, school: f.school || f.institution, type: /^(?:master|phd|bachelor)s?thesis$/i.test(f.type || '') ? '' : f.type || '' } };
-  if (l === 'report') return { ...r, loai: 'techreport', f }; if (l === 'patent') { them([f.type || 'Patent', f.number].filter(Boolean).join(' ')); return { ...r, loai: 'misc', f: { ...f, url: '', number: '' } }; }
-  if (/^(?:dataset|software)$/.test(l) && !f.url) { them(f.publisher || f.organization); return { ...r, loai: 'misc', f }; } return r; };
-const ghiBib = (r, inDOI) => { const f = { ...r.f }, doi = inDOI && layDOI(f); if (f.journaltitle && !f.journal) f.journal = f.journaltitle; if (f.date && !f.year) f.year = f.date.slice(0, 4);
-  const giu = ['author', 'title', 'journal', 'volume', 'number', 'pages', 'year', 'month', 'publisher', 'address', 'edition', 'series', 'editor', 'booktitle', 'chapter', 'school', 'institution', 'organization', 'howpublished', 'note', 'type', 'yomi'];
-  return `@${LOAI.has(r.loai) ? r.loai : 'misc'}{${r.key},\n` + giu.filter(k => f[k]).map(k => `  ${k} = {${kinBib(kyBib(f[k])).replace(/@/g, ' at ')}${k === 'note' && doi ? ', ' + kDOI(doi) : ''}}`).concat(doi && !f.note ? `  note = {${kDOI(doi)}}` : []).join(',\n') + '\n}\n'; };
+// An imported entry → BibTeX to edit by hand: every field is kept, and parseBib reads it back unchanged
+export const writeBib = r => `@${r.entryType || 'misc'}{${r.key},\n${Object.entries(r.fields).map(([k, v]) => `  ${k} = {${v}},\n`).join('')}}`;
+// $\Delta\Sigma$, $\mu$W… in a paper title: replaced by characters. More complex equations stay as they are
+const BIB_SYMBOLS = { mu: 'µ', Omega: 'Ω', omega: 'ω', Delta: 'Δ', delta: 'δ', Sigma: 'Σ', sigma: 'σ', alpha: 'α', beta: 'β', gamma: 'γ', lambda: 'λ', pi: 'π', phi: 'φ', eta: 'η', times: '×', pm: '±', circ: '°', sim: '~', cdot: '·', leq: '≤', margins: '≤', geq: '≥', ge: '≥', lt: '<', gt: '>', approx: '≈', rightarrow: '→', to: '→' };
+const bibSymbols = s => s.replace(/\\(['`^"~=.uvHcdbrk])\s*(?:\{\s*\\([ij])\s*\}|\\([ij])(?![A-Za-z]))/g, (_, d, a, b) => `\\${d}{${a || b}}`).replace(/\\url\s*\{([^{}]*)\}|\\href\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, (_, u, t) => t ?? u.replace(/\\([_%&#~])/g, '$1')).replace(/\\text(less|greater)(?:\{\}|\s+|(?![A-Za-z]))/g, (_, x) => x === 'less' ? '<' : '>').replace(/\$([^$]*)\$/g, (m, x) => { const y = x.replace(/\^\{?\\circ\}?/g, '°').replace(/\\(?:math(?:rm|bf|it)|text)\s*/g, '').replace(/\\([A-Za-z]+)\s*/g, (m, n) => BIB_SYMBOLS[n] ?? m); return /[\\^_]/.test(y) ? m : y; });
+const plain = s => bibSymbols(s || '').replace(/[{}]/g, '').replace(/\\([&%_#$])/g, '$1');
+export const refTitle = r => r.type === 'bib' ? plain(r.fields.title) : r.title;
+// The reference builder reads each field as Typst source: these characters travel as private codes U+E011… and bib-tex.typ turns them back
+const shieldBib = s => s.replace(/\\?</g, '\uE011').replace(/\\?#/g, '\uE012').replace(/\\\$/g, '\uE013').replace(/(?<!:)\/(?=\/)/g, '\uE014');
+const encodeDOI = x => '\uE015' + [...new TextEncoder().encode(x)].map(b => b.toString(16).padStart(2, '0')).join('') + '\uE016';
+// The DOI printed at the end of an entry, as a link. It sits in note because every style prints note; U+E015…E016 enclose the DOI, see open-symbols in bib-tex.typ
+const findDOI = f => { const x = /10\.\d{4,9}\/[^\s"{}]+/.exec((f.doi || '').replace(/\\([_%&#])/g, '$1').replace(/\\/g, ''))?.[0].replace(/[.,;]+$/, ''); return x && !Object.entries(f).some(([k, v]) => k !== 'doi' && k !== 'url' && v.toLowerCase().includes(x.toLowerCase())) ? x : ''; };
+// biblatex entry types: changed to a type the reference builder knows, keeping the fields of the original type
+const normalizeType = r => { const type = r.entryType, f = { ...r.fields }, addHow = x => { if (x && !f.howpublished) f.howpublished = x; };
+  if (type === 'thesis') return { ...r, entryType: /master|bachelor|^m\.?s/i.test(f.type || '') ? 'mastersthesis' : 'phdthesis', fields: { ...f, school: f.school || f.institution, type: /^(?:master|phd|bachelor)s?thesis$/i.test(f.type || '') ? '' : f.type || '' } };
+  if (type === 'report') return { ...r, entryType: 'techreport', fields: f }; if (type === 'patent') { addHow([f.type || 'Patent', f.number].filter(Boolean).join(' ')); return { ...r, entryType: 'misc', fields: { ...f, url: '', number: '' } }; }
+  if (/^(?:dataset|software)$/.test(type) && !f.url) { addHow(f.publisher || f.organization); return { ...r, entryType: 'misc', fields: f }; } return r; };
+const bibEntry = (r, printDOI) => { const f = { ...r.fields }, doi = printDOI && findDOI(f); if (f.journaltitle && !f.journal) f.journal = f.journaltitle; if (f.date && !f.year) f.year = f.date.slice(0, 4);
+  const keep = ['author', 'title', 'journal', 'volume', 'number', 'pages', 'year', 'month', 'publisher', 'address', 'edition', 'series', 'editor', 'booktitle', 'chapter', 'school', 'institution', 'organization', 'howpublished', 'note', 'type', 'yomi'];
+  return `@${ENTRY_TYPES.has(r.entryType) ? r.entryType : 'misc'}{${r.key},\n` + keep.filter(k => f[k]).map(k => `  ${k} = {${shieldBib(bibSymbols(f[k])).replace(/@/g, ' at ')}${k === 'note' && doi ? ', ' + encodeDOI(doi) : ''}}`).concat(doi && !f.note ? `  note = {${encodeDOI(doi)}}` : []).join(',\n') + '\n}\n'; };
 
-// Kiểu APA do Typst tự dựng (CSL có sẵn), nên mọi mục, cả trang web và tài liệu nội bộ, đi vào một file .bib. Trường nào Typst không đọc được thì báo lỗi cả bài, nên năm và tháng phải lọc trước
-const HO_VIET = /^(?:nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly|dinh|truong|trinh|dao|doan|mai|lam|luong|cao|ta|chu|thai|quach|to)$/i, HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
-export const tenAPA = s => s.split(/\s+and\s+/i).map(x => { x = x.trim(); const [ho, ...ten] = x.split(/\s+/); if (!x || /[{}]/.test(x)) return x; return HAN.test(x) ? `{${x.replace(/,?\s+/g, ' ')}}` : !x.includes(',') && ten.length && boDau(x) !== x && HO_VIET.test(boDau(ho)) ? `${ho}, ${ten.join(' ')}` : x; }).filter(Boolean).join(' and '); // Nguyễn Văn An: họ đứng trước
-const ngayISO = x => { const m = /(\d{4})[-/.年]\s*(\d{1,2})[-/.月]\s*(\d{1,2})/.exec(x || '')?.slice(1) || /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x || '')?.slice(1).reverse(); return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31 ? m.map((v, i) => i ? v.padStart(2, '0') : v).join('-') : ''; };
-function bibAPA(r, kin) { // kin: bản gửi ngoài không ghi địa chỉ nội bộ
-  const web = r.type !== 'bib', f = web ? { title: r.title, author: r.author && `{${r.author.replace(/[{}]/g, '')}}`, date: r.date, number: r.no, url: r.url, urldate: r.type === 'web' ? ngayISO(r.date) : '' } : { ...r.f, author: tenAPA(tron2(r.f.author)), editor: tenAPA(tron2(r.f.editor)) };
-  const nam = r.type === 'web' ? '' : /\d{4}/.exec(f.date || f.year || '')?.[0], doi = layDOI({ doi: f.doi || '' }), sach = x => (web ? x.replace(/[\\{}]/g, '') : kyBib(x)).replace(/(?<!\\)([%#&_$])/g, '\\$1');
-  const giu = { ...f, journal: f.journal || f.journaltitle, year: nam, doi, urldate: web ? f.urldate : ngayISO(f.urldate), url: doi || !f.url || kin(f.url) ? '' : f.url.replace(/\\([_%&#~])/g, '$1') };
-  const ra = ['author', 'title', 'journal', 'volume', 'number', 'pages', 'year', 'publisher', 'address', 'edition', 'series', 'editor', 'booktitle', 'chapter', 'school', 'institution', 'organization', 'howpublished', 'note'].filter(k => giu[k]).map(k => `  ${k} = {${/^(?:author|editor)$/.test(k) ? giu[k].replace(/(?<!\\)([%#&_$])/g, '\\$1') : sach(giu[k])}}`);
-  return `@${r.type === 'web' ? 'online' : web ? 'techreport' : LOAI.has(r.loai) ? r.loai : f.url ? 'online' : 'misc'}{${r.key},\n${ra.concat(['doi', 'url', 'urldate'].filter(k => giu[k]).map(k => `  ${k} = {${giu[k].replace(/[{}]/g, '')}}`)).join(',\n')}\n}\n`;
+// APA is laid out by Typst itself (built-in CSL), so every entry, web pages and internal documents included, goes into one .bib file. One field Typst cannot read breaks the whole report, so years and months are filtered first
+const VIETNAMESE_SURNAME = /^(?:nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly|dinh|truong|trinh|dao|doan|mai|lam|luong|cao|ta|chu|thai|quach|to)$/i, HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+export const apaNames = s => s.split(/\s+and\s+/i).map(x => { x = x.trim(); const [surname, ...given] = x.split(/\s+/); if (!x || /[{}]/.test(x)) return x; return HAN.test(x) ? `{${x.replace(/,?\s+/g, ' ')}}` : !x.includes(',') && given.length && stripMarks(x) !== x && VIETNAMESE_SURNAME.test(stripMarks(surname)) ? `${surname}, ${given.join(' ')}` : x; }).filter(Boolean).join(' and '); // Nguyễn Văn An: the surname comes first
+const isoDate = x => { const m = /(\d{4})[-/.年]\s*(\d{1,2})[-/.月]\s*(\d{1,2})/.exec(x || '')?.slice(1) || /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x || '')?.slice(1).reverse(); return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31 ? m.map((v, i) => i ? v.padStart(2, '0') : v).join('-') : ''; };
+function apaEntry(r, hidden) { // hidden: a copy for outside readers leaves out internal addresses
+  const web = r.type !== 'bib', f = web ? { title: r.title, author: r.author && `{${r.author.replace(/[{}]/g, '')}}`, date: r.date, number: r.no, url: r.url, urldate: r.type === 'web' ? isoDate(r.date) : '' } : { ...r.fields, author: apaNames(bibText(r.fields.author)), editor: apaNames(bibText(r.fields.editor)) };
+  const year = r.type === 'web' ? '' : /\d{4}/.exec(f.date || f.year || '')?.[0], doi = findDOI({ doi: f.doi || '' }), clean = x => (web ? x.replace(/[\\{}]/g, '') : bibSymbols(x)).replace(/(?<!\\)([%#&_$])/g, '\\$1');
+  const kept = { ...f, journal: f.journal || f.journaltitle, year: year, doi, urldate: web ? f.urldate : isoDate(f.urldate), url: doi || !f.url || hidden(f.url) ? '' : f.url.replace(/\\([_%&#~])/g, '$1') };
+  const lines = ['author', 'title', 'journal', 'volume', 'number', 'pages', 'year', 'publisher', 'address', 'edition', 'series', 'editor', 'booktitle', 'chapter', 'school', 'institution', 'organization', 'howpublished', 'note'].filter(k => kept[k]).map(k => `  ${k} = {${/^(?:author|editor)$/.test(k) ? kept[k].replace(/(?<!\\)([%#&_$])/g, '\\$1') : clean(kept[k])}}`);
+  return `@${r.type === 'web' ? 'online' : web ? 'techreport' : ENTRY_TYPES.has(r.entryType) ? r.entryType : f.url ? 'online' : 'misc'}{${r.key},\n${lines.concat(['doi', 'url', 'urldate'].filter(k => kept[k]).map(k => `  ${k} = {${kept[k].replace(/[{}]/g, '')}}`)).join(',\n')}\n}\n`;
 }
-const tron2 = s => kyBib(s || '');
+const bibText = s => bibSymbols(s || '');
 
-// Sinh các file Typst. Trả { main, dau (số ký tự trước phần thân), ve, tep }
-const ISSCC_CHU = 11000; // số ký tự tối đa của bài ISSCC; các giới hạn khác nằm trong trang-kiem ở isscc.typ
-const QUANG_CAO = /\b(new|advanced|novel|high-performance|high-speed)\b/gi; // từ ISSCC không nhận trong tiêu đề và tóm tắt
-export function sinh(d, { ngoai = false, phan = 'tat', soat = false } = {}) { // phan: chỉ cho bản thảo ISSCC, xem isscc.typ. soat: trang xem trước tìm công thức dài hơn cột, xem soat-rong ở template.typ
-  const m = d.meta; const khoa = [...nhan(d.text).map(x => x.khoa), ...d.refs.map(r => r.key)];
-  const luan = m.kieu === 'luan', trich = m.kieu === 'isscc' ? '' : m.trich, coDanhSach = quet(d.text).some(x => x.kieu === 'chu' && /(?<!\\)#references\b/.test(d.text.slice(x.tu, x.den))); // người viết tự đặt chỗ in danh sách tham khảo
-  const { text, ve } = chuanBi(d.text, khoa, { luan, coDanhSach }); const dung = new Set(); const td = trichDan(text); for (const k of td) { const x = d.refs.find(r => r.key === k || r.key === k.replace(/[.:]+$/, '')); if (x) dung.add(x.key); }
-  const fThan = fontDung(m.fThan, 'times'), fMuc = fontDung(m.fMuc, 'arial'), rieng = [...new Set([fThan, fMuc])].filter(hoFont);
-  const mien = (m.noiBo || '').split(/[\s,;]+/).filter(Boolean);
-  const chimHinh = d.images[m.chimHinh] ? m.chimHinh : '', coDau = phan === 'tat' && (m.dauCheo || m.chimChu || chimHinh); // 2 PDF nộp ISSCC không bao giờ có dấu
-  const dauC = coDau ? `, dau: (cheo: ${q(m.dauCheo)}, mau: ${q(m.dauMau)}, dam: ${q(m.dauDam)}, chim: ${q(m.chimChu)}, hinh: ${q(chimHinh)})` : '';
-  const luanC = luan ? `, truong: ${q(m.truong)}, mssv: ${q(m.mssv)}, gvhd: ${q(m.gvhd)}, logo: ${q(d.images[m.logo] ? m.logo : '')}, ds-hinh: ${!!m.dsHinh}, le: ${mang(m.le || LUAN_MAC[m.lang].le)}, co-chu: ${m.coChu || LUAN_MAC[m.lang].coChu}, gian: ${m.gian || LUAN_MAC[m.lang].gian}` : '';
-  let dau = `#import "/template.typ": *\n#show: bao-cao.with(title: ${q(m.title)}, subtitle: ${q(m.subtitle)}, author: ${q(m.author)}, dept: ${q(m.dept)}, date: ${q(m.date)}, id: ${q(m.id)}, mat: ${q(m.mat)}, lang: ${q(m.lang)}, font-than: ${q(fThan)}, font-muc: ${q(fMuc)}${rieng.length ? `, rieng: (${rieng.map(x => { const f = RIENG.get(hoFont(x)); return `${q(x)}: (ten: ${q(f.ten)}, chan: ${f.chan}, ja: ${f.ja}, vi: ${f.vi}), `; }).join('')})` : ''}, co: ${q(m.co)}, kieu: ${q(m.kieu)}, muc-luc: ${!!m.mucLuc}, bia: ${!!m.bia}, khung: ${!!m.khung}, duyet: ${q(m.duyet)}, kiem: ${q(m.kiem)}, lich-su: ${mang(m.lichSu.filter(h => h.some(x => x)).map(h => mang(h.map(q))))}, ngoai: ${ngoai}, nop: ${phan !== 'tat'}, ${soat ? 'soat: true, ' : ''}noibo: ${mang(mien.map(q))}${m.dauTrang ? `, dau-trang: ${mang(m.dauTrang.map(q))}` : ''}${m.chanTrang ? `, chan-trang: ${mang(m.chanTrang.map(q))}` : ''}${dauC}${luanC}${trich ? `, trich: ${q(trich)}` : ''}${trich === 'apa' ? `, khoa-apa: ${mang([...dung].map(q))}` : ''}, ban-quyen: ${q((m.banQuyen || '').replace(/\(c\)/gi, '©'))}, nam: ${q(/\d{4}/.exec(m.date)?.[0] || new Date().getFullYear())})\n`;
-  const refs = d.refs.filter(r => dung.has(r.key)), noiBo = u => /^\s*(?:file:|\\\\)/i.test(u) || mien.some(x => u.toLowerCase().includes(x.toLowerCase())); const bib = []; const muc = []; // noiBo: như la-noi-bo ở links.typ
-  for (const r0 of refs) { const r = r0.type === 'bib' ? chuanLoai(r0) : r0;
-    if (trich === 'apa') { bib.push(bibAPA(r, u => ngoai && noiBo(u))); continue; }
-    if (r.type === 'bib' && !LOAI.has(r.loai) && r.f.url || r.type === 'bib' && r.loai === 'misc' && r.f.url) muc.push(`tk-web(<${r.key}>, ${q(tron(r.f.title))}, author: ${q(tron(r.f.author || r.f.organization || '').replace(/ and /g, ', '))}, url: ${q(r.f.url.replace(/\\_/g, '_'))}, date: ${q(r.f.urldate || r.f.year)})`);
-    else if (r.type === 'bib') bib.push(ghiBib(r, m.kieu !== 'isscc'));
-    else muc.push(`tk-${r.type}(<${r.key}>, ${q(r.title)}, author: ${q(r.author)}, ${r.type === 'noibo' ? `no: ${q(r.no)}, ` : ''}url: ${q(r.url)}, date: ${q(r.date)})`);
+// Generate the Typst files. Returns { main, headLength (characters before the body), toSource, files }
+const ISSCC_MAX_CHARS = 11000; // maximum characters of an ISSCC paper; the other limits are in check-page in isscc.typ
+const HYPE_WORDS = /\b(new|advanced|novel|high-performance|high-speed)\b/gi; // words ISSCC does not accept in the title and abstract
+export function generate(d, { external = false, part = 'all', preview = false } = {}) { // part: only for ISSCC manuscripts, see isscc.typ. preview: the preview looks for equations wider than the column, see check-width in template.typ
+  const m = d.meta; const keys = [...findLabels(d.text).map(x => x.key), ...d.refs.map(r => r.key)];
+  const thesis = m.layout === 'thesis', citationStyle = m.layout === 'isscc' ? '' : m.citationStyle, hasRefList = scanSource(d.text).some(x => x.kind === 'text' && /(?<!\\)#references\b/.test(d.text.slice(x.from, x.to))); // the author placed the reference list
+  const { text, toSource } = prepare(d.text, keys, { thesis, hasRefList }); const used = new Set(); const cited = citations(text); for (const k of cited) { const x = d.refs.find(r => r.key === k || r.key === k.replace(/[.:]+$/, '')); if (x) used.add(x.key); }
+  const bodyFont = usableFont(m.bodyFont, 'times'), headingFont = usableFont(m.headingFont, 'arial'), custom = [...new Set([bodyFont, headingFont])].filter(fontFamily);
+  const domains = (m.internalDomains || '').split(/[\s,;]+/).filter(Boolean);
+  const backgroundImage = d.images[m.backgroundImage] ? m.backgroundImage : '', marked = part === 'all' && (m.watermark || m.repeatedText || backgroundImage); // the 2 PDFs submitted to ISSCC never carry marks
+  const markArgs = marked ? `, marks: (diagonal: ${q(m.watermark)}, color: ${q(m.watermarkColor)}, strength: ${q(m.watermarkStrength)}, repeated: ${q(m.repeatedText)}, image: ${q(backgroundImage)})` : '';
+  const thesisArgs = thesis ? `, school: ${q(m.school)}, student-id: ${q(m.studentId)}, advisor: ${q(m.advisor)}, logo: ${q(d.images[m.logo] ? m.logo : '')}, lists-of-figures: ${!!m.listsOfFigures}, margins: ${tuple(m.margins || THESIS_DEFAULTS[m.lang].margins)}, font-points: ${m.fontPoints || THESIS_DEFAULTS[m.lang].fontPoints}, line-spacing: ${m.lineSpacing || THESIS_DEFAULTS[m.lang].lineSpacing}` : '';
+  let head = `#import "/template.typ": *\n#show: report.with(title: ${q(m.title)}, subtitle: ${q(m.subtitle)}, author: ${q(m.author)}, dept: ${q(m.dept)}, date: ${q(m.date)}, id: ${q(m.id)}, confidentiality: ${q(m.confidentiality)}, lang: ${q(m.lang)}, body-font: ${q(bodyFont)}, heading-font: ${q(headingFont)}${custom.length ? `, custom-fonts: (${custom.map(x => { const f = CUSTOM_FONTS.get(fontFamily(x)); return `${q(x)}: (name: ${q(f.name)}, serif: ${f.serif}, ja: ${f.ja}, vi: ${f.vi}), `; }).join('')})` : ''}, font-size: ${q(m.fontSize)}, layout: ${q(m.layout)}, table-of-contents: ${!!m.tableOfContents}, cover-page: ${!!m.coverPage}, approval-box: ${!!m.approvalBox}, approver: ${q(m.approver)}, checker: ${q(m.checker)}, history: ${tuple(m.history.filter(h => h.some(x => x)).map(h => tuple(h.map(q))))}, external: ${external}, submission: ${part !== 'all'}, ${preview ? 'preview: true, ' : ''}internal-domains: ${tuple(domains.map(q))}${m.header ? `, header: ${tuple(m.header.map(q))}` : ''}${m.footer ? `, footer: ${tuple(m.footer.map(q))}` : ''}${markArgs}${thesisArgs}${citationStyle ? `, citation-style: ${q(citationStyle)}` : ''}${citationStyle === 'apa' ? `, apa-keys: ${tuple([...used].map(q))}` : ''}, copyright: ${q((m.copyright || '').replace(/\(c\)/gi, '©'))}, year: ${q(/\d{4}/.exec(m.date)?.[0] || new Date().getFullYear())})\n`;
+  const refs = d.refs.filter(r => used.has(r.key)), isInternal = u => /^\s*(?:file:|\\\\)/i.test(u) || domains.some(x => u.toLowerCase().includes(x.toLowerCase())); const bibEntries = []; const entries = []; // isInternal: same as is-internal in links.typ
+  for (const r0 of refs) { const r = r0.type === 'bib' ? normalizeType(r0) : r0;
+    if (citationStyle === 'apa') { bibEntries.push(apaEntry(r, u => external && isInternal(u))); continue; }
+    if (r.type === 'bib' && !ENTRY_TYPES.has(r.entryType) && r.fields.url || r.type === 'bib' && r.entryType === 'misc' && r.fields.url) entries.push(`ref-web(<${r.key}>, ${q(plain(r.fields.title))}, author: ${q(plain(r.fields.author || r.fields.organization || '').replace(/ and /g, ', '))}, url: ${q(r.fields.url.replace(/\\_/g, '_'))}, date: ${q(r.fields.urldate || r.fields.year)})`);
+    else if (r.type === 'bib') bibEntries.push(bibEntry(r, m.layout !== 'isscc'));
+    else entries.push(`ref-${r.type}(<${r.key}>, ${q(r.title)}, author: ${q(r.author)}, ${r.type === 'internal' ? `no: ${q(r.no)}, ` : ''}url: ${q(r.url)}, date: ${q(r.date)})`);
   }
-  if (bib.length && trich !== 'apa') muc.unshift(`..${m.kieu === 'isscc' || trich === 'ieee' || m.kieu === 'hai' && m.lang !== 'ja' ? 'ieee-' : ''}bib-file(read("/refs.bib"))`);
-  const tep = { '/refs.bib': bib.join('\n'), '/figures.typ': `#let co-hinh = ${soat ? mang(Object.keys(d.images).map(q)) : 'none'}\n` };
-  let cuoi = refs.length && trich === 'apa' ? '\n\n#danh-sach-apa(read("/refs.bib", encoding: none))\n' : refs.length ? `\n\n#danh-sach(\n  ${muc.join(',\n  ')},\n)\n` : '\n';
-  if (m.kieu !== 'isscc' && (coDanhSach || luan && quet(text).some(x => x.kieu === 'chu' && text.slice(x.tu, x.den).includes('#references ')))) { dau += `#let references = [${cuoi.trim()}]\n`; cuoi = '\n'; }
-  if (m.kieu === 'isscc') {
-    const { chu, tomTat } = demChu(d.text, k => d.refs.some(r => r.key === k)), qc = [...new Set((m.title + ' ' + tomTat).match(QUANG_CAO)?.map(x => x.toLowerCase()) || [])];
-    const la = [...new Set((m.title + d.text.replace(/\/\/.*$/gm, '')).match(/[^\x00-\x7f\p{Script=Greek}\p{P}\p{S}\u00a0-\u00bf]/gu) || [])].slice(0, 12).join('');
-    const c = than => `#isscc-cuoi(title: ${q(m.title)}, phan: ${q(phan)}, chu: ${chu.length}, chu-max: (${ISSCC_CHU}, ${q(ISSCC_CHU.toLocaleString('en'))}), tt: ${tomTat.length}, la: ${q(la)}, qc: ${mang(qc.map(q))}, ${than}${muc.join(', ')})\n`;
-    return { main: phan === 'hinh' ? '#import "/template.typ": *\n#show: isscc.with(nop: true, title: ' + q(m.title) + ')\n' + c(`than: [\n${text}\n], `) : dau + text + '\n\n' + c(''), dau: dau.length, than: text.length, ve, tep, khoa, dung, soChu: chu.length, soChuMax: ISSCC_CHU };
+  if (bibEntries.length && citationStyle !== 'apa') entries.unshift(`..${m.layout === 'isscc' || citationStyle === 'ieee' || m.layout === 'two-column' && m.lang !== 'ja' ? 'ieee-' : ''}bib-file(read("/refs.bib"))`);
+  const files = { '/refs.bib': bibEntries.join('\n'), '/figures.typ': `#let known-figures = ${preview ? tuple(Object.keys(d.images).map(q)) : 'none'}\n` };
+  let tail = refs.length && citationStyle === 'apa' ? '\n\n#reference-list-apa(read("/refs.bib", encoding: none))\n' : refs.length ? `\n\n#reference-list(\n  ${entries.join(',\n  ')},\n)\n` : '\n';
+  if (m.layout !== 'isscc' && (hasRefList || thesis && scanSource(text).some(x => x.kind === 'text' && text.slice(x.from, x.to).includes('#references ')))) { head += `#let references = [${tail.trim()}]\n`; tail = '\n'; }
+  if (m.layout === 'isscc') {
+    const { text: body, abstract } = countChars(d.text, k => d.refs.some(r => r.key === k)), hype = [...new Set((m.title + ' ' + abstract).match(HYPE_WORDS)?.map(x => x.toLowerCase()) || [])];
+    const unusual = [...new Set((m.title + d.text.replace(/\/\/.*$/gm, '')).match(/[^\x00-\x7f\p{Script=Greek}\p{P}\p{S}\u00a0-\u00bf]/gu) || [])].slice(0, 12).join('');
+    const c = content => `#isscc-end(title: ${q(m.title)}, part: ${q(part)}, chars: ${body.length}, max-chars: (${ISSCC_MAX_CHARS}, ${q(ISSCC_MAX_CHARS.toLocaleString('en'))}), abstract-chars: ${abstract.length}, unusual: ${q(unusual)}, hype: ${tuple(hype.map(q))}, ${content}${entries.join(', ')})\n`;
+    return { main: part === 'figures' ? '#import "/template.typ": *\n#show: isscc.with(submission: true, title: ' + q(m.title) + ')\n' + c(`content: [\n${text}\n], `) : head + text + '\n\n' + c(''), headLength: head.length, bodyLength: text.length, toSource, files, keys, used, charCount: body.length, maxChars: ISSCC_MAX_CHARS };
   }
-  return { main: dau + text + cuoi, dau: dau.length, than: text.length, ve, tep, khoa, dung };
+  return { main: head + text + tail, headLength: head.length, bodyLength: text.length, toSource, files, keys, used };
 }
 
-// Địa chỉ mà soat-rong đặt vào trang xem trước, rl-tran:<tổng số công thức>:<thứ tự>,… → cảnh báo ở đúng dòng
-export function congThucTran(dich, text, luan = false) { // luan: số in ra theo chương, nên câu báo không ghi số
-  const m = /^rl-tran:(\d+):([\d,]+)$/.exec(dich || ''); if (!m) return [];
-  const ds = congThucRieng(text), khop = ds.length === +m[1]; // số lượng lệch (công thức do lệnh khác sinh ra) thì chỉ nói số in trong trang
-  const khongSo = d => /#nonum\[\s*$/.test(text.slice(0, d.tu)), so = i => khop ? ds.slice(0, i).filter(d => !khongSo(d)).length : i;
-  return m[2].split(',').map(i => ({ tu: khop ? ds[i - 1].tu : null, den: khop ? ds[i - 1].den : null, loi: luan || khop && khongSo(ds[i - 1]) ? 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' : `Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng`, goc: `equation (${so(i)}) is wider than the column: break it into lines with \\`, muc: 'warning', sua: null, noi: '' }));
+// The address check-width puts in the preview, rl-wide:<number of equations>:<index>,… → a warning on the right line
+export function wideEquations(target, text, thesis = false) { // thesis: numbers print by chapter, so the message leaves the number out
+  const m = /^rl-wide:(\d+):([\d,]+)$/.exec(target || ''); if (!m) return [];
+  const equations = displayEquations(text), matched = equations.length === +m[1]; // when the counts differ (an equation made by another command), only the printed number is given
+  const unnumbered = d => /#nonum\[\s*$/.test(text.slice(0, d.from)), number = i => matched ? equations.slice(0, i).filter(d => !unnumbered(d)).length : i;
+  return m[2].split(',').map(i => ({ from: matched ? equations[i - 1].from : null, to: matched ? equations[i - 1].to : null, message: thesis || matched && unnumbered(equations[i - 1]) ? 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' : `Công thức (${number(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng`, original: `equation (${number(i)}) is wider than the column: break it into lines with \\`, severity: 'warning', fix: null, where: '' }));
 }
-// Dấu $ mở mà quên đóng: Typst ghép nó với dấu $ của công thức sau, nên báo lỗi ở rất xa. Công thức không bao giờ có dòng trống ở giữa, nên cái đầu tiên như thế là chỗ sai
-export function dollarLac(text) {
-  const d = quet(text).find(d => { if (d.kieu !== 'toan') return false; const t = text.slice(d.tu, d.den); return /\n[ \t]*\n/.test(t) || t.length < 2 || !t.endsWith('$'); }); return d ? { tu: d.tu, den: d.tu + 1, loi: 'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$', goc: 'unclosed $: close the equation, or write \\$ for a dollar sign', muc: 'error', sua: { ten: 'Đổi thành \\$', thay: '\\$' }, noi: '' } : null;
+// A $ that was never closed: Typst pairs it with the $ of the next equation and reports an error far away. An equation never contains an empty line, so the first one that does is the mistake
+export function strayDollar(text) {
+  const d = scanSource(text).find(d => { if (d.kind !== 'math') return false; const t = text.slice(d.from, d.to); return /\n[ \t]*\n/.test(t) || t.length < 2 || !t.endsWith('$'); }); return d ? { from: d.from, to: d.from + 1, message: 'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$', original: 'unclosed $: close the equation, or write \\$ for a dollar sign', severity: 'error', fix: { label: 'Đổi thành \\$', insert: '\\$' }, where: '' } : null;
 }
-// Địa chỉ rl-bang:<thứ tự bảng> do tbl trong template.typ đặt, khi đã thu nhỏ hết mức mà cột vẫn hẹp hơn chữ
-export function bangTran(dich, text, luan = false) {
-  const so = dich.map(x => /^rl-bang:(\d+)$/.exec(x || '')?.[1]).filter(Boolean), ds = quet(text).filter(d => d.kieu === 'chu').flatMap(d => [...text.slice(d.tu, d.den).matchAll(/#(?:tbl|hyo)\(/g)].map(m => d.tu + m.index));
-  return [...new Set(so)].map(i => { const tu = ds[i - 1] ?? null; return { tu, den: tu == null ? null : tu + 4, loi: luan ? 'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' : `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột`, goc: `table ${i} is too wide for the page: put it in #landscape[...] or remove columns`, muc: 'warning', sua: null, noi: '' }; });
+// The address rl-table:<table index> is placed by tbl in template.typ, when a column is still narrower than its text after shrinking as far as allowed
+export function wideTables(target, text, thesis = false) {
+  const ids = target.map(x => /^rl-table:(\d+)$/.exec(x || '')?.[1]).filter(Boolean), tables = scanSource(text).filter(d => d.kind === 'text').flatMap(d => [...text.slice(d.from, d.to).matchAll(/#(?:tbl|hyo)\(/g)].map(m => d.from + m.index));
+  return [...new Set(ids)].map(i => { const from = tables[i - 1] ?? null; return { from, to: from == null ? null : from + 4, message: thesis ? 'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' : `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột`, original: `table ${i} is too wide for the page: put it in #landscape[...] or remove columns`, severity: 'warning', fix: null, where: '' }; });
 }
-// Lỗi của Typst → vị trí trong bài + lời giải thích tiếng Việt
-export function dichLoi(x, g) {
-  let tu = null, den = null;
-  if (x.duong === '/main.typ' && !x.goi) {
-    const m = /(\d+):(\d+)-(\d+):(\d+)/.exec(x.vung) || (/(\d+):(\d+)-(\d+)/.exec(x.vung) || []).toSpliced?.(3, 0, null);
+// A Typst error → a position in the report + an explanation
+export function translateError(x, g) {
+  let from = null, to = null;
+  if (x.path === '/main.typ' && !x.package) {
+    const m = /(\d+):(\d+)-(\d+):(\d+)/.exec(x.range) || (/(\d+):(\d+)-(\d+)/.exec(x.range) || []).toSpliced?.(3, 0, null);
     if (m) {
-      const dong = g.main.split('\n'); const off = (l, c) => { let o = 0; for (let i = 0; i < l && i < dong.length; i++) o += dong[i].length + 1; let i = 0; for (const ch of dong[l] || '') { if (c-- <= 0) break; i += ch.length; } return o + i; }; // Typst đếm cột theo ký tự, JS đếm emoji và chữ Hán hiếm là 2
-      const a = off(+m[1], +m[2]) - g.dau, b = off(m[3] == null ? +m[1] : +m[3], +m[4]) - g.dau;
-      if (a >= 0 && a <= g.than) { tu = g.ve(a); den = Math.max(tu, g.ve(Math.min(b, g.than))); }
+      const lines = g.main.split('\n'); const off = (l, c) => { let o = 0; for (let i = 0; i < l && i < lines.length; i++) o += lines[i].length + 1; let i = 0; for (const ch of lines[l] || '') { if (c-- <= 0) break; i += ch.length; } return o + i; }; // Typst counts columns by character, JS counts emoji and rare Han characters as 2
+      const a = off(+m[1], +m[2]) - g.headLength, b = off(m[3] == null ? +m[1] : +m[3], +m[4]) - g.headLength;
+      if (a >= 0 && a <= g.bodyLength) { from = g.toSource(a); to = Math.max(from, g.toSource(Math.min(b, g.bodyLength))); }
     }
   }
-  const [goc, ...h] = x.loi.split(', hints: '); let loi = goc, sua = null; let m;
-  if ((m = /label `<(.+?)>` does not exist/.exec(goc))) loi = `Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”`;
-  else if ((m = /label `<(.+?)>` occurs multiple times/.exec(goc))) loi = `Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ`;
-  else if ((m = /unknown variable: (\S+)/.exec(goc))) { if (h.length) { loi = `“${m[1]}” không phải ký hiệu. Nếu là chữ thường, đặt trong ngoặc kép: "${m[1]}"`; sua = { ten: `Đổi thành "${m[1]}"`, thay: `"${m[1]}"` }; } else loi = `Không có lệnh “#${m[1]}”`; }
-  else if (/unclosed delimiter/.test(goc)) loi = 'Mở ngoặc hoặc dấu $ mà chưa đóng';
-  else if (/unclosed string/.test(goc)) loi = 'Thiếu dấu ngoặc kép đóng "';
-  else if (/unexpected closing/.test(goc)) loi = 'Thừa dấu đóng ngoặc';
-  else if (/unclosed raw text/.test(goc)) loi = 'Mở dấu ` mà chưa đóng';
-  else if ((m = /file not found \(searched at (.+?)\)/.exec(goc)) || /failed to load file/.test(goc)) loi = m ? `Chưa có hình “${m[1].replace(/^.*[\\/]/, '')}”. Kéo file vào trang` : 'Chưa có hình này. Kéo file vào trang';
-  else if (/cannot reference/.test(goc)) loi = 'Chỗ này không có số nên không tham chiếu được';
-  else if ((m = /missing argument: (\S+)/.exec(goc))) loi = `Lệnh thiếu phần “${m[1]}”`;
-  else if (/expected expression/.test(goc)) loi = 'Thiếu nội dung sau dấu # hoặc trong công thức';
-  else if ((m = /the character `?(.+?)`? is not valid/.exec(goc))) loi = `Ký tự ${m[1]} không dùng được ở đây`;
-  else if (/expected comma/.test(goc)) loi = 'Thiếu dấu phẩy giữa hai phần trong ngoặc của lệnh';
-  else if (/expected colon/.test(goc)) loi = 'Dòng bắt đầu bằng / là mục giải nghĩa, viết: / từ: nghĩa';
-  else if (/expected (?:block|path|identifier|pattern|keyword)/.test(goc)) loi = 'Lệnh sau dấu # viết chưa đủ';
-  else if ((m = /unexpected argument: (\S+)/.exec(goc))) loi = `Lệnh không có tuỳ chọn “${m[1]}”`;
-  else if (/unexpected argument|unexpected (?:comma|colon|equals|identifier|string|number)/.test(goc)) loi = 'Phần trong ngoặc của lệnh viết chưa đúng';
-  return { tu, den, loi, goc: x.loi, muc: x.muc, sua, noi: tu == null ? (x.duong || '') : '' };
+  const [original, ...h] = x.message.split(', hints: '); let message = original, fix = null; let m;
+  if ((m = /label `<(.+?)>` does not exist/.exec(original))) message = `Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”`;
+  else if ((m = /label `<(.+?)>` occurs multiple times/.exec(original))) message = `Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ`;
+  else if ((m = /unknown variable: (\S+)/.exec(original))) { if (h.length) { message = `“${m[1]}” không phải ký hiệu. Nếu là chữ thường, đặt trong ngoặc kép: "${m[1]}"`; fix = { label: `Đổi thành "${m[1]}"`, insert: `"${m[1]}"` }; } else message = `Không có lệnh “#${m[1]}”`; }
+  else if (/unclosed delimiter/.test(original)) message = 'Mở ngoặc hoặc dấu $ mà chưa đóng';
+  else if (/unclosed string/.test(original)) message = 'Thiếu dấu ngoặc kép đóng "';
+  else if (/unexpected closing/.test(original)) message = 'Thừa dấu đóng ngoặc';
+  else if (/unclosed raw text/.test(original)) message = 'Mở dấu ` mà chưa đóng';
+  else if ((m = /file not found \(searched at (.+?)\)/.exec(original)) || /failed to load file/.test(original)) message = m ? `Chưa có hình “${m[1].replace(/^.*[\\/]/, '')}”. Kéo file vào trang` : 'Chưa có hình này. Kéo file vào trang';
+  else if (/cannot reference/.test(original)) message = 'Chỗ này không có số nên không tham chiếu được';
+  else if ((m = /missing argument: (\S+)/.exec(original))) message = `Lệnh thiếu phần “${m[1]}”`;
+  else if (/expected expression/.test(original)) message = 'Thiếu nội dung sau dấu # hoặc trong công thức';
+  else if ((m = /the character `?(.+?)`? is not valid/.exec(original))) message = `Ký tự ${m[1]} không dùng được ở đây`;
+  else if (/expected comma/.test(original)) message = 'Thiếu dấu phẩy giữa hai phần trong ngoặc của lệnh';
+  else if (/expected colon/.test(original)) message = 'Dòng bắt đầu bằng / là mục giải nghĩa, viết: / từ: nghĩa';
+  else if (/expected (?:block|path|identifier|pattern|keyword)/.test(original)) message = 'Lệnh sau dấu # viết chưa đủ';
+  else if ((m = /unexpected argument: (\S+)/.exec(original))) message = `Lệnh không có tuỳ chọn “${m[1]}”`;
+  else if (/unexpected argument|unexpected (?:comma|colon|equals|identifier|string|number)/.test(original)) message = 'Phần trong ngoặc của lệnh viết chưa đúng';
+  return { from, to, message, original: x.message, severity: x.severity, fix, where: from == null ? (x.path || '') : '' };
 }

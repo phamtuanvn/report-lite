@@ -1,60 +1,60 @@
-// Bản nháp tự lưu trong IndexedDB của trình duyệt. Kho 'nhap' có hai loại mục:
-//   'cuoi' hoặc 'nhap/…': một bản nháp { d: chữ và thông tin, sua: có thay đổi chưa lưu ra file, luc, hinh: [[tên hình, mã]], hong }
-//   'hinh/…': một hình. Mỗi giá trị chỉ được 133 MB nên hình nằm riêng, và chỉ ghi khi chưa có
-// Mỗi cửa sổ một bản nháp, giữ bằng Web Locks để cửa sổ khác không ghi đè. Đóng cửa sổ thì khoá tự nhả, lần mở sau nhận lại
-import { docFile, ghiFile } from './model.js';
+// Drafts saved automatically in the browser's IndexedDB. The store 'nhap' has two kinds of entries. These names are already on users' machines, so they must never be changed:
+// 'cuoi' or 'nhap/…': a draft { d: text and settings, sua: has changes not saved to a file, luc: time, hinh: [[figure name, key]], hong: version that could not read it }
+// 'hinh/…': one figure. A value can be at most 133 MB, so figures are stored apart, and written only when missing
+// One draft per window, held with Web Locks so another window cannot overwrite it. Closing the window releases the lock, and the next start picks the draft up again
+import { parseFile, serialize } from './model.js';
 
-const laHinh = k => String(k).startsWith('hinh/'), NHO = 'report-lite-nhap';
-// Nhận bản nháp k về cửa sổ này: trả hàm nhả, hoặc null nếu cửa sổ khác đang giữ
-const giu = k => new Promise(r => { if (!navigator.locks) return r(() => {}); navigator.locks.request('report-lite/' + k, { ifAvailable: true }, l => l ? new Promise(nha => r(nha)) : r(null)).catch(() => r(() => {})); });
+const isFigure = k => String(k).startsWith('hinh/'), SESSION_KEY = 'report-lite-nhap';
+// Take draft k for this window: returns a function that releases it, or null when another window holds it
+const claim = k => new Promise(r => { if (!navigator.locks) return r(() => {}); navigator.locks.request('report-lite/' + k, { ifAvailable: true }, l => l ? new Promise(release => r(release)) : r(null)).catch(() => r(() => {})); });
 
-// lay(): { D, sua } của lúc ghi; xong(e): gọi sau mỗi lần ghi, e là lỗi nếu có; ban: bản của tool, để biết bản nháp nào bản này đã thử mà không đọc được
-export function taoNhap({ lay, xong, ban }) {
-  let ma = 'cuoi', hen, noi = null, dangMo = null; // noi: kết nối giữ sẵn, để lúc rời trang ghi được ngay
-  const maHinh = new WeakMap(), daCo = new Set(); // hình trong D.images → mã. Hình đổi thì là đối tượng mới nên có mã mới. daCo: mã chắc chắn đã nằm trong kho
-  const mo = () => noi ? Promise.resolve(noi) : dangMo ??= new Promise((r, x) => {
-    const q = indexedDB.open('report-lite', 1), bo = () => { noi = null; }; q.onupgradeneeded = () => q.result.createObjectStore('nhap'); q.onerror = () => { dangMo = null; x(q.error); };
-    q.onsuccess = () => { dangMo = null; noi = q.result; noi.onclose = bo; noi.onversionchange = () => { noi?.close(); bo(); }; r(noi); };
+// getState(): { D, dirty } at the moment of saving; onSaved(e): called after every save, e is the error if any; version: of the tool, to know which drafts this version already failed to read
+export function createDrafts({ getState, onSaved, version }) {
+  let draftKey = 'cuoi', timer, connection = null, opening = null; // a connection kept open, so a save can start at once when the page is left
+  const figureKeys = new WeakMap(), stored = new Set(); // figure in D.images → key. A changed figure is a new object, so it gets a new key. stored: keys that are certainly in the store
+  const open = () => connection ? Promise.resolve(connection) : opening ??= new Promise((r, x) => {
+    const q = indexedDB.open('report-lite', 1), forget = () => { connection = null; }; q.onupgradeneeded = () => q.result.createObjectStore('nhap'); q.onerror = () => { opening = null; x(q.error); };
+    q.onsuccess = () => { opening = null; connection = q.result; connection.onclose = forget; connection.onversionchange = () => { connection?.close(); forget(); }; r(connection); };
   });
-  const lam = (db, f) => new Promise((r, x) => { const t = db.transaction('nhap', 'readwrite'); t.oncomplete = () => r(); t.onabort = () => x(t.error); try { f(t.objectStore('nhap'), e => { x(e); t.abort(); }, t); } catch (e) { x(e); t.abort(); } });
-  const kho = async f => { try { return await lam(await mo(), f); } catch (e) { if (e?.name !== 'InvalidStateError') throw e; noi = null; return lam(await mo(), f); } }; // kết nối đã đóng thì mở lại
-  function muc() { // mục cần ghi cho bài hiện tại
-    const { D, sua } = lay(), ds = Object.entries(D.images).map(([n, h]) => { if (!maHinh.has(h)) maHinh.set(h, 'hinh/' + crypto.randomUUID()); return [n, maHinh.get(h), h]; });
-    return { ds, k: { d: ghiFile({ ...D, images: {} }), sua, luc: Date.now(), hinh: ds.map(x => x.slice(0, 2)) } };
+  const run = (db, f) => new Promise((r, x) => { const t = db.transaction('nhap', 'readwrite'); t.oncomplete = () => r(); t.onabort = () => x(t.error); try { f(t.objectStore('nhap'), e => { x(e); t.abort(); }, t); } catch (e) { x(e); t.abort(); } });
+  const withStore = async f => { try { return await run(await open(), f); } catch (e) { if (e?.name !== 'InvalidStateError') throw e; connection = null; return run(await open(), f); } }; // the connection was closed: open it again
+  function currentRecord() { // the entry to write for the current report
+    const { D, dirty } = getState(), figures = Object.entries(D.images).map(([n, h]) => { if (!figureKeys.has(h)) figureKeys.set(h, 'hinh/' + crypto.randomUUID()); return [n, figureKeys.get(h), h]; });
+    return { figures, record: { d: serialize({ ...D, images: {} }), sua: dirty, luc: Date.now(), hinh: figures.map(x => x.slice(0, 2)) } };
   }
-  async function ghi() {
-    clearTimeout(hen);
+  async function save() {
+    clearTimeout(timer);
     try {
-      let ds; await kho((s, hong) => {
-        const m = muc(); ds = m.ds; s.put(m.k, ma); const can = new Set(ds.map(x => x[1]));
+      let figures; await withStore((s, broken) => {
+        const m = currentRecord(); figures = m.figures; s.put(m.record, draftKey); const needed = new Set(figures.map(x => x[1]));
         s.getAllKeys().onsuccess = e => { try {
-          const co = new Set(e.target.result), don = () => { for (const k of co) if (laHinh(k) && !can.has(k)) s.delete(k); }, khac = [...co].filter(k => !laHinh(k) && k !== ma); let con = khac.length;
-          for (const [, m, h] of ds) if (!co.has(m)) s.put(h, m); if (!con) don(); // hình không bản nháp nào còn dùng thì xoá
-          for (const k of khac) s.get(k).onsuccess = e => { for (const x of e.target.result?.hinh || []) can.add(x[1]); if (!--con) don(); };
-        } catch (x) { hong(x); } };
+          const existing = new Set(e.target.result), cleanUp = () => { for (const record of existing) if (isFigure(record) && !needed.has(record)) s.delete(record); }, others = [...existing].filter(record => !isFigure(record) && record !== draftKey); let remaining = others.length;
+          for (const [, m, h] of figures) if (!existing.has(m)) s.put(h, m); if (!remaining) cleanUp(); // delete figures no draft uses any more
+          for (const record of others) s.get(record).onsuccess = e => { for (const x of e.target.result?.hinh || []) needed.add(x[1]); if (!--remaining) cleanUp(); };
+        } catch (x) { broken(x); } };
       });
-      daCo.clear(); for (const x of ds) daCo.add(x[1]); xong(null);
-    } catch (e) { console.warn(e); xong(e); }
+      stored.clear(); for (const x of figures) stored.add(x[1]); onSaved(null);
+    } catch (e) { console.warn(e); onSaved(e); }
   }
-  function ghiGap() { // sắp rời trang: gửi hết trong một nhịp rồi chốt, không chờ gì
-    if (!noi) return ghi();
-    lam(noi, (s, _, t) => { const { ds, k } = muc(); s.put(k, ma); for (const [, m, h] of ds) if (!daCo.has(m)) s.put(h, m); t.commit(); }).catch(e => console.warn(e));
+  function saveNow() { // leaving the page: send everything at once and commit, waiting for nothing
+    if (!connection) return save();
+    run(connection, (s, _, t) => { const { figures, record } = currentRecord(); s.put(record, draftKey); for (const [, m, h] of figures) if (!stored.has(m)) s.put(h, m); t.commit(); }).catch(e => console.warn(e));
   }
-  // Bản nháp mới nhất chưa cửa sổ nào giữ: { d, sua, con, loi }. con: số bản chưa lưu khác, loi: có bản đọc không được
-  async function doc() {
-    const ds = []; let ra = null, con = 0, loi = null, cu = null; try { cu = sessionStorage[NHO]; } catch { /* bị chặn thì thôi */ }
-    await kho(s => { s.getAllKeys().onsuccess = e => { for (const m of e.target.result) if (!laHinh(m)) s.get(m).onsuccess = e => { ds.push([m, e.target.result]); }; }; });
-    for (const [m, k] of ds.sort((a, b) => (b[0] === cu) - (a[0] === cu) || (b[1].luc || 0) - (a[1].luc || 0))) { // tải lại trang thì về đúng bài của nó
-      if (k.hong === ban) continue; const nha = await giu(m); if (!nha) continue;
-      if (ra) { if (k.sua) con++; else await kho(s => s.delete(m)); nha(); continue; }
+  // The newest draft no window holds: { d, dirty, others, error }. others: number of other unsaved drafts, error: a draft could not be read
+  async function read() {
+    const entries = []; let found = null, others = 0, error = null, previous = null; try { previous = sessionStorage[SESSION_KEY]; } catch { /* blocked: carry on without it */ }
+    await withStore(s => { s.getAllKeys().onsuccess = e => { for (const m of e.target.result) if (!isFigure(m)) s.get(m).onsuccess = e => { entries.push([m, e.target.result]); }; }; });
+    for (const [m, record] of entries.sort((a, b) => (b[0] === previous) - (a[0] === previous) || (b[1].luc || 0) - (a[1].luc || 0))) { // after a reload, go back to the same report
+      if (record.hong === version) continue; const release = await claim(m); if (!release) continue;
+      if (found) { if (record.sua) others++; else await withStore(s => s.delete(m)); release(); continue; }
       try {
-        const d = docFile(k.d), h = {}; // bản cũ thì hình nằm ngay trong d
-        if (k.hinh) { await kho(s => { for (const [n, m] of k.hinh) s.get(m).onsuccess = e => { const x = e.target.result; if (x) { h[n] = x; maHinh.set(x, m); } }; }); d.images = h; }
-        ra = { d, sua: k.sua }; ma = m;
-      } catch (e) { loi = e; await kho(s => s.put({ ...k, hong: ban }, m)); nha(); } // cất đó, bản tool khác sẽ thử lại
+        const d = parseFile(record.d), h = {}; // in old versions the figures are inside d
+        if (record.hinh) { await withStore(s => { for (const [n, m] of record.hinh) s.get(m).onsuccess = e => { const x = e.target.result; if (x) { h[n] = x; figureKeys.set(x, m); } }; }); d.images = h; }
+        found = { d, dirty: record.sua }; draftKey = m;
+      } catch (e) { error = e; await withStore(s => s.put({ ...record, hong: version }, m)); release(); } // leave it there, another version of the tool will try again
     }
-    if (!ra) { ma = 'cuoi'; if (ds.some(x => x[0] === 'cuoi') || !await giu('cuoi')) { ma = 'nhap/' + crypto.randomUUID(); await giu(ma); } }
-    try { sessionStorage[NHO] = ma; } catch { /* bị chặn thì thôi */ } return { ...ra, con, loi };
+    if (!found) { draftKey = 'cuoi'; if (entries.some(x => x[0] === 'cuoi') || !await claim('cuoi')) { draftKey = 'nhap/' + crypto.randomUUID(); await claim(draftKey); } }
+    try { sessionStorage[SESSION_KEY] = draftKey; } catch { /* blocked: carry on without it */ } return { ...found, others, error };
   }
-  return { doc, ghi, ghiGap, hen: () => { clearTimeout(hen); hen = setTimeout(ghi, 900); } };
+  return { read, save, saveNow, schedule: () => { clearTimeout(timer); timer = setTimeout(save, 900); } };
 }

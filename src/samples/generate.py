@@ -1,4 +1,4 @@
-# Sinh sample.{vi,en,ja}.report.json: bài mẫu trong nút Mới. Bản giao diện Việt mở lần đầu bằng bài vi, bản Anh bằng bài en
+# Generates sample.{vi,en,ja}.report.json, the sample report in the New dialog. Each interface language opens its own sample the first time
 import json, pathlib
 d = pathlib.Path(__file__).parent
 t = r'''= 概要 <sec-gaiyo>
@@ -125,15 +125,15 @@ Dòng tiêu thụ (µA) | 120 | 104 | 139
 #fig("timing-en.svg", [Giản đồ thời gian lúc bật nguồn]) <fig-timing>
 '''
 refs_vi = [refs[0], {**refs[1], "title": "Quy trình kiểm tra mạch reset (ví dụ)"}]
-def ghi(ten, meta, t, refs, hinh):
-    im = {n: {"type": "svg", "data": (d / n).read_text(encoding="utf8")} for n in hinh}
-    (d / ten).write_text(json.dumps({"format": "report-lite", "version": 2, "meta": meta, "text": t, "refs": refs, "images": im}, ensure_ascii=False, indent=1) + "\n", encoding="utf8", newline="\n")
-def lich_su(date, change, author): return {"date": date, "history": [{"version": "1.0", "date": date, "change": change, "author": author}]}
-# đủ mọi trường, đúng thứ tự app ghi ra (src/js/fileformat.js)
+def write(name, meta, text, refs, figures):
+    im = {n: {"type": "svg", "data": (d / n).read_text(encoding="utf8")} for n in figures}
+    (d / name).write_text(json.dumps({"format": "report-lite", "version": 2, "meta": meta, "text": text, "refs": refs, "images": im}, ensure_ascii=False, indent=1) + "\n", encoding="utf8", newline="\n")
+def history(date, change, author): return {"date": date, "history": [{"version": "1.0", "date": date, "change": change, "author": author}]}
+# every field, in the order the app writes them (src/js/fileformat.js)
 meta = {"title": "RC フィルタの帯域とリセット時間の確認", "subtitle": "", "author": "作成者", "dept": "", "date": "", "id": "TR-001", "confidentiality": "", "lang": "ja", "layout": "one-column", "bodyFont": "times", "headingFont": "arial", "fontSize": "normal", "tableOfContents": True, "coverPage": False, "approvalBox": True, "approver": "", "checker": "", "history": [],
-        "internalDomains": "sharepoint.com", "header": None, "footer": None, "watermark": "", "watermarkColor": "red", "watermarkStrength": "medium", "repeatedText": "", "backgroundImage": "", "copyright": "", **lich_su("2026年12月25日", "初版", "作成者")}
-meta_en = {**meta, "title": "RC Filter Bandwidth and Reset Time Check", "author": "Author", "lang": "en", **lich_su("2026-12-25", "First issue", "Author")}
-meta_vi = {**meta, "title": "Kiểm tra băng thông bộ lọc RC và thời gian reset", "author": "Người viết", "lang": "vi", **lich_su("25/12/2026", "Bản đầu", "Người viết")}
-ghi("sample.vi.report.json", meta_vi, t_vi, refs_vi, ("rc-filter.svg", "timing-en.svg"))
-ghi("sample.ja.report.json", meta, t, refs, ("rc-filter.svg", "timing.svg"))
-ghi("sample.en.report.json", meta_en, t_en, refs_en, ("rc-filter.svg", "timing-en.svg"))
+        "internalDomains": "sharepoint.com", "header": None, "footer": None, "watermark": "", "watermarkColor": "red", "watermarkStrength": "medium", "repeatedText": "", "backgroundImage": "", "copyright": "", **history("2026年12月25日", "初版", "作成者")}
+meta_en = {**meta, "title": "RC Filter Bandwidth and Reset Time Check", "author": "Author", "lang": "en", **history("2026-12-25", "First issue", "Author")}
+meta_vi = {**meta, "title": "Kiểm tra băng thông bộ lọc RC và thời gian reset", "author": "Người viết", "lang": "vi", **history("25/12/2026", "Bản đầu", "Người viết")}
+write("sample.vi.report.json", meta_vi, t_vi, refs_vi, ("rc-filter.svg", "timing-en.svg"))
+write("sample.ja.report.json", meta, t, refs, ("rc-filter.svg", "timing.svg"))
+write("sample.en.report.json", meta_en, t_en, refs_en, ("rc-filter.svg", "timing-en.svg"))

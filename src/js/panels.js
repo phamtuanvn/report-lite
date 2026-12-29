@@ -1,102 +1,102 @@
-// Các bảng bên trái: Thông tin, Hình, Tham khảo, Mục lục. Tab AI ở aitab.js
-import { $, $$, el, nutBt, hoi } from './dom.js';
-import { D, hinhXL, dungHinh, BAN_DAU } from './doc.js';
-import { urlHinh } from './figures.js';
-import { moTK, moBib } from './references.js';
+// The panels on the left: Information, Figures, References, Outline. The AI tab is in aitab.js
+import { $, $$, el, iconButton, ask } from './dom.js';
+import { D, processed, usesFigure, FIRST_ENTRY } from './doc.js';
+import { figureURL } from './figures.js';
+import { openRefDialog, openBibDialog } from './references.js';
 import { b64 } from './engine.js';
-import { quet } from './scan.js';
-import { giuHinh } from './review.js';
+import { scanSource } from './scan.js';
+import { keepFigure } from './review.js';
 import * as TL from './model.js';
 
-// S: ô soạn; veAI(): vẽ tab AI; nho(x): nhớ cách xem; doiRoi(): báo bài đã đổi; capTen(): tên bài đổi; luuRa: hộp lưu file; chenHinh(n), thayHinh(n); boFont(ids): xoá font đã thêm
-export function taoBang({ S, veAI, veSo, nho, doiRoi, capTen, luuRa, chenHinh, thayHinh, boFont }) {
+// S: the editor; renderAI(): draw the AI tab; remember(x): remember view settings; onChanged(): the report changed; updateTitle(): its title changed; exportFile: the save dialog; insertFigure(n), replaceFigure(n); deleteFonts(ids): delete added fonts
+export function createPanels({ S, renderAI, renderReview, remember, onChanged, updateTitle, exportFile, insertFigure, replaceFigure, deleteFonts }) {
   let tab = null;
-  function moTab(t) { tab = tab === t ? null : t; nho({ tab }); $('#bang').hidden = !tab; $('#bang').scrollTop = 0; $$('#tab button').forEach(b => b.classList.toggle('chon', b.dataset.t === tab)); $$('#bang section').forEach(s => { s.hidden = s.dataset.t !== tab; }); veBang(); }
-  // Font người dùng thêm: một dòng trong hai ô chọn cho mỗi họ font, và danh sách để xoá. Report dùng font mà máy này chưa có thì vẫn giữ tên trong ô chọn
-  function veRieng() {
-    const m = D.meta, co = [...TL.RIENG.values()].sort((a, b) => a.ten.localeCompare(b.ten));
-    for (const o of ['fThan', 'fMuc']) { const s = $(`[name=${o}]`); for (const x of [...s.options]) if (TL.hoFont(x.value)) x.remove();
-      s.append(...co.map(f => el('option', { value: 'custom:' + f.ten, textContent: f.ten + (m.lang === 'ja' && !f.ja ? o === 'fThan' && f.chan ? ' + 明朝' : ' + ゴシック' : '') }))); const h = TL.hoFont(m[o]); if (h && !TL.RIENG.has(h)) s.append(el('option', { value: m[o], textContent: `${h} (máy này chưa có)` })); s.value = m[o]; }
-    const nhom = new Map(); for (const f of co) { const k = f.ids.join(); nhom.set(k, [...(nhom.get(k) || []), f]); } // một file .ttc có vài họ font, xoá thì mất cả
-    $('#ds-font').replaceChildren(...[...nhom.values()].map(n => { const ten = n.map(f => f.ten).join(', '), f = n[0], thieuGi = [f.dam ? '' : 'chữ đậm', f.nghieng ? '' : 'chữ nghiêng', m.lang === 'vi' && !f.vi ? 'dấu tiếng Việt' : ''].filter(Boolean);
-      return el('div', { className: 'dong-font' }, el('span', {}, ten, thieuGi.length ? el('small', { textContent: 'Không có: ' + thieuGi.join(', ') }) : null), nutBt('xoa', 'Xoá font', async () => { if (n.some(f => [m.fThan, m.fMuc].includes('custom:' + f.ten)) && !await hoi(`Font ${ten} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; boFont([...new Set(n.flatMap(f => f.ids))]); }, 'xoa')); }));
+  function openTab(t) { tab = tab === t ? null : t; remember({ tab }); $('#panel').hidden = !tab; $('#panel').scrollTop = 0; $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.t === tab)); $$('#panel section').forEach(s => { s.hidden = s.dataset.t !== tab; }); render(); }
+  // Fonts added by the user: one entry in both font lists for every family, and a list to delete them. When the report uses a font this computer does not have, its name stays in the list
+  function renderCustomFonts() {
+    const m = D.meta, custom = [...TL.CUSTOM_FONTS.values()].sort((a, b) => a.name.localeCompare(b.name));
+    for (const o of ['bodyFont', 'headingFont']) { const s = $(`[name=${o}]`); for (const x of [...s.options]) if (TL.fontFamily(x.value)) x.remove();
+      s.append(...custom.map(f => el('option', { value: 'custom:' + f.name, textContent: f.name + (m.lang === 'ja' && !f.ja ? o === 'bodyFont' && f.serif ? ' + 明朝' : ' + ゴシック' : '') }))); const h = TL.fontFamily(m[o]); if (h && !TL.CUSTOM_FONTS.has(h)) s.append(el('option', { value: m[o], textContent: `${h} (máy này chưa có)` })); s.value = m[o]; }
+    const files = new Map(); for (const f of custom) { const k = f.ids.join(); files.set(k, [...(files.get(k) || []), f]); } // a .ttc file holds several families; deleting it removes them all
+    $('#font-list').replaceChildren(...[...files.values()].map(n => { const name = n.map(f => f.name).join(', '), f = n[0], lacking = [f.bold ? '' : 'chữ đậm', f.italic ? '' : 'chữ nghiêng', m.lang === 'vi' && !f.vi ? 'dấu tiếng Việt' : ''].filter(Boolean);
+      return el('div', { className: 'font-row' }, el('span', {}, name, lacking.length ? el('small', { textContent: 'Không có: ' + lacking.join(', ') }) : null), iconButton('delete', 'Xoá font', async () => { if (n.some(f => [m.bodyFont, m.headingFont].includes('custom:' + f.name)) && !await ask(`Font ${name} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; deleteFonts([...new Set(n.flatMap(f => f.ids))]); }, 'delete')); }));
   }
-  function veFont() { // tên font theo ngôn ngữ report: tiếng Nhật cần thêm font cho chữ Nhật đi kèm
-    const m = D.meta, ja = m.lang === 'ja', isscc = m.kieu === 'isscc'; $('#o-co').hidden = m.kieu !== 'mot'; for (const o of ['o-font', 'o-rieng', 'o-mucluc', 'o-khung']) $('#' + o).hidden = isscc; $('#x-isscc').hidden = !isscc;
-    if (isscc) { $('#ky').hidden = true; $('#font-y').textContent = 'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.'; return; }
-    for (const o of ['fThan', 'fMuc']) for (const x of $(`[name=${o}]`).options) if (TL.FONT[x.value]) x.textContent = TL.FONT[x.value] + (ja ? ' + ' + (o === 'fThan' && ['times', 'plexs'].includes(x.value) ? '明朝' : 'ゴシック') : '');
-    const ieee = m.kieu === 'hai' && !ja; $('#o-muc').hidden = ieee;
-    const y = m.fThan === 'hep' ? 'ISSCC yêu cầu bản thảo dùng Arial Narrow.' : m.fThan === 'times' && ieee ? 'Như IEEE journal.' : m.fThan === 'times' && m.fMuc === 'arial' ? 'Như tiêu chuẩn IEEE và báo cáo kỹ thuật Nhật thường gặp.' : m.fThan === 'times' && m.fMuc === 'times' && ja ? 'Như bản thảo của 電子情報通信学会.' : '';
-    $('#font-y').textContent = [y, ja ? 'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' : ''].filter(Boolean).join(' ');
+  function renderFontOptions() { // font names follow the language of the report: Japanese also needs a font for the Japanese text
+    const m = D.meta, ja = m.lang === 'ja', isscc = m.layout === 'isscc'; $('#o-font-size').hidden = m.layout !== 'one-column'; for (const o of ['o-font', 'o-custom-font', 'o-toc', 'o-approval']) $('#' + o).hidden = isscc; $('#x-isscc').hidden = !isscc;
+    if (isscc) { $('#approval-names').hidden = true; $('#font-note').textContent = 'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.'; return; }
+    for (const o of ['bodyFont', 'headingFont']) for (const x of $(`[name=${o}]`).options) if (TL.FONT[x.value]) x.textContent = TL.FONT[x.value] + (ja ? ' + ' + (o === 'bodyFont' && ['times', 'ibm-plex-serif'].includes(x.value) ? '明朝' : 'ゴシック') : '');
+    const ieee = m.layout === 'two-column' && !ja; $('#o-heading-font').hidden = ieee;
+    const y = m.bodyFont === 'arial-narrow' ? 'ISSCC yêu cầu bản thảo dùng Arial Narrow.' : m.bodyFont === 'times' && ieee ? 'Như IEEE journal.' : m.bodyFont === 'times' && m.headingFont === 'arial' ? 'Như tiêu chuẩn IEEE và báo cáo kỹ thuật Nhật thường gặp.' : m.bodyFont === 'times' && m.headingFont === 'times' && ja ? 'Như bản thảo của 電子情報通信学会.' : '';
+    $('#font-note').textContent = [y, ja ? 'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' : ''].filter(Boolean).join(' ');
   }
-  // Đầu trang, chân trang: null là theo mẫu, sửa rồi mới lưu vào report. Mỗi hàng 3 chỗ: trái, giữa, phải
-  const dauChan = () => D.meta.kieu === 'luan' ? [['', '', ''], ['', '{page}', '']] : D.meta.kieu === 'hai' && D.meta.lang !== 'ja' ? [['{no}  {title}', '', '{conf}  {page}'], ['', '', '']] : [['{title}', '', '{conf}  {no}'], ['{date}', '', '{page} / {pages}']];
-  let oDC = null; // ô vừa gõ, để chèn mục có sẵn vào đó
-  function veDauChan() {
-    const [d, c] = dauChan(), gt = [D.meta.dauTrang ?? d, D.meta.chanTrang ?? c]; $('#o-dc').hidden = D.meta.kieu === 'isscc';
-    $$('#o-dc input').forEach((e, i) => { if (document.activeElement !== e) e.value = gt[i / 3 | 0][i % 3]; }); $('#dc-goc').hidden = !D.meta.dauTrang && !D.meta.chanTrang;
+  // Header and footer: null follows the layout, and is stored in the report only once edited. Each row has 3 places: left, center, right
+  const defaultHeaderFooter = () => D.meta.layout === 'thesis' ? [['', '', ''], ['', '{page}', '']] : D.meta.layout === 'two-column' && D.meta.lang !== 'ja' ? [['{no}  {title}', '', '{conf}  {page}'], ['', '', '']] : [['{title}', '', '{conf}  {no}'], ['{date}', '', '{page} / {pages}']];
+  let lastField = null; // the field typed in last, where the ready-made items are inserted
+  function renderHeaderFooter() {
+    const [d, c] = defaultHeaderFooter(), values = [D.meta.header ?? d, D.meta.footer ?? c]; $('#g-header-footer').hidden = D.meta.layout === 'isscc';
+    $$('#g-header-footer input').forEach((e, i) => { if (document.activeElement !== e) e.value = values[i / 3 | 0][i % 3]; }); $('#hf-reset').hidden = !D.meta.header && !D.meta.footer;
   }
-  $$('#o-dc input').forEach((e, i) => { e.onfocus = () => { oDC = e; }; e.oninput = ev => { ev.stopPropagation(); const h = i / 3 | 0; D.meta[h ? 'chanTrang' : 'dauTrang'] = $$('#o-dc input').slice(h * 3, h * 3 + 3).map(x => x.value); $('#dc-goc').hidden = false; veNhom(); doiRoi(); }; });
-  $('#dc-muc').onmousedown = e => e.preventDefault(); $('#dc-muc').onclick = e => { const b = e.target.closest('button'), o = oDC || $('#o-dc input'); if (!b) return; o.focus(); o.setRangeText(b.dataset.k, o.selectionStart, o.selectionEnd, 'end'); o.dispatchEvent(new Event('input', { bubbles: true })); };
-  $('#dc-goc').onclick = () => { D.meta.dauTrang = D.meta.chanTrang = null; document.activeElement?.blur(); veDauChan(); veNhom(); doiRoi(); };
-  function veNhom() { // giá trị đang dùng, ghi cạnh tên nhóm đang gấp
-    const m = D.meta, ghi = { 'n-luan': '', 'n-font': m.kieu === 'isscc' ? 'Arial Narrow 12 pt' : TL.tenFont(m.fThan), 'o-dc': m.dauTrang || m.chanTrang ? 'đã sửa' : '', 'n-dau': [m.dauCheo, m.chimChu, m.chimHinh, m.banQuyen].filter(Boolean).join(', '), 'n-ls': m.lichSu.at(-1)?.[0] || '', 'n-ngoai': m.noiBo }; for (const k in ghi) $(`#${k} summary small`).textContent = ghi[k];
+  $$('#g-header-footer input').forEach((e, i) => { e.onfocus = () => { lastField = e; }; e.oninput = ev => { ev.stopPropagation(); const h = i / 3 | 0; D.meta[h ? 'footer' : 'header'] = $$('#g-header-footer input').slice(h * 3, h * 3 + 3).map(x => x.value); $('#hf-reset').hidden = false; renderSummaries(); onChanged(); }; });
+  $('#hf-items').onmousedown = e => e.preventDefault(); $('#hf-items').onclick = e => { const b = e.target.closest('button'), o = lastField || $('#g-header-footer input'); if (!b) return; o.focus(); o.setRangeText(b.dataset.k, o.selectionStart, o.selectionEnd, 'end'); o.dispatchEvent(new Event('input', { bubbles: true })); };
+  $('#hf-reset').onclick = () => { D.meta.header = D.meta.footer = null; document.activeElement?.blur(); renderHeaderFooter(); renderSummaries(); onChanged(); };
+  function renderSummaries() { // the values in use, shown next to the name of a folded group
+    const m = D.meta, texts = { 'g-thesis': '', 'g-font': m.layout === 'isscc' ? 'Arial Narrow 12 pt' : TL.fontName(m.bodyFont), 'g-header-footer': m.header || m.footer ? 'đã sửa' : '', 'g-marks': [m.watermark, m.repeatedText, m.backgroundImage, m.copyright].filter(Boolean).join(', '), 'g-history': m.history.at(-1)?.[0] || '', 'g-external': m.internalDomains }; for (const k in texts) $(`#${k} summary small`).textContent = texts[k];
   }
-  function veTin() {
-    const f = $('#f-tin'); veRieng(); veDauChan(); $('#o-dau').hidden = !D.meta.dauCheo; $('#o-bq').hidden = $('#b-bq').hidden = D.meta.kieu === 'isscc';
-    for (const n of ['chimHinh', 'logo']) f.elements[n].replaceChildren(el('option', { value: '', textContent: Object.keys(D.images).length ? 'Không dùng' : 'Chưa có hình nào trong tab Hình' }), ...Object.keys(D.images).map(n => el('option', { value: n, textContent: n })));
+  function renderInfo() {
+    const f = $('#f-info'); renderCustomFonts(); renderHeaderFooter(); $('#o-watermark-style').hidden = !D.meta.watermark; $('#o-copyright').hidden = $('#b-copyright').hidden = D.meta.layout === 'isscc';
+    for (const n of ['backgroundImage', 'logo']) f.elements[n].replaceChildren(el('option', { value: '', textContent: Object.keys(D.images).length ? 'Không dùng' : 'Chưa có hình nào trong tab Hình' }), ...Object.keys(D.images).map(n => el('option', { value: n, textContent: n })));
     for (const e of f.elements) if (e.name && document.activeElement !== e) { if (e.type === 'checkbox') e.checked = !!D.meta[e.name]; else e.value = D.meta[e.name] ?? ''; }
-    veNhom(); $('#ky').hidden = !D.meta.khung; $('#o-bia').hidden = !['mot', 'luan'].includes(D.meta.kieu); veFont(); veLuan();
-    $('#lich-su').replaceChildren(...D.meta.lichSu.map((h, i) => {
-      const o = (k, p, c = '') => el('input', { placeholder: p, value: h[k], className: c, oninput: e => { h[k] = e.target.value; veNhom(); doiRoi(); } });
-      return el('div', { className: 'dong-ls' }, o(0, 'Bản'), o(1, 'Ngày'), o(3, 'Người sửa'), nutBt('xoa', 'Xoá', () => { D.meta.lichSu.splice(i, 1); doiRoi(); veTin(); }, 'xoa'), o(2, 'Nội dung sửa', 'rong'));
+    renderSummaries(); $('#approval-names').hidden = !D.meta.approvalBox; $('#o-cover').hidden = !['one-column', 'thesis'].includes(D.meta.layout); renderFontOptions(); renderThesis();
+    $('#history').replaceChildren(...D.meta.history.map((h, i) => {
+      const o = (k, p, c = '') => el('input', { placeholder: p, value: h[k], className: c, oninput: e => { h[k] = e.target.value; renderSummaries(); onChanged(); } });
+      return el('div', { className: 'history-row' }, o(0, 'Bản'), o(1, 'Ngày'), o(3, 'Người sửa'), iconButton('delete', 'Xoá', () => { D.meta.history.splice(i, 1); onChanged(); renderInfo(); }, 'delete'), o(2, 'Nội dung sửa', 'wide'));
     }));
   }
-  // Luận văn: lề ghi theo mm, hiện theo cm. Ô trống là theo mặc định của ngôn ngữ
-  function veLuan() {
-    const m = D.meta, luan = m.kieu === 'luan', mac = TL.LUAN_MAC[m.lang]; $('#n-luan').hidden = !luan; $('#o-khung').hidden ||= luan; if (luan) $('#ky').hidden = true;
-    $$('#o-le input').forEach((e, i) => { if (document.activeElement !== e) e.value = (m.le || mac.le)[i] / 10; }); $('[name=coChu] option').textContent = `${mac.coChu} pt, mặc định`; $('[name=gian] option').textContent = `${mac.gian}, mặc định`;
+  // Thesis: margins are stored in mm and shown in cm. An empty field follows the default of the language
+  function renderThesis() {
+    const m = D.meta, thesis = m.layout === 'thesis', defaults = TL.THESIS_DEFAULTS[m.lang]; $('#g-thesis').hidden = !thesis; $('#o-approval').hidden ||= thesis; if (thesis) $('#approval-names').hidden = true;
+    $$('#o-margins input').forEach((e, i) => { if (document.activeElement !== e) e.value = (m.margins || defaults.margins)[i] / 10; }); $('[name=fontPoints] option').textContent = `${defaults.fontPoints} pt, mặc định`; $('[name=lineSpacing] option').textContent = `${defaults.lineSpacing}, mặc định`;
   }
-  $$('#o-le input').forEach((e, i) => { e.oninput = ev => { ev.stopPropagation(); if (e.value === '' || !e.validity.valid) return; const le = [...D.meta.le || TL.LUAN_MAC[D.meta.lang].le]; le[i] = Math.round(e.value * 100) / 10; D.meta.le = le; doiRoi(); }; });
-  let canhNhau = []; // hình đang đánh dấu để đặt cạnh nhau, theo thứ tự đánh dấu
-  const veCanh = () => { const b = $('#b-canh'); b.hidden = canhNhau.length < 2; b.textContent = `Chèn ${canhNhau.length} hình cạnh nhau`; };
-  $('#b-canh').onclick = () => { chenHinh(canhNhau); canhNhau = []; veHinh(); };
-  const dangDungHinh = () => Object.keys(D.images).filter(dungHinh).join('\n'); let hinhDung = '';
-  function veHinh() {
-    hinhDung = dangDungHinh(); canhNhau = canhNhau.filter(n => D.images[n]); veCanh();
-    const ds = Object.keys(D.images).map(n => el('div', { className: 'the' }, el('div', { className: 'anh' }, el('img', { src: urlHinh(D.images[n]), alt: n })), el('b', { textContent: n }),
-      dungHinh(n) ? null : el('small', { textContent: 'Chưa dùng trong bài' }), ...(hinhXL.get(n)?.canh || []).map(c => el('small', { className: 'canh', textContent: c })),
-      Object.keys(D.images).length < 2 ? null : el('label', { className: 'tick', title: 'Đánh dấu từ 2 hình để chèn cạnh nhau' }, el('input', { type: 'checkbox', className: 'canh-nhau', checked: canhNhau.includes(n), onchange: e => { canhNhau = canhNhau.filter(x => x !== n); if (e.target.checked) canhNhau.push(n); veCanh(); } }), 'Đặt cạnh hình khác'),
-      el('div', { className: 'hang' }, el('button', { textContent: 'Chèn', onclick: () => chenHinh(n) }), el('button', { textContent: 'Thay', title: 'Chọn file đã sửa để thế vào hình này', onclick: () => thayHinh(n) }), el('span', { className: 'gian' }),
-        nutBt('tai', 'Tải hình gốc về máy, để sửa bằng tool vẽ', () => { const h = D.images[n], d = '.' + n.split('.').pop(); luuRa(n, { description: d.slice(1).toUpperCase(), accept: { ['image/' + (h.type === 'svg' ? 'svg+xml' : h.type)]: [d] } }, async () => new Blob([h.type === 'svg' ? h.data : b64(h.data)])); }),
-        nutBt('xoa', 'Xoá', async () => { if (dungHinh(n) && !await hoi(`Hình ${n} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; giuHinh(D, n); delete D.images[n]; hinhXL.delete(n); veHinh(); doiRoi(); }, 'xoa'))));
-    $('#ds-hinh').replaceChildren(...ds);
+  $$('#o-margins input').forEach((e, i) => { e.oninput = ev => { ev.stopPropagation(); if (e.value === '' || !e.validity.valid) return; const margins = [...D.meta.margins || TL.THESIS_DEFAULTS[D.meta.lang].margins]; margins[i] = Math.round(e.value * 100) / 10; D.meta.margins = margins; onChanged(); }; });
+  let chosen = []; // figures ticked to be placed side by side, in the order they were ticked
+  const renderSideBySide = () => { const b = $('#b-side-by-side'); b.hidden = chosen.length < 2; b.textContent = `Chèn ${chosen.length} hình cạnh nhau`; };
+  $('#b-side-by-side').onclick = () => { insertFigure(chosen); chosen = []; renderFigures(); };
+  const usedFigures = () => Object.keys(D.images).filter(usesFigure).join('\n'); let usedBefore = '';
+  function renderFigures() {
+    usedBefore = usedFigures(); chosen = chosen.filter(n => D.images[n]); renderSideBySide();
+    const cards = Object.keys(D.images).map(n => el('div', { className: 'card' }, el('div', { className: 'thumb' }, el('img', { src: figureURL(D.images[n]), alt: n })), el('b', { textContent: n }),
+      usesFigure(n) ? null : el('small', { textContent: 'Chưa dùng trong bài' }), ...(processed.get(n)?.warnings || []).map(c => el('small', { className: 'warning', textContent: c })),
+      Object.keys(D.images).length < 2 ? null : el('label', { className: 'tick', title: 'Đánh dấu từ 2 hình để chèn cạnh nhau' }, el('input', { type: 'checkbox', className: 'side-by-side', checked: chosen.includes(n), onchange: e => { chosen = chosen.filter(x => x !== n); if (e.target.checked) chosen.push(n); renderSideBySide(); } }), 'Đặt cạnh hình khác'),
+      el('div', { className: 'row' }, el('button', { textContent: 'Chèn', onclick: () => insertFigure(n) }), el('button', { textContent: 'Thay', title: 'Chọn file đã sửa để thế vào hình này', onclick: () => replaceFigure(n) }), el('span', { className: 'spacer' }),
+        iconButton('download', 'Tải hình gốc về máy, để sửa bằng tool vẽ', () => { const h = D.images[n], d = '.' + n.split('.').pop(); exportFile(n, { description: d.slice(1).toUpperCase(), accept: { ['image/' + (h.type === 'svg' ? 'svg+xml' : h.type)]: [d] } }, async () => new Blob([h.type === 'svg' ? h.data : b64(h.data)])); }),
+        iconButton('delete', 'Xoá', async () => { if (usesFigure(n) && !await ask(`Hình ${n} đang dùng trong bài. Vẫn xoá?`, 'Xoá')) return; keepFigure(D, n); delete D.images[n]; processed.delete(n); renderFigures(); onChanged(); }, 'delete'))));
+    $('#figure-list').replaceChildren(...cards);
   }
-  $('#tk-kieu').onchange = e => { D.meta.trich = e.target.value; doiRoi(); };
-  function veTK() {
-    $('#o-trich').hidden = D.meta.kieu === 'isscc'; $('#tk-kieu').value = D.meta.trich;
-    const g = TL.sinh(D), loai = { bib: 'Paper, sách', noibo: 'Nội bộ', web: 'Web' };
-    $('#ds-tk').replaceChildren(...D.refs.map((r, i) => el('div', { className: 'the' }, el('b', { textContent: TL.tenRef(r) }),
-      el('small', { textContent: [loai[r.type], r.no, r.type === 'bib' ? r.f.year : r.date, '@' + r.key].filter(Boolean).join(' · ') }), g.dung.has(r.key) ? null : el('small', { textContent: 'Chưa nhắc trong bài nên chưa in' }),
-      el('div', { className: 'hang' }, el('button', { textContent: 'Nhắc tới', onclick: () => S.chen('@' + r.key + (D.meta.lang === 'ja' ? '[]' : ' ')) }), el('span', { className: 'gian' }),
-        nutBt('but', 'Sửa', () => r.type === 'bib' ? moBib(r) : moTK(r.type, r)),
-        nutBt('xoa', 'Xoá', async () => { if (g.dung.has(r.key) && !await hoi('Tài liệu này đang được nhắc trong bài. Vẫn xoá?', 'Xoá')) return; D.refs.splice(i, 1); veTK(); doiRoi(); }, 'xoa')))));
-    if (!D.refs.length) $('#ds-tk').replaceChildren(el('p', { className: 'rong-khong', textContent: 'Chưa có tài liệu nào. Paper thì dán BibTeX, còn lại chọn Nội bộ hoặc Web.' }));
+  $('#citation-style').onchange = e => { D.meta.citationStyle = e.target.value; onChanged(); };
+  function renderRefs() {
+    $('#o-citation').hidden = D.meta.layout === 'isscc'; $('#citation-style').value = D.meta.citationStyle;
+    const g = TL.generate(D), kinds = { bib: 'Paper, sách', internal: 'Nội bộ', web: 'Web' };
+    $('#ref-list').replaceChildren(...D.refs.map((r, i) => el('div', { className: 'card' }, el('b', { textContent: TL.refTitle(r) }),
+      el('small', { textContent: [kinds[r.type], r.no, r.type === 'bib' ? r.fields.year : r.date, '@' + r.key].filter(Boolean).join(' · ') }), g.used.has(r.key) ? null : el('small', { textContent: 'Chưa nhắc trong bài nên chưa in' }),
+      el('div', { className: 'row' }, el('button', { textContent: 'Nhắc tới', onclick: () => S.insert('@' + r.key + (D.meta.lang === 'ja' ? '[]' : ' ')) }), el('span', { className: 'spacer' }),
+        iconButton('edit', 'Sửa', () => r.type === 'bib' ? openBibDialog(r) : openRefDialog(r.type, r)),
+        iconButton('delete', 'Xoá', async () => { if (g.used.has(r.key) && !await ask('Tài liệu này đang được nhắc trong bài. Vẫn xoá?', 'Xoá')) return; D.refs.splice(i, 1); renderRefs(); onChanged(); }, 'delete')))));
+    if (!D.refs.length) $('#ref-list').replaceChildren(el('p', { className: 'empty', textContent: 'Chưa có tài liệu nào. Paper thì dán BibTeX, còn lại chọn Nội bộ hoặc Web.' }));
   }
-  function veMuc() {
-    const ds = [];
-    for (const { kieu, tu, den } of quet(D.text)) if (kieu === 'chu') for (const m of D.text.slice(tu, den).matchAll(/^([=＝]+)[ 　]*(.+)$/gm)) if (tu + m.index === 0 || D.text[tu + m.index - 1] === '\n') ds.push([m[1].length, m[2].replace(/<[^>]*>\s*$/, ''), tu + m.index]);
-    $('#ds-muc').replaceChildren(...(ds.length ? ds.map(([c, t, v], i) => el('a', { textContent: t, className: v <= S.vi() && !(ds[i + 1]?.[2] <= S.vi()) ? 'day' : '', style: `padding-left:${c * 14 - 6}px`, onclick: () => S.toi(v) })) : [el('p', { className: 'rong-khong', textContent: 'Chưa có mục nào. Gõ = rồi dấu cách và tên mục.' })]));
+  function renderOutline() {
+    const headings = [];
+    for (const { kind, from, to } of scanSource(D.text)) if (kind === 'text') for (const m of D.text.slice(from, to).matchAll(/^([=＝]+)[ 　]*(.+)$/gm)) if (from + m.index === 0 || D.text[from + m.index - 1] === '\n') headings.push([m[1].length, m[2].replace(/<[^>]*>\s*$/, ''), from + m.index]);
+    $('#outline').replaceChildren(...(headings.length ? headings.map(([c, t, v], i) => el('a', { textContent: t, className: v <= S.cursor() && !(headings[i + 1]?.[2] <= S.cursor()) ? 'current' : '', style: `padding-left:${c * 14 - 6}px`, onclick: () => S.goTo(v) })) : [el('p', { className: 'empty', textContent: 'Chưa có mục nào. Gõ = rồi dấu cách và tên mục.' })]));
   }
-  const veBang = () => ({ tin: veTin, hinh: veHinh, tk: veTK, muc: veMuc, ai: veAI, so: veSo }[tab]?.());
+  const render = () => ({ info: renderInfo, figures: renderFigures, refs: renderRefs, outline: renderOutline, ai: renderAI, review: renderReview }[tab]?.());
 
-  $('#f-tin').addEventListener('input', e => {
-    const x = e.target; if (!x.name) return; const homNayCu = TL.homNay(D.meta.lang); D.meta[x.name] = x.type === 'checkbox' ? x.checked : ['coChu', 'gian'].includes(x.name) ? +x.value || null : x.value; if (x.name === 'kieu' && x.value === 'luan') D.meta.bia = D.meta.dsHinh = true; // luận văn nào cũng có bìa
-    if (x.name === 'lang' && D.meta.date === homNayCu) { D.meta.date = TL.homNay(x.value); veTin(); } if (['fThan', 'fMuc', 'kieu', 'lang'].includes(x.name)) veTin(); veNhom(); if (x.name === 'dauCheo') $('#o-dau').hidden = !x.value; if (x.name === 'khung') $('#ky').hidden = !x.checked; capTen(); doiRoi();
+  $('#f-info').addEventListener('input', e => {
+    const x = e.target; if (!x.name) return; const oldToday = TL.today(D.meta.lang); D.meta[x.name] = x.type === 'checkbox' ? x.checked : ['fontPoints', 'lineSpacing'].includes(x.name) ? +x.value || null : x.value; if (x.name === 'layout' && x.value === 'thesis') D.meta.coverPage = D.meta.listsOfFigures = true; // every thesis has a cover
+    if (x.name === 'lang' && D.meta.date === oldToday) { D.meta.date = TL.today(x.value); renderInfo(); } if (['bodyFont', 'headingFont', 'layout', 'lang'].includes(x.name)) renderInfo(); renderSummaries(); if (x.name === 'watermark') $('#o-watermark-style').hidden = !x.value; if (x.name === 'approvalBox') $('#approval-names').hidden = !x.checked; updateTitle(); onChanged();
   });
-  $('#b-ls').onclick = () => { const L = D.meta.lichSu; L.push([`${L.length + 1}.0`, TL.homNay(D.meta.lang), L.length ? '' : BAN_DAU[D.meta.lang], D.meta.author]); veTin(); doiRoi(); };
-  $('#b-bq').onclick = () => { D.meta.banQuyen = `© {year} ${D.meta.dept ? '{dept}' : D.meta.author ? '{author}' : ''}`.trim() + '. All rights reserved.'; veTin(); doiRoi(); };
-  let henCT; const sauGo = () => { clearTimeout(henCT); if (tab === 'muc' || tab === 'tk' || tab === 'ai' || tab === 'so' || tab === 'hinh' && dangDungHinh() !== hinhDung) henCT = setTimeout(veBang, 400); }; // chữ trong bài vừa đổi
-  const doiTro = () => { if (tab === 'muc') veMuc(); if (tab === 'ai') veAI(); }; // con trỏ vừa đổi chỗ
-  return { moTab, veBang, veTin, sauGo, doiTro, tab: () => tab };
+  $('#b-add-version').onclick = () => { const L = D.meta.history; L.push([`${L.length + 1}.0`, TL.today(D.meta.lang), L.length ? '' : FIRST_ENTRY[D.meta.lang], D.meta.author]); renderInfo(); onChanged(); };
+  $('#b-copyright').onclick = () => { D.meta.copyright = `© {year} ${D.meta.dept ? '{dept}' : D.meta.author ? '{author}' : ''}`.trim() + '. All rights reserved.'; renderInfo(); onChanged(); };
+  let timer; const afterTyping = () => { clearTimeout(timer); if (tab === 'outline' || tab === 'refs' || tab === 'ai' || tab === 'review' || tab === 'figures' && usedFigures() !== usedBefore) timer = setTimeout(render, 400); }; // the text of the report has just changed
+  const cursorMoved = () => { if (tab === 'outline') renderOutline(); if (tab === 'ai') renderAI(); }; // the cursor has just moved
+  return { openTab, render, renderInfo, afterTyping, cursorMoved, tab: () => tab };
 }

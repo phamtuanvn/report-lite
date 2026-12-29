@@ -1,2 +1,2 @@
-// Tên các hình đang có trong bài, model.js thay file này khi dựng trang xem trước. none: thiếu hình thì báo lỗi như thường (xuất PDF, thư mục Typst)
-#let co-hinh = none
+// The names of the figures in the report; model.js replaces this file for the preview. none: a missing figure is an ordinary error (PDF export, Typst folder)
+#let known-figures = none

@@ -1,4 +1,4 @@
-// Bản tiếng Nhật, cùng dạng với en.txt và phải có đúng các dòng gốc như en.txt (build.mjs kiểm).
+// Japanese: same format as en.txt, with exactly the same original texts as en.txt (checked by build.mjs).
 [js]
 'Đồng ý' ⇒ 'OK'
 'khởi động lại' ⇒ '再起動'
@@ -10,7 +10,7 @@
 'Chỗ này đã đổi. Chờ dựng lại rồi sửa' ⇒ 'この箇所は変更されています。次の更新を待ってから修正してください'
 'Hình bị hỏng, đang để khung trống' ⇒ '図のファイルが壊れているため、空の枠を表示しています'
 `dựng ${ ⇒ `作成 ${
-`${loi.length} lỗi` ⇒ `エラー ${loi.length} 件`
+`${errors.length} lỗi` ⇒ `エラー ${errors.length} 件`
 `Dòng ${ ⇒ `行 ${
 'Danh sách tham khảo: ' ⇒ '参考文献: '
 'Cả bài: ' ⇒ '報告書全体: '
@@ -24,7 +24,7 @@ Can font: ⇒ 必要なフォント:
 'Còn lỗi trong bài nên chưa xuất được PDF' ⇒ '本文にエラーがあるため、PDF を書き出せませんでした'
 '_gui-ngoai' ⇒ '_社外向け'
 `Đã lưu ${ ⇒ `保存しました: ${
-`Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `このフォルダーには ${cu.join(', ')} がすでにあります。上書きしますか？`
+`Thư mục này đã có ${existing.join(', ')}. Ghi đè?` ⇒ `このフォルダーには ${existing.join(', ')} がすでにあります。上書きしますか？`
 'Ghi đè' ⇒ '上書き'
 'File hình không đọc được' ⇒ '画像ファイルを読み込めません'
 `Đã cập nhật hình ${n}` ⇒ `図 ${n} を更新しました`
@@ -33,7 +33,7 @@ Can font: ⇒ 必要なフォント:
 'Nội dung sửa' ⇒ '改訂内容'
 'Người sửa' ⇒ '担当'
 'Xoá' ⇒ '削除'
-`Chèn ${canhNhau.length} hình cạnh nhau` ⇒ `図 ${canhNhau.length} 点を横に並べて挿入`
+`Chèn ${chosen.length} hình cạnh nhau` ⇒ `図 ${chosen.length} 点を横に並べて挿入`
 'Đánh dấu từ 2 hình để chèn cạnh nhau' ⇒ '2 つ以上の図を選ぶと、横に並べて挿入できます'
 'Đặt cạnh hình khác' ⇒ 'ほかの図と並べる'
 'nhiều hình cạnh nhau' ⇒ '図を横に並べる'
@@ -52,12 +52,12 @@ Can font: ⇒ 必要なフォント:
 'Tài liệu nội bộ' ⇒ '社内資料'
 'Điền tên tài liệu' ⇒ 'タイトルを入力してください'
 `Tên gọi “${k}” đã dùng` ⇒ `参照名「${k}」はすでに使われています`
-`Tên gọi “${nh}” đã dùng` ⇒ `参照名「${nh}」はすでに使われています`
+`Tên gọi “${label}” đã dùng` ⇒ `参照名「${label}」はすでに使われています`
 'Mẫu của tôi' ⇒ '自分のひな形'
-`Đã có mẫu tên “${ten}”. Thay bằng bản mới?` ⇒ `「${ten}」という名前のひな形があります。置き換えますか？`
+`Đã có mẫu tên “${name}”. Thay bằng bản mới?` ⇒ `「${name}」という名前のひな形があります。置き換えますか？`
 'Thay mẫu' ⇒ '置き換え'
 'Không cất được mẫu trong trình duyệt này: ' ⇒ 'このブラウザーにひな形を保存できませんでした: '
-`Đã thêm mẫu “${ten}” vào nút Mới` ⇒ `ひな形「${ten}」を「新規」に追加しました`
+`Đã thêm mẫu “${name}” vào nút Mới` ⇒ `ひな形「${name}」を「新規」に追加しました`
 'Điền tên mẫu' ⇒ 'ひな形の名前を入力してください'
 'Xuất mẫu ra file' ⇒ 'ひな形をファイルに書き出す'
 'Xoá mẫu' ⇒ 'ひな形を削除'
@@ -68,7 +68,7 @@ Can font: ⇒ 必要なフォント:
 'Thêm' ⇒ '追加'
 'Đang sửa một tài liệu nên chỉ để lại một mục' ⇒ '1 件の文献を編集中です。項目は 1 つだけにしてください'
 'Không thấy mục BibTeX nào (dạng @article{…})' ⇒ 'BibTeX の項目が見つかりません（@article{…} の形式）'
-`Đã thêm ${ds.length} tài liệu. Gõ @ để nhắc tới` ⇒ `${ds.length} 件の文献を追加しました。@ を入力すると引用できます`
+`Đã thêm ${entries.length} tài liệu. Gõ @ để nhắc tới` ⇒ `${entries.length} 件の文献を追加しました。@ を入力すると引用できます`
 'hình' ⇒ '図'
 'bảng' ⇒ '表'
 ${tên file} ⇒ ${ファイル名}
@@ -85,8 +85,8 @@ dan-${i}.png ⇒ pasted-${i}.png
 'Không khởi động được: ' ⇒ '起動できませんでした: '
 'Đã mở lại bản nháp chưa lưu' ⇒ '未保存の下書きを開きました'
 'Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' ⇒ '読み込めない下書きがあります（ブラウザー内に残しています）: '
-`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `未保存の下書きがほかに ${con} 件あります。Report Lite をもう 1 つ開くと確認できます`
-`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${la.join(', ')}` ⇒ `本文に入れました。変換できなかった LaTeX コマンド: ${la.join(', ')}`
+`Còn ${others} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `未保存の下書きがほかに ${others} 件あります。Report Lite をもう 1 つ開くと確認できます`
+`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${unknown.join(', ')}` ⇒ `本文に入れました。変換できなかった LaTeX コマンド: ${unknown.join(', ')}`
 'song song' ⇒ ''
 'khoảng trắng' ⇒ '空白'
 'khoảng trắng nhỏ' ⇒ '狭い空白'
@@ -133,6 +133,7 @@ ${Tên mục} ⇒ ${見出し}
 'trước' ⇒ '前へ'
 'tất cả' ⇒ 'すべて選択'
 'thay' ⇒ '置換'
+'replace' ⇒ '置換'
 'thay hết' ⇒ 'すべて置換'
 'phân biệt hoa thường' ⇒ '大文字と小文字を区別'
 'cả từ' ⇒ '単語単位'
@@ -147,7 +148,7 @@ ${Tên mục} ⇒ ${見出し}
 'BibTeX thiếu dấu } ở mục @' ⇒ 'BibTeX の閉じ括弧 } がありません: @'
 'Có mục BibTeX không có khoá' ⇒ 'キーのない BibTeX 項目があります'
 `Mục ${key} thiếu title` ⇒ `項目 ${key} に title がありません`
-`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${than.slice(p).trim().slice(0, 40)}”` ⇒ `項目 ${key || '@' + m[1]}: 「${than.slice(p).trim().slice(0, 40)}」以降を読み取れません`
+`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${body.slice(p).trim().slice(0, 40)}”` ⇒ `項目 ${key || '@' + m[1]}: 「${body.slice(p).trim().slice(0, 40)}」以降を読み取れません`
 'File report bị hỏng ở phần ' ⇒ '報告書ファイルの次の部分が壊れています: '
 `Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”` ⇒ `参照名「${m[1]}」の図、表、数式、文献が見つかりません`
 `Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${m[1]}」が複数の箇所で使われています。重複しない名前に変更してください`
@@ -173,15 +174,15 @@ ${Tên mục} ⇒ ${見出し}
 'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết' ⇒ '図、表、数式、参考文献の書き方を確認できます'
 'Thay' ⇒ '差し替え'
 'Chọn file đã sửa để thế vào hình này' ⇒ 'この図と差し替える編集済みファイルを選びます'
-`Hình thay phải cùng loại .${duoi(n)}` ⇒ `差し替えるファイルも .${duoi(n)} 形式にしてください`
+`Hình thay phải cùng loại .${extension(n)}` ⇒ `差し替えるファイルも .${extension(n)} 形式にしてください`
 'tóm tắt đầu bài' ⇒ 'あらまし（要旨）'
 'kết luận nổi bật, tự đổi màu' ⇒ '結論枠（色は自動）'
 'từ khoá' ⇒ 'キーワード'
 'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.' ⇒ 'ISSCC 2027 の書式: Arial Narrow 12 pt、図は別ページにまとめます。査読は匿名のため、作成者、部署、文書番号、日付、機密区分は印刷されません。'
 `Khoảng ${ ⇒ `約 ${
-${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en')} 文字`
-`Phạm vi: cả bài (${soDong(doan)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `範囲: 報告書全体（${soDong(doan)} 行）。一部だけ送るときは、その部分を選択してください。`
-`Phạm vi: đoạn đang bôi đen (${soDong(doan)} dòng).` ⇒ `範囲: 選択した部分（${soDong(doan)} 行）。`
+${g.maxChars.toLocaleString('en')} ký tự` ⇒ ${g.maxChars.toLocaleString('en')} 文字`
+`Phạm vi: cả bài (${lineCount(passage)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `範囲: 報告書全体（${lineCount(passage)} 行）。一部だけ送るときは、その部分を選択してください。`
+`Phạm vi: đoạn đang bôi đen (${lineCount(passage)} dòng).` ⇒ `範囲: 選択した部分（${lineCount(passage)} 行）。`
 `Lời nhắc dài khoảng ${ ⇒ `依頼文は約 ${
  ký tự. AI chat nào giới hạn độ dài thì gửi từng đoạn.` ⇒  文字です。長さに制限のある AI チャットでは、分けて送ってください。`
 'Ghi yêu cầu cho AI trước đã' ⇒ '「追加の指示」に依頼内容を入力してください'
@@ -193,7 +194,7 @@ ${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en
 'Đã chép lỗi. Dán vào cùng cuộc chat đó' ⇒ 'エラーをコピーしました。同じチャットに貼り付けてください'
 'Không dùng' ⇒ '使わない'
 'Chưa có hình nào trong tab Hình' ⇒ '「図」タブに図がまだありません'
-`PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `PDF に次の表示が入ります: ${co.join(', ')}。正式版では、書き出す前に「情報」タブで消してください。`
+`PDF sẽ có dấu: ${marks.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `PDF に次の表示が入ります: ${marks.join(', ')}。正式版では、書き出す前に「情報」タブで消してください。`
 'Chưa lưu' ⇒ '未保存'
 'Chọn mục có sẵn' ⇒ '一覧から選ぶ'
 'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ 'このブラウザーに下書きを保存できませんでした。Ctrl+S でファイルに保存してください'
@@ -208,12 +209,12 @@ ${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en
 'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' ⇒ '英数字には前のフォント、日本語には後のフォントを使います。'
 Report Lite tự sinh lại thư mục này mỗi lần lưu ⇒ このフォルダーは、次のファイルを保存するたびに Report Lite が作り直します:
 . Chỉ để xem: sửa ở đây thì lần lưu sau sẽ mất, và không vào report. ⇒ 。閲覧専用です。ここでの変更は次の保存で失われ、報告書には反映されません。
-Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó. ⇒ ${ten} を同じ場所に作成するため、${tep.name} があるフォルダーを選んでください。
-Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ 選んだフォルダーに ${tep.name} がありません。選び直しますか？
+Chọn thư mục đang chứa ${file.name} để tool ghi thêm ${folder} vào cạnh nó. ⇒ ${folder} を同じ場所に作成するため、${file.name} があるフォルダーを選んでください。
+Thư mục vừa chọn không chứa ${file.name}. Chọn lại? ⇒ 選んだフォルダーに ${file.name} がありません。選び直しますか？
 'Chọn thư mục' ⇒ 'フォルダーを選ぶ'
 Đã lưu report, không kèm chữ và hình ⇒ 報告書を保存しました（閲覧用フォルダーは作成していません）
 Đã lưu report, nhưng chưa ghi được chữ và hình:  ⇒ 報告書は保存しましたが、閲覧用フォルダーを作成できませんでした: 
-`Đã lưu, kèm ${ten}` ⇒ `保存しました（${ten} も更新）`
+`Đã lưu, kèm ${folder}` ⇒ `保存しました（${folder} も更新）`
 'Phase noise' ⇒ '位相雑音'
 regexp: 'regex' ⇒ regexp: '正規表現'
 'Ngày xem' ⇒ '参照日'
@@ -221,7 +222,7 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$' ⇒ 'この $ に対応する閉じの $ がありません。$ をそのまま印刷するには \\$ と入力します'
 'Đổi thành \\$' ⇒ '\\$ に変更'
 `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `表 ${i} は列が多すぎて文字が重なっています。表の中にカーソルを置いて「表」を押し、横向きのページを選ぶか、列を減らしてください`
-`Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `図または数式 ${w.boHinh} 件は貼り付けられませんでした。図はファイルをドロップし、数式は入力し直してください`
+`Có ${w.skippedFigures} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `図または数式 ${w.skippedFigures} 件は貼り付けられませんでした。図はファイルをドロップし、数式は入力し直してください`
 'Thay bảng' ⇒ '表を更新'
 'Đây là file mẫu, không phải report' ⇒ 'これは報告書ではなくテンプレートです'
 'Lịch sử sửa đổi' ⇒ '改訂履歴'
@@ -230,8 +231,8 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 'mới' ⇒ '追加'
 'đã bỏ' ⇒ '削除'
 'đã đổi' ⇒ '変更'
-`So với ${tenCu}` ⇒ `${tenCu} と比較中`
-`Còn ${ds.length} chỗ chưa duyệt` ⇒ `未確認の変更: ${ds.length} 件`
+`So với ${oldName}` ⇒ `${oldName} と比較中`
+`Còn ${list.length} chỗ chưa duyệt` ⇒ `未確認の変更: ${list.length} 件`
 'Phần chữ giống hệt nhau' ⇒ '本文は同じです'
 'Đã duyệt hết phần chữ' ⇒ '本文の変更はすべて確認済みです'
 'Khác ở ngoài phần chữ' ⇒ '本文以外の違い'
@@ -260,20 +261,20 @@ regexp: 'regex' ⇒ regexp: '正規表現'
 'Mở lại' ⇒ '再開'
 'Đã xong' ⇒ '解決済みにする'
 'Góp ý này đã có người trả lời. Vẫn xoá?' ⇒ 'このコメントには返信があります。削除しますか？'
-`Còn ${con} góp ý chưa xong` ⇒ `未解決のコメント: ${con} 件`
+`Còn ${left} góp ý chưa xong` ⇒ `未解決のコメント: ${left} 件`
 'Đã xong hết góp ý' ⇒ 'コメントはすべて解決済みです'
 'Đã giữ bản gốc trong file. Giờ sửa và góp ý thẳng vào bài' ⇒ '原文をファイルに保管しました。本文を直接修正し、コメントを付けられます'
-`Còn ${sua} chỗ sửa chưa duyệt và ${gy} góp ý chưa xong. ` ⇒ `未確認の変更が ${sua} 件、未解決のコメントが ${gy} 件あります。`
+`Còn ${edits} chỗ sửa chưa duyệt và ${comments} góp ý chưa xong. ` ⇒ `未確認の変更が ${edits} 件、未解決のコメントが ${comments} 件あります。`
 'Kết thúc review sẽ xoá bản gốc và mọi góp ý khỏi file. Chữ đang có trong bài được giữ nguyên.' ⇒ 'レビューを終了すると、原文とすべてのコメントがファイルから削除されます。現在の本文はそのまま残ります。'
 'Kết thúc' ⇒ '終了'
 'Đã kết thúc review. Bấm Lưu để ghi vào file' ⇒ 'レビューを終了しました。「保存」を押すとファイルに反映されます'
-`bản gốc ngày ${ngay(D.review.started)}` ⇒ `${ngay(D.review.started)} の原文`
-`Đã sửa ${ds.length} chỗ` ⇒ `変更した箇所: ${ds.length} 件`
+`bản gốc ngày ${dateOf(D.review.started)}` ⇒ `${dateOf(D.review.started)} の原文`
+`Đã sửa ${list.length} chỗ` ⇒ `変更した箇所: ${list.length} 件`
 'Bài của bạn đã đổi sau khi gửi đi, nên các chỗ đó cũng nằm trong danh sách' ⇒ '送付後に自分の報告書も変更されているため、その箇所も一覧に含まれます'
 'Trả lại' ⇒ '元に戻す'
 'Report đang mở có thay đổi chưa lưu.' ⇒ '開いている報告書に未保存の変更があります。'
 'Không lưu' ⇒ '保存しない'
-`Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `未確認の変更が ${con} 件あります。通常の PDF は現在の本文のまま出力されます。`
+`Còn ${pending} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `未確認の変更が ${pending} 件あります。通常の PDF は現在の本文のまま出力されます。`
 So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì được mở ra để bạn duyệt từng chỗ, lưu thì vẫn ghi vào file của bạn. ⇒ 「${f.name}」は、開いている報告書より古い版ですか、新しい版ですか？ 新しい版の場合は、開いて変更を 1 か所ずつ確認できます。保存先は自分のファイルのままです。
 'Bản mới hơn' ⇒ '新しい版'
 'Bản cũ hơn' ⇒ '古い版'
@@ -281,9 +282,9 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Thôi duyệt' ⇒ '変更の確認をやめる'
 'Duyệt các chỗ sửa' ⇒ '変更を承認・却下…'
 'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'コメントはまだありません。本文の一部を選択し、ツールバーの「コメント」を押してください。'
-`Đã xong (${roi.length})` ⇒ `解決済み (${roi.length})`
+`Đã xong (${done.length})` ⇒ `解決済み (${done.length})`
 'Đang nạp font…' ⇒ 'フォントを読み込み中…'
-`Đã thêm font ${them.join(', ')}. Chọn ở ô font bên trên` ⇒ `フォント ${them.join(', ')} を追加しました。上のフォント欄で選べます`
+`Đã thêm font ${added.join(', ')}. Chọn ở ô font bên trên` ⇒ `フォント ${added.join(', ')} を追加しました。上のフォント欄で選べます`
 `Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin` ⇒ `この PC にフォント「${f}」がないため、既定のフォントで表示しています。「情報」タブで追加できます`
 `${h} (máy này chưa có)` ⇒ `${h}（この PC にはありません）`
 'chữ đậm' ⇒ '太字'
@@ -291,15 +292,15 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'dấu tiếng Việt' ⇒ 'ベトナム語の文字'
 'Không có: ' ⇒ 'なし: '
 'Xoá font' ⇒ 'フォントを削除'
-`Font ${ten} đang dùng trong bài. Vẫn xoá?` ⇒ `フォント ${ten} はこの報告書で使われています。削除しますか？`
+`Font ${name} đang dùng trong bài. Vẫn xoá?` ⇒ `フォント ${name} はこの報告書で使われています。削除しますか？`
 'không đọc được. Font cần là file TTF, OTF hoặc TTC' ⇒ '読み込めません。TTF、OTF、TTC のファイルを使ってください'
 'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại' ⇒ 'バリアブルフォントのため Typst では使えません。static 版をダウンロードして追加してください'
-`font ${san.family} đã có sẵn` ⇒ `フォント ${san.family} は最初から入っています`
+`font ${builtIn.family} đã có sẵn` ⇒ `フォント ${builtIn.family} は最初から入っています`
 'không có chữ cái Latin' ⇒ 'ラテン文字が入っていません'
 
-`${thieu.length} lỗi` ⇒ `エラー ${thieu.length} 件`
-`${demTu(chu).toLocaleString('en')} từ` ⇒ `${demTu(chu).toLocaleString('en')} 字`
-`Bảng ${o.bang}, hàng ${o.hang}, cột ${o.cot}: ${x.loi}` ⇒ `表 ${o.bang} の ${o.hang} 行 ${o.cot} 列: ${x.loi}`
+`${missing.length} lỗi` ⇒ `エラー ${missing.length} 件`
+`${countWords(text).toLocaleString('en')} từ` ⇒ `${countWords(text).toLocaleString('en')} 字`
+`Bảng ${o.table}, hàng ${o.row}, cột ${o.column}: ${x.message}` ⇒ `表 ${o.table} の ${o.row} 行 ${o.column} 列: ${x.message}`
 `${f.name}: File hình không đọc được` ⇒ `${f.name}：画像ファイルを読み込めません`
 `${f.name}: mở bằng Excel, chọn các ô, chép rồi dán vào đây` ⇒ `${f.name}：Excel で開き、セルをコピーしてここに貼り付けてください`
 `${f.name}: mở bằng Word, chọn chữ, chép rồi dán vào đây` ⇒ `${f.name}：Word で開き、文章をコピーしてここに貼り付けてください`
@@ -310,7 +311,7 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Đặt vào khối mã' ⇒ 'コードブロックに入れる'
 'Đoạn vừa dán giống Markdown hoặc LaTeX.' ⇒ '貼り付けた文は Markdown か LaTeX のようです。'
 'Đổi sang cú pháp của tool' ⇒ 'このツールの書き方に変換'
-`Nên xem lại ${xl.length} chỗ trước khi gửi` ⇒ `送る前に確認したい箇所：${xl.length}`
+`Nên xem lại ${checks.length} chỗ trước khi gửi` ⇒ `送る前に確認したい箇所：${checks.length}`
 'Công thức này viết kiểu LaTeX nên in ra sai' ⇒ 'この数式は LaTeX の書き方なので、正しく表示されません'
 'Tiêu đề mục viết bằng dấu =, không phải dấu #' ⇒ '見出しは # ではなく = で書きます'
 'Đổi thành =' ⇒ '= に変更'
@@ -319,13 +320,13 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `Đổi thành \\${c}` ⇒ `\\${c} に変更`
 'Đổi thành \\]' ⇒ '\\] に変更'
 `Đổi thành \\#${m[1]}` ⇒ `\\#${m[1]} に変更`
-`Chưa có hình “${ten}”. Kéo file vào trang` ⇒ `図「${ten}」がありません。ファイルをページにドロップしてください`
-`Không có hình, bảng, công thức hay tài liệu nào tên “${ten}”` ⇒ `「${ten}」という図、表、数式、文献はありません`
-`Đổi thành @${gan}` ⇒ `@${gan} に変更`
-`Đổi thành \\@${ten}` ⇒ `\\@${ten} に変更`
+`Chưa có hình “${name}”. Kéo file vào trang` ⇒ `図「${name}」がありません。ファイルをページにドロップしてください`
+`Không có hình, bảng, công thức hay tài liệu nào tên “${name}”` ⇒ `「${name}」という図、表、数式、文献はありません`
+`Đổi thành @${near}` ⇒ `@${near} に変更`
+`Đổi thành \\@${name}` ⇒ `\\@${name} に変更`
 'Chưa có tiêu đề' ⇒ 'タイトルがありません'
 'Chưa có tên người viết' ⇒ '作成者名がありません'
-`Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”` ⇒ `本文で「${x.ten || x.khoa}」に触れていません`
+`Chưa chỗ nào trong bài nhắc tới “${label.name || label.key}”` ⇒ `本文で「${label.name || label.key}」に触れていません`
 `Còn chỗ để ${m[0]}` ⇒ `${m[0]} が残っています`
 'Hình chưa có chú thích' ⇒ '図の説明がありません'
 `Ký tự ${m[1]} không dùng được ở đây` ⇒ `文字 ${m[1]} はここでは使えません`
@@ -345,18 +346,18 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Bài báo' ⇒ '論文'
 'Xem thử' ⇒ '使い方を見る'
 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'この数式は段の幅より長く、はみ出しています。改行したい位置に \\ を入れてください'
-`Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${so(i)}) が段の幅を超えています。改行したい位置に \\ を入れてください`
-`Tên “${ten}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${ten}」が複数の箇所で使われています。重複しない名前に変更してください`
+`Công thức (${number(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `数式 (${number(i)}) が段の幅を超えています。改行したい位置に \\ を入れてください`
+`Tên “${name}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `参照名「${name}」が複数の箇所で使われています。重複しない名前に変更してください`
 'Đổi thành \\`' ⇒ '\\` に変更'
-`Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `追加した写真は ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB あり、レポートと PDF も重くなります。`
+`Ảnh vừa thêm nặng ${(heavy.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `追加した写真は ${(heavy.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB あり、レポートと PDF も重くなります。`
 'Thu nhỏ ảnh' ⇒ '写真を縮小'
-`Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `${(bot / 1e6).toFixed(1)} MB 減りました。パソコンにある元の写真はそのままです`
+`Đã giảm ${(reduced / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `${(reduced / 1e6).toFixed(1)} MB 減りました。パソコンにある元の写真はそのままです`
 'in danh sách tham khảo ở đây' ⇒ 'ここに参考文献を印刷する'
 'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' ⇒ 'この表は列が多すぎて文字が重なっています。表の中にカーソルを置き、「表」を押して横向きのページを選ぶか、列を減らしてください'
-`${mac.coChu} pt, mặc định` ⇒ `${mac.coChu} pt (標準)`
-`${mac.gian}, mặc định` ⇒ `${mac.gian} (標準)`
-`Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần` ⇒ `見出し「${ten}」に番号が入力されているため、番号が二重に印刷されます`
-`Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `表 ${ds[0].bang} の ${h} 行目は 1 行目よりセルが多くなっています。| をセル内の文字として使う場合は \\| と入力してください`
+`${defaults.fontPoints} pt, mặc định` ⇒ `${defaults.fontPoints} pt (標準)`
+`${defaults.lineSpacing}, mặc định` ⇒ `${defaults.lineSpacing} (標準)`
+`Tiêu đề “${name}” có gõ sẵn số, nên số in ra hai lần` ⇒ `見出し「${name}」に番号が入力されているため、番号が二重に印刷されます`
+`Bảng ${cells[0].table}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `表 ${cells[0].table} の ${h} 行目は 1 行目よりセルが多くなっています。| をセル内の文字として使う場合は \\| と入力してください`
 'hình nhỏ trong dòng hoặc trong ô bảng' ⇒ '行の中や表のセルに入れる小さな図'
 [html]
 Ngôn ngữ giao diện ⇒ 表示言語
@@ -453,7 +454,7 @@ Lưu thành… ⇒ 別名で保存…
 Xuất PDF ⇒ PDF 書き出し
 Thông tin ⇒ 情報
 Hình ⇒ 図
-<span id="nh-hinh">Hình ⇒ 図
+<span id="lb-figure">Hình ⇒ 図
 Tham chiếu ⇒ 参照
 Khung ý ⇒ 強調枠
 Tham khảo ⇒ 文献
@@ -528,7 +529,7 @@ PDF gửi ra ngoài ⇒ 社外向け PDF
 Bỏ link tới tài liệu nội bộ. Tên và số tài liệu nội bộ vẫn còn, hãy tự xem lại ⇒ 社内資料へのリンクを外します。資料名と番号は残るので、内容を確認してください
 Thư mục Typst (.zip) ⇒ Typst フォルダー (.zip)
 Để dựng lại bằng Typst thường, không cần tool này ⇒ このツールなしで、通常の Typst から PDF を作るためのファイル一式
-<span id="nh-link">Link ⇒ リンク
+<span id="lb-link">Link ⇒ リンク
 <label data-k="url">Link ⇒ リンク（URL）
 Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì sửa bảng đó ⇒ 表を挿入（Excel から貼り付け可）。カーソルが表の中にあるときは、その表を編集
 Tiêu đề hai dòng ⇒ 見出しを 2 行にする

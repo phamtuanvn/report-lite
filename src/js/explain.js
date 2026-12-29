@@ -1,79 +1,79 @@
-// Chỉ ra chỗ sai ngay trong chữ người viết: công thức LaTeX, tiêu đề kiểu Markdown, hình và tên chưa có, ô bảng hỏng. Không đụng tới giao diện hay engine
-import { quet, laBang, boDau } from './scan.js';
-import { latexSangTypst } from './latex.js';
+// Point out mistakes in the author's own text: LaTeX equations, Markdown headings, missing figures and names, broken table cells. Touches neither the interface nor the engine
+import { scanSource, isTable, stripMarks } from './scan.js';
+import { latexToTypst } from './latex.js';
 
 const LATEX = /\\(?!u\{)[A-Za-z]{2,}|[_^]\{/;
-// Công thức viết kiểu LaTeX: Typst đọc \beta là "b" rồi "eta", in ra sai mà không báo gì
-export function toanLatex(s) {
-  const ra = [], them = (tu, den) => { const t = s.slice(tu, den); if (!t.endsWith('$') || t.length < 3 || !LATEX.test(t.replace(/"[^"]*"/g, ''))) return; const rieng = /^\$\s[\s\S]*\s\$$/.test(t), k = latexSangTypst(t.slice(1, -1).trim()).typst.replace(/\s*\n\s*/g, ' ');
-    ra.push({ tu, den, loi: 'Công thức này viết kiểu LaTeX nên in ra sai', goc: 'LaTeX inside $...$: use Typst math syntax', muc: 'warning', sua: { ten: 'Đổi sang cú pháp của tool', thay: rieng ? `$ ${k} $` : `$${k}$` }, noi: '' }); };
-  for (const { kieu, tu, den } of quet(s)) if (kieu === 'toan') them(tu, den); else if (kieu === 'raw' && laBang(s, tu)) for (const m of s.slice(tu, den).matchAll(/(?<!\\)\$[^$\n|]*\$/g)) them(tu + m.index, tu + m.index + m[0].length);
-  return ra;
+// Equations written the LaTeX way: Typst reads \beta as "b" then "eta" and prints it wrong without a word
+export function latexMath(s) {
+  const out = [], add = (from, to) => { const t = s.slice(from, to); if (!t.endsWith('$') || t.length < 3 || !LATEX.test(t.replace(/"[^"]*"/g, ''))) return; const display = /^\$\s[\s\S]*\s\$$/.test(t), k = latexToTypst(t.slice(1, -1).trim()).typst.replace(/\s*\n\s*/g, ' ');
+    out.push({ from, to, message: 'Công thức này viết kiểu LaTeX nên in ra sai', original: 'LaTeX inside $...$: use Typst math syntax', severity: 'warning', fix: { label: 'Đổi sang cú pháp của tool', insert: display ? `$ ${k} $` : `$${k}$` }, where: '' }); };
+  for (const { kind, from, to } of scanSource(s)) if (kind === 'math') add(from, to); else if (kind === 'raw' && isTable(s, from)) for (const m of s.slice(from, to).matchAll(/(?<!\\)\$[^$\n|]*\$/g)) add(from + m.index, from + m.index + m[0].length);
+  return out;
 }
 
-// Lỗi đã dịch (dichLoi ở model.js) → câu nói đúng thứ người viết vừa gõ, khi nhìn vào bài thì biết rõ hơn Typst
-export function lamRo(ds, s) {
-  const tex = toanLatex(s), trongTex = x => x.tu != null && tex.find(t => x.tu >= t.tu && x.tu <= t.den); for (const x of ds) { const t = trongTex(x); if (t) t.muc = 'error'; }
-  const ra = ds.filter(x => !trongTex(x)).map(x => {
-    if (x.tu == null) return x; const dau = s.lastIndexOf('\n', x.tu - 1) + 1, dong = s.slice(dau, (s.indexOf('\n', x.tu) + 1 || s.length + 1) - 1), c = s[x.tu]; let m;
-    if ((m = /^\s*(#{1,6})[ \t]+\S/.exec(dong))) { const tu = dau + dong.indexOf('#'); return { ...x, tu, den: tu + m[1].length, loi: 'Tiêu đề mục viết bằng dấu =, không phải dấu #', sua: { ten: 'Đổi thành =', thay: '='.repeat(m[1].length) } }; }
-    if (/^\s*#(?:include|define|if|ifdef|ifndef|endif|pragma)\b/.test(dong) && !/\[|\{/.test(dong)) return { ...x, loi: 'Dòng này giống mã nguồn. Đặt cả đoạn mã giữa hai dòng ```', sua: null };
-    if (/unclosed delimiter/.test(x.goc) && /[[({*_]/.test(c || '')) return { ...x, den: x.tu + 1, loi: `Dấu ${c} này chưa có dấu đóng`, sua: /[[*_]/.test(c) ? { ten: `Đổi thành \\${c}`, thay: '\\' + c } : null };
-    if (/unclosed raw text/.test(x.goc) && c === '`' && !s.startsWith('```', x.tu)) return { ...x, den: x.tu + 1, sua: { ten: 'Đổi thành \\`', thay: '\\`' } };
-    if (/unexpected closing/.test(x.goc) && c === ']') return { ...x, den: x.tu + 1, sua: { ten: 'Đổi thành \\]', thay: '\\]' } };
-    if ((m = /unknown variable: ([\p{L}_][\p{L}\d_-]*)/u.exec(x.goc)) && s[x.tu - 1] === '#' && s.startsWith(m[1], x.tu)) return { ...x, tu: x.tu - 1, den: x.tu + m[1].length, sua: { ten: `Đổi thành \\#${m[1]}`, thay: `\\#${m[1]}` } };
+// Translated errors (translateError in model.js) → a sentence about what the author just typed, when the text tells more than Typst does
+export function clarifyErrors(errors, s) {
+  const tex = latexMath(s), inTex = x => x.from != null && tex.find(t => x.from >= t.from && x.from <= t.to); for (const x of errors) { const t = inTex(x); if (t) t.severity = 'error'; }
+  const out = errors.filter(x => !inTex(x)).map(x => {
+    if (x.from == null) return x; const lineStart = s.lastIndexOf('\n', x.from - 1) + 1, line = s.slice(lineStart, (s.indexOf('\n', x.from) + 1 || s.length + 1) - 1), c = s[x.from]; let m;
+    if ((m = /^\s*(#{1,6})[ \t]+\S/.exec(line))) { const from = lineStart + line.indexOf('#'); return { ...x, from, to: from + m[1].length, message: 'Tiêu đề mục viết bằng dấu =, không phải dấu #', fix: { label: 'Đổi thành =', insert: '='.repeat(m[1].length) } }; }
+    if (/^\s*#(?:include|define|if|ifdef|ifndef|endif|pragma)\b/.test(line) && !/\[|\{/.test(line)) return { ...x, message: 'Dòng này giống mã nguồn. Đặt cả đoạn mã giữa hai dòng ```', fix: null };
+    if (/unclosed delimiter/.test(x.original) && /[[({*_]/.test(c || '')) return { ...x, to: x.from + 1, message: `Dấu ${c} này chưa có dấu đóng`, fix: /[[*_]/.test(c) ? { label: `Đổi thành \\${c}`, insert: '\\' + c } : null };
+    if (/unclosed raw text/.test(x.original) && c === '`' && !s.startsWith('```', x.from)) return { ...x, to: x.from + 1, fix: { label: 'Đổi thành \\`', insert: '\\`' } };
+    if (/unexpected closing/.test(x.original) && c === ']') return { ...x, to: x.from + 1, fix: { label: 'Đổi thành \\]', insert: '\\]' } };
+    if ((m = /unknown variable: ([\p{L}_][\p{L}\d_-]*)/u.exec(x.original)) && s[x.from - 1] === '#' && s.startsWith(m[1], x.from)) return { ...x, from: x.from - 1, to: x.from + m[1].length, fix: { label: `Đổi thành \\#${m[1]}`, insert: `\\#${m[1]}` } };
     return x;
   });
-  const lap = new Set(); return [...ra, ...tex].filter(x => { const k = x.tu == null ? x.loi : x.tu + x.loi; return !lap.has(k) && lap.add(k); });
+  const seen = new Set(); return [...out, ...tex].filter(x => { const k = x.from == null ? x.message : x.from + x.message; return !seen.has(k) && seen.add(k); });
 }
 
-const giai = x => { try { return decodeURIComponent(x); } catch { return x; } }, phang = x => x.toLowerCase().replace(/[^\p{L}\d]/gu, '');
-// Trang xem trước vẽ khung đỏ thay cho hình và tên chưa có (rl-hinh:, rl-nhac: ở template.typ) để phần còn lại vẫn hiện. khoa: các tên đang có
-export function thieuTrongBai(dich, s, khoa) {
-  const ra = []; for (const h of new Set(dich)) {
-    const m = /^rl-(hinh|nhac):([\s\S]+)$/.exec(h || ''); if (!m) continue; const ten = giai(m[2]), hinh = m[1] === 'hinh', tim = hinh ? [`"${ten}"`, `“${ten}”`] : ['@' + ten, '＠' + ten], bo = quet(s).filter(d => d.kieu === 'ghichu');
-    const loi = hinh ? `Chưa có hình “${ten}”. Kéo file vào trang` : khoa.includes(ten) ? `Tên “${ten}” đang dùng cho nhiều chỗ, đổi một chỗ` : `Không có hình, bảng, công thức hay tài liệu nào tên “${ten}”`, trung = !hinh && khoa.includes(ten), gan = !hinh && !trung && khoa.find(k => phang(k) === phang(ten)), goc = hinh ? `figure file not found: ${ten}` : `label <${ten}> does not exist`; let co = false;
-    for (const t of tim) for (let i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) { if (bo.some(d => i >= d.tu && i < d.den) || !hinh && /^[\p{L}\d_-]/u.test(s.slice(i + t.length))) continue; co = true; ra.push({ tu: i, den: i + t.length, loi, goc, muc: 'error', sua: hinh || trung ? null : gan ? { ten: `Đổi thành @${gan}`, thay: '@' + gan } : { ten: `Đổi thành \\@${ten}`, thay: '\\@' + ten }, noi: '' }); }
-    if (!co) ra.push({ tu: null, den: null, loi, goc, muc: 'error', sua: null, noi: '' });
+const decode = x => { try { return decodeURIComponent(x); } catch { return x; } }, flatten = x => x.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+// The preview draws a red box in place of missing figures and names (rl-figure:, rl-missing: in template.typ) so the rest still shows. keys: the names that exist
+export function missingInText(targets, s, keys) {
+  const out = []; for (const target of new Set(targets)) {
+    const m = /^rl-(figure|missing):([\s\S]+)$/.exec(target || ''); if (!m) continue; const name = decode(m[2]), isFigure = m[1] === 'figure', needles = isFigure ? [`"${name}"`, `“${name}”`] : ['@' + name, '＠' + name], comments = scanSource(s).filter(d => d.kind === 'comment');
+    const message = isFigure ? `Chưa có hình “${name}”. Kéo file vào trang` : keys.includes(name) ? `Tên “${name}” đang dùng cho nhiều chỗ, đổi một chỗ` : `Không có hình, bảng, công thức hay tài liệu nào tên “${name}”`, duplicate = !isFigure && keys.includes(name), near = !isFigure && !duplicate && keys.find(k => flatten(k) === flatten(name)), original = isFigure ? `figure file not found: ${name}` : `label <${name}> does not exist`; let found = false;
+    for (const t of needles) for (let i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) { if (comments.some(d => i >= d.from && i < d.to) || !isFigure && /^[\p{L}\d_-]/u.test(s.slice(i + t.length))) continue; found = true; out.push({ from: i, to: i + t.length, message, original, severity: 'error', fix: isFigure || duplicate ? null : near ? { name: `Đổi thành @${near}`, insert: '@' + near } : { name: `Đổi thành \\@${name}`, insert: '\\@' + name }, where: '' }); }
+    if (!found) out.push({ from: null, to: null, message, original, severity: 'error', fix: null, where: '' });
   }
-  return ra.sort((a, b) => (a.tu ?? 1e9) - (b.tu ?? 1e9));
+  return out.sort((a, b) => (a.from ?? 1e9) - (b.from ?? 1e9));
 }
 
-// Các ô của mọi bảng: { tu, den, chu, bang, hang, cot }, đếm từ 1
-export function oCuaBang(s) {
-  const ra = []; let bang = 0;
-  for (const { kieu, tu, den } of quet(s)) {
-    if (kieu !== 'raw' || !laBang(s, tu)) continue; bang++; const t = s.slice(tu, den), rao = /^`+[^\n`]*\n?/.exec(t)[0].length; let p = tu + rao, hang = 0;
-    for (const d of t.slice(rao).replace(/`+$/, '').split('\n')) { if (d.trim()) { hang++; let q = p, cot = 0; const md = /^\|.*\|\s*$/.test(d); for (const x of d.split(/((?<!\\)[|\t])/)) { if (/^[|\t]$/.test(x)) { q += 1; continue; } if (!(md && !x.trim() && !cot)) cot++; const c = x.trim(); if (c) { const a = q + x.indexOf(c); ra.push({ tu: a, den: a + c.length, chu: c, bang, hang, cot }); } q += x.length; } } p += d.length + 1; }
+// The cells of every table: { from, to, text, table, row, column }, counted from 1
+export function tableCells(s) {
+  const out = []; let table = 0;
+  for (const { kind, from, to } of scanSource(s)) {
+    if (kind !== 'raw' || !isTable(s, from)) continue; table++; const t = s.slice(from, to), fence = /^`+[^\n`]*\n?/.exec(t)[0].length; let p = from + fence, row = 0;
+    for (const d of t.slice(fence).replace(/`+$/, '').split('\n')) { if (d.trim()) { row++; let q = p, column = 0; const md = /^\|.*\|\s*$/.test(d); for (const x of d.split(/((?<!\\)[|\t])/)) { if (/^[|\t]$/.test(x)) { q += 1; continue; } if (!(md && !x.trim() && !column)) column++; const c = x.trim(); if (c) { const a = q + x.indexOf(c); out.push({ from: a, to: a + c.length, text: c, table, row, column }); } q += x.length; } } p += d.length + 1; }
   }
-  return ra;
+  return out;
 }
-// Mỗi ô một dòng trong một bài thử nhỏ: dòng nào hỏng thì ô đó hỏng. Dòng 0 là phần mở đầu
-export const baiThuO = ds => `#import "/links.typ": boxed; #show ref: it => []; #set text(font: "Tinos"); #show math.equation: set text(font: "TeX Gyre Termes Math"); #let o = eval.with(mode: "markup", scope: (boxed: boxed, img: (..x) => []))\n` + ds.map(o => `#o(${JSON.stringify(o.chu.replace(/[ \t]*<br\s*\/?>[ \t]*/gi, ' \\ '))})`).join('\n');
-export const oHong = (loi, ds) => { const m = /^(\d+):/.exec(loi?.vung || ''); return m ? ds[+m[1] - 1] ?? null : null; };
+// One cell per line in a small trial report: a line that fails means that cell fails. Line 0 is the preamble
+export const cellTrial = cells => `#import "/links.typ": boxed; #show ref: it => []; #set text(font: "Tinos"); #show math.equation: set text(font: "TeX Gyre Termes Math"); #let o = eval.with(mode: "markup", scope: (boxed: boxed, img: (..x) => []))\n` + cells.map(o => `#o(${JSON.stringify(o.text.replace(/[ \t]*<br\s*\/?>[ \t]*/gi, ' \\ '))})`).join('\n');
+export const brokenCell = (error, cells) => { const m = /^(\d+):/.exec(error?.range || ''); return m ? cells[+m[1] - 1] ?? null : null; };
 
-// Trước khi gửi đi: những thứ dễ quên. Chỉ nhắc, không chặn. Trả [{ chu, tu }]
-export function soatBai(D, nhan, macDinh = []) { // macDinh: chữ tool tự điền vào chú thích
-  const s = D.text, doan = quet(s), chu = doan.filter(d => d.kieu === 'chu' || d.kieu === 'raw' && laBang(s, d.tu)), ra = [];
-  if (!D.meta.title.trim()) ra.push({ chu: 'Chưa có tiêu đề', tu: null }); if (!D.meta.author.trim() && D.meta.kieu !== 'isscc') ra.push({ chu: 'Chưa có tên người viết', tu: null });
-  for (const x of nhan) if (['hình', 'bảng'].includes(x.loai) && !s.includes('@' + x.khoa) && !s.includes('＠' + x.khoa)) ra.push({ chu: `Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”`, tu: x.vi });
-  for (const d of chu) for (const m of s.slice(d.tu, d.den).matchAll(/(?<![\p{L}\d])(?:TBD|TODO|FIXME|XXX)(?![\p{L}\d])/gu)) ra.push({ chu: `Còn chỗ để ${m[0]}`, tu: d.tu + m.index });
-  for (const m of s.matchAll(/#(?:fig|zu)\("[^"\n]*",\s*\[([^\]\n]*)\]/g)) if ((!m[1].trim() || macDinh.includes(m[1].trim())) && doan.find(d => m.index >= d.tu && m.index < d.den)?.kieu === 'chu') ra.push({ chu: 'Hình chưa có chú thích', tu: m.index });
-  for (const d of doan) if (d.kieu === 'chu') for (const m of s.slice(d.tu, d.den).matchAll(/^=+[ \t　]*(\S.*)/gm)) { const ten = m[1].slice(0, 40), tu = d.tu + m.index;
-    if ((!tu || s[tu - 1] === '\n') && /^(?:(?:chuong|chapter|phu luc|appendix)\s+(?:\d+|[A-Z])(?![\p{L}\d])|第 ?\d+ ?章|\d+(?:\.\d+)+\.?\s|\d+\.\s)/iu.test(boDau(ten))) ra.push({ chu: `Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần`, tu }); }
-  { const O = Map.groupBy(oCuaBang(s), o => o.bang); for (const [, ds] of O) { const rong = h => Math.max(0, ...ds.filter(o => o.hang === h).map(o => o.cot)), n = rong(1); for (const h of new Set(ds.map(o => o.hang))) if (h > 1 && rong(h) > n) { ra.push({ chu: `Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|`, tu: ds.find(o => o.hang === h).tu }); break; } } }
-  return ra.sort((a, b) => (a.tu ?? -1) - (b.tu ?? -1));
+// Before sending: things that are easy to forget. Only reminders, nothing is blocked. Returns [{ text, from }]
+export function checkReport(D, labels, defaults = []) { // defaults: captions the app filled in by itself
+  const s = D.text, segments = scanSource(s), textSegments = segments.filter(d => d.kind === 'text' || d.kind === 'raw' && isTable(s, d.from)), out = [];
+  if (!D.meta.title.trim()) out.push({ text: 'Chưa có tiêu đề', from: null }); if (!D.meta.author.trim() && D.meta.layout !== 'isscc') out.push({ text: 'Chưa có tên người viết', from: null });
+  for (const label of labels) if (['hình', 'bảng'].includes(label.kind) && !s.includes('@' + label.key) && !s.includes('＠' + label.key)) out.push({ text: `Chưa chỗ nào trong bài nhắc tới “${label.name || label.key}”`, from: label.pos });
+  for (const d of textSegments) for (const m of s.slice(d.from, d.to).matchAll(/(?<![\p{L}\d])(?:TBD|TODO|FIXME|XXX)(?![\p{L}\d])/gu)) out.push({ text: `Còn chỗ để ${m[0]}`, from: d.from + m.index });
+  for (const m of s.matchAll(/#(?:fig|zu)\("[^"\n]*",\s*\[([^\]\n]*)\]/g)) if ((!m[1].trim() || defaults.includes(m[1].trim())) && segments.find(d => m.index >= d.from && m.index < d.to)?.kind === 'text') out.push({ text: 'Hình chưa có chú thích', from: m.index });
+  for (const d of segments) if (d.kind === 'text') for (const m of s.slice(d.from, d.to).matchAll(/^=+[ \t　]*(\S.*)/gm)) { const name = m[1].slice(0, 40), from = d.from + m.index;
+    if ((!from || s[from - 1] === '\n') && /^(?:(?:chuong|chapter|phu luc|appendix)\s+(?:\d+|[A-Z])(?![\p{L}\d])|第 ?\d+ ?章|\d+(?:\.\d+)+\.?\s|\d+\.\s)/iu.test(stripMarks(name))) out.push({ text: `Tiêu đề “${name}” có gõ sẵn số, nên số in ra hai lần`, from }); }
+  { const tables = Map.groupBy(tableCells(s), o => o.table); for (const [, cells] of tables) { const width = h => Math.max(0, ...cells.filter(o => o.row === h).map(o => o.column)), n = width(1); for (const h of new Set(cells.map(o => o.row))) if (h > 1 && width(h) > n) { out.push({ text: `Bảng ${cells[0].table}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|`, from: cells.find(o => o.row === h).from }); break; } } }
+  return out.sort((a, b) => (a.from ?? -1) - (b.from ?? -1));
 }
-// Số từ (chữ Hán, chữ Nhật thì đếm từng chữ) trong phần chữ của bài, không tính công thức, mã, ghi chú
-export function demTu(s) {
-  const t = quet(s).filter(d => d.kieu === 'chu').map(d => s.slice(d.tu, d.den)).join(' ').replace(/#[\p{L}_][\p{L}\d_-]*|<[\p{L}\d_][^<>\s]*>|@[\p{L}\d_\-.:]+/gu, ' '), nhat = t.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length || 0;
-  return nhat + (t.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/gu, ' ').match(/[\p{L}\d][\p{L}\p{M}\d.,'’%-]*/gu)?.length || 0);
+// Number of words (Han and Japanese characters count one each) in the text, without equations, code and comments
+export function countWords(s) {
+  const t = scanSource(s).filter(d => d.kind === 'text').map(d => s.slice(d.from, d.to)).join(' ').replace(/#[\p{L}_][\p{L}\d_-]*|<[\p{L}\d_][^<>\s]*>|@[\p{L}\d_\-.:]+/gu, ' '), japanese = t.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length || 0;
+  return japanese + (t.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/gu, ' ').match(/[\p{L}\d][\p{L}\p{M}\d.,'’%-]*/gu)?.length || 0);
 }
 
-// Đoạn vừa dán là gì: 'ma' (mã nguồn), 'md' (Markdown hoặc LaTeX), '' (chữ thường, hoặc đã đúng cú pháp của tool)
-export function loaiDan(s) {
-  const dong = s.split('\n').filter(x => x.trim()); if (/^=+ \S|#(?:figs?|tbl|note|status|zu|hyo)[([]/m.test(s)) return '';
-  const ma = dong.filter(x => /^\s*(?:import\s+[\w{*"'.]|from\s+[\w.]+\s+import|def\s+\w+\(|class\s+\w+|#include\b|#define\b|(?:static |const |unsigned )*(?:void|int|char|float|double|bool|uint\d+_t)\s+[\w*]+|return\b|module\s+\w+|always\b|assign\s|end(?:module)?$|\}|\{)|[;{]\s*$/.test(x)).length;
-  if (ma >= 2 && ma * 4 >= dong.length && !/^```/m.test(s) && !/\\(?:section|begin)\b/.test(s)) return 'ma';
+// What was just pasted: 'code' (source code), 'md' (Markdown or LaTeX), '' (plain text, or already in the app's syntax)
+export function pasteKind(s) {
+  const lines = s.split('\n').filter(x => x.trim()); if (/^=+ \S|#(?:figs?|tbl|note|status|zu|hyo)[([]/m.test(s)) return '';
+  const codeLines = lines.filter(x => /^\s*(?:import\s+[\w{*"'.]|from\s+[\w.]+\s+import|def\s+\w+\(|class\s+\w+|#include\b|#define\b|(?:static |const |unsigned )*(?:void|int|char|float|double|bool|uint\d+_t)\s+[\w*]+|return\b|module\s+\w+|always\b|assign\s|end(?:module)?$|\}|\{)|[;{]\s*$/.test(x)).length;
+  if (codeLines >= 2 && codeLines * 4 >= lines.length && !/^```/m.test(s) && !/\\(?:section|begin)\b/.test(s)) return 'code';
   return /^#{1,6} +\S/m.test(s) || /(?<![\\*\w])\*\*[^\s*][^*\n]*\*\*/.test(s) || /^\|.+\|[ \t]*\n\|[ \t:|-]+\|/m.test(s) || /^```/m.test(s) || /(?<!\\)\\[([](?=[^\n]*\\|\s*\n)/.test(s) || /\$\$/.test(s) || /\\(?:(?:sub)*section|begin|textbf|textit|emph|cite[pt]?|frac|eqref)\*?\{/.test(s) || /(?<![#"\]])\[[^\]\n]+\]\(https?:/.test(s) || /\$[^$\n]*(?:\\[A-Za-z]{2,}|[_^]\{)[^$\n]*\$/.test(s) ? 'md' : '';
 }

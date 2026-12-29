@@ -1,5 +1,5 @@
-// Bản tiếng Anh: mỗi dòng "gốc ⇒ dịch". [js] là đoạn mã nguyên văn (kèm dấu nháy) trong src/js, [html] là chữ trong src/index.html (thêm thẻ đứng trước khi cần dịch riêng một chỗ).
-// build.mjs báo lỗi nếu còn chữ Việt chưa dịch hoặc có dòng không dùng tới.
+// English: each line is "original ⇒ translation". [js] holds pieces of code exactly as written in src/js (with their quotes), [html] holds the text of src/index.html (with the preceding tag when one place needs its own translation).
+// The original texts are Vietnamese. build.mjs fails when Vietnamese text is left untranslated or a line is not used.
 [js]
 'Đồng ý' ⇒ 'OK'
 'khởi động lại' ⇒ 'restarting'
@@ -11,7 +11,7 @@
 'Chỗ này đã đổi. Chờ dựng lại rồi sửa' ⇒ 'This text has changed. Wait for the next build, then fix it'
 'Hình bị hỏng, đang để khung trống' ⇒ 'The figure file is damaged, so an empty frame is shown'
 `dựng ${ ⇒ `built in ${
-`${loi.length} lỗi` ⇒ `${loi.length} error${loi.length === 1 ? '' : 's'}`
+`${errors.length} lỗi` ⇒ `${errors.length} error${errors.length === 1 ? '' : 's'}`
 `Dòng ${ ⇒ `Line ${
 'Danh sách tham khảo: ' ⇒ 'References: '
 'Cả bài: ' ⇒ 'Whole report: '
@@ -25,7 +25,7 @@ Can font: ⇒ Fonts needed:
 'Còn lỗi trong bài nên chưa xuất được PDF' ⇒ 'Fix the errors in the report before exporting the PDF'
 '_gui-ngoai' ⇒ '_external'
 `Đã lưu ${ ⇒ `Saved ${
-`Thư mục này đã có ${cu.join(', ')}. Ghi đè?` ⇒ `This folder already has ${cu.join(', ')}. Overwrite?`
+`Thư mục này đã có ${existing.join(', ')}. Ghi đè?` ⇒ `This folder already has ${existing.join(', ')}. Overwrite?`
 'Ghi đè' ⇒ 'Overwrite'
 'File hình không đọc được' ⇒ 'This image file cannot be read'
 `Đã cập nhật hình ${n}` ⇒ `Updated figure ${n}`
@@ -34,7 +34,7 @@ Can font: ⇒ Fonts needed:
 'Nội dung sửa' ⇒ 'Description'
 'Người sửa' ⇒ 'By'
 'Xoá' ⇒ 'Delete'
-`Chèn ${canhNhau.length} hình cạnh nhau` ⇒ `Insert ${canhNhau.length} figures side by side`
+`Chèn ${chosen.length} hình cạnh nhau` ⇒ `Insert ${chosen.length} figures side by side`
 'Đánh dấu từ 2 hình để chèn cạnh nhau' ⇒ 'Tick 2 or more figures to insert them side by side'
 'Đặt cạnh hình khác' ⇒ 'Side by side with others'
 'nhiều hình cạnh nhau' ⇒ 'figures side by side'
@@ -53,12 +53,12 @@ Can font: ⇒ Fonts needed:
 'Tài liệu nội bộ' ⇒ 'Internal document'
 'Điền tên tài liệu' ⇒ 'Enter the document title'
 `Tên gọi “${k}” đã dùng` ⇒ `The name “${k}” is already used`
-`Tên gọi “${nh}” đã dùng` ⇒ `The name “${nh}” is already used`
+`Tên gọi “${label}” đã dùng` ⇒ `The name “${label}” is already used`
 'Mẫu của tôi' ⇒ 'My template'
-`Đã có mẫu tên “${ten}”. Thay bằng bản mới?` ⇒ `There is already a template named “${ten}”. Replace it?`
+`Đã có mẫu tên “${name}”. Thay bằng bản mới?` ⇒ `There is already a template named “${name}”. Replace it?`
 'Thay mẫu' ⇒ 'Replace'
 'Không cất được mẫu trong trình duyệt này: ' ⇒ 'Could not keep the template in this browser: '
-`Đã thêm mẫu “${ten}” vào nút Mới` ⇒ `Template “${ten}” is now under New`
+`Đã thêm mẫu “${name}” vào nút Mới` ⇒ `Template “${name}” is now under New`
 'Điền tên mẫu' ⇒ 'Enter a template name'
 'Xuất mẫu ra file' ⇒ 'Export the template to a file'
 'Xoá mẫu' ⇒ 'Delete the template'
@@ -69,7 +69,7 @@ Can font: ⇒ Fonts needed:
 'Thêm' ⇒ 'Add'
 'Đang sửa một tài liệu nên chỉ để lại một mục' ⇒ 'You are editing one reference, so keep only one entry'
 'Không thấy mục BibTeX nào (dạng @article{…})' ⇒ 'No BibTeX entry found (it looks like @article{…})'
-`Đã thêm ${ds.length} tài liệu. Gõ @ để nhắc tới` ⇒ `References added: ${ds.length}. Type @ to cite them`
+`Đã thêm ${entries.length} tài liệu. Gõ @ để nhắc tới` ⇒ `References added: ${entries.length}. Type @ to cite them`
 'hình' ⇒ 'figure'
 'bảng' ⇒ 'table'
 ${tên file} ⇒ ${file name}
@@ -86,8 +86,8 @@ dan-${i}.png ⇒ pasted-${i}.png
 'Không khởi động được: ' ⇒ 'Could not start: '
 'Đã mở lại bản nháp chưa lưu' ⇒ 'Reopened the unsaved draft'
 'Có bản nháp không đọc được, vẫn giữ trong trình duyệt: ' ⇒ 'A draft could not be read. It is still kept in this browser: '
-`Còn ${con} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `Other unsaved drafts: ${con}. Open another Report Lite window to see them`
-`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${la.join(', ')}` ⇒ `Added to the report. LaTeX commands not converted: ${la.join(', ')}`
+`Còn ${others} bản nháp chưa lưu khác. Mở thêm một cửa sổ Report Lite để xem` ⇒ `Other unsaved drafts: ${others}. Open another Report Lite window to see them`
+`Đã đưa vào bài. Lệnh LaTeX chưa đổi được: ${unknown.join(', ')}` ⇒ `Added to the report. LaTeX commands not converted: ${unknown.join(', ')}`
 'song song' ⇒ ''
 'khoảng trắng' ⇒ 'space'
 'khoảng trắng nhỏ' ⇒ 'small space'
@@ -134,6 +134,7 @@ ${Tên mục} ⇒ ${Section title}
 'trước' ⇒ 'previous'
 'tất cả' ⇒ 'all'
 'thay' ⇒ 'replace'
+'replace' ⇒ 'replace'
 'thay hết' ⇒ 'replace all'
 'phân biệt hoa thường' ⇒ 'match case'
 'cả từ' ⇒ 'whole word'
@@ -148,7 +149,7 @@ ${Tên mục} ⇒ ${Section title}
 'BibTeX thiếu dấu } ở mục @' ⇒ 'BibTeX: missing } in entry @'
 'Có mục BibTeX không có khoá' ⇒ 'A BibTeX entry has no key'
 `Mục ${key} thiếu title` ⇒ `Entry ${key} has no title`
-`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${than.slice(p).trim().slice(0, 40)}”` ⇒ `Entry ${key || '@' + m[1]}: cannot read from “${than.slice(p).trim().slice(0, 40)}”`
+`Mục ${key || '@' + m[1]}: không đọc được từ chỗ “${body.slice(p).trim().slice(0, 40)}”` ⇒ `Entry ${key || '@' + m[1]}: cannot read from “${body.slice(p).trim().slice(0, 40)}”`
 'File report bị hỏng ở phần ' ⇒ 'The report file is damaged in this part: '
 `Không có hình, bảng, công thức hay tài liệu nào tên “${m[1]}”` ⇒ `No figure, table, equation or reference is named “${m[1]}”`
 `Tên “${m[1]}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${m[1]}” is used in more than one place. Rename one of them`
@@ -174,15 +175,15 @@ ${Tên mục} ⇒ ${Section title}
 'Có sẵn hình, bảng, công thức, tài liệu tham khảo để xem cách viết' ⇒ 'Has figures, tables, equations and references, to see how they are written'
 'Thay' ⇒ 'Replace'
 'Chọn file đã sửa để thế vào hình này' ⇒ 'Choose the edited file to put in place of this figure'
-`Hình thay phải cùng loại .${duoi(n)}` ⇒ `The new file must also be .${duoi(n)}`
+`Hình thay phải cùng loại .${extension(n)}` ⇒ `The new file must also be .${extension(n)}`
 'tóm tắt đầu bài' ⇒ 'abstract'
 'kết luận nổi bật, tự đổi màu' ⇒ 'colored verdict box'
 'từ khoá' ⇒ 'index terms'
 'Theo khuôn ISSCC 2027: Arial Narrow 12 pt, hình dồn về trang riêng. Phản biện ẩn danh nên không in người viết, bộ phận, số tài liệu, ngày, mức bảo mật.' ⇒ 'Follows ISSCC 2027: Arial Narrow 12 pt, figures on their own pages. Review is double-blind, so author, department, document no., date and confidentiality are not printed.'
 `Khoảng ${ ⇒ `About ${
-${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en')} characters`
-`Phạm vi: cả bài (${soDong(doan)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `Scope: whole report (${soDong(doan)} lines). Select some text to send only that part.`
-`Phạm vi: đoạn đang bôi đen (${soDong(doan)} dòng).` ⇒ `Scope: selected text (${soDong(doan)} lines).`
+${g.maxChars.toLocaleString('en')} ký tự` ⇒ ${g.maxChars.toLocaleString('en')} characters`
+`Phạm vi: cả bài (${lineCount(passage)} dòng). Bôi đen một đoạn để chỉ gửi đoạn đó.` ⇒ `Scope: whole report (${lineCount(passage)} lines). Select some text to send only that part.`
+`Phạm vi: đoạn đang bôi đen (${lineCount(passage)} dòng).` ⇒ `Scope: selected text (${lineCount(passage)} lines).`
 `Lời nhắc dài khoảng ${ ⇒ `The prompt is about ${
  ký tự. AI chat nào giới hạn độ dài thì gửi từng đoạn.` ⇒  characters. If your AI chat limits the length, send one part at a time.`
 'Ghi yêu cầu cho AI trước đã' ⇒ 'Write your request for the AI first'
@@ -194,7 +195,7 @@ ${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en
 'Đã chép lỗi. Dán vào cùng cuộc chat đó' ⇒ 'Errors copied. Paste them into the same chat'
 'Không dùng' ⇒ 'None'
 'Chưa có hình nào trong tab Hình' ⇒ 'No figures in the Figures tab yet'
-`PDF sẽ có dấu: ${co.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `The PDF will carry: ${co.join(', ')}. For the final version, clear it in the Info tab first.`
+`PDF sẽ có dấu: ${marks.join(', ')}. Bản chính thức thì xoá ở tab Thông tin trước khi xuất.` ⇒ `The PDF will carry: ${marks.join(', ')}. For the final version, clear it in the Info tab first.`
 'Chưa lưu' ⇒ 'Not saved'
 'Chọn mục có sẵn' ⇒ 'Choose from the list'
 'Không giữ được bản nháp trong trình duyệt này. Ctrl+S để lưu ra file' ⇒ 'The draft could not be kept in this browser. Press Ctrl+S to save it to a file'
@@ -209,12 +210,12 @@ ${g.soChuMax.toLocaleString('en')} ký tự` ⇒ ${g.soChuMax.toLocaleString('en
 'Chữ và số Latin dùng font đứng trước, chữ Nhật dùng font đứng sau.' ⇒ 'Latin letters and numbers use the first font, Japanese text uses the second.'
 Report Lite tự sinh lại thư mục này mỗi lần lưu ⇒ Report Lite regenerates this folder every time it saves
 . Chỉ để xem: sửa ở đây thì lần lưu sau sẽ mất, và không vào report. ⇒ . For viewing only: changes made here are lost on the next save and never reach the report.
-Chọn thư mục đang chứa ${tep.name} để tool ghi thêm ${ten} vào cạnh nó. ⇒ Choose the folder that contains ${tep.name}, so ${ten} can be written next to it.
-Thư mục vừa chọn không chứa ${tep.name}. Chọn lại? ⇒ That folder does not contain ${tep.name}. Choose again?
+Chọn thư mục đang chứa ${file.name} để tool ghi thêm ${folder} vào cạnh nó. ⇒ Choose the folder that contains ${file.name}, so ${folder} can be written next to it.
+Thư mục vừa chọn không chứa ${file.name}. Chọn lại? ⇒ That folder does not contain ${file.name}. Choose again?
 'Chọn thư mục' ⇒ 'Choose folder'
 Đã lưu report, không kèm chữ và hình ⇒ Report saved, without text and figures
 Đã lưu report, nhưng chưa ghi được chữ và hình:  ⇒ Report saved, but text and figures could not be written: 
-`Đã lưu, kèm ${ten}` ⇒ `Saved, with ${ten}`
+`Đã lưu, kèm ${folder}` ⇒ `Saved, with ${folder}`
 'Phase noise' ⇒ 'Phase noise'
 regexp: 'regex' ⇒ regexp: 'regex'
 'Ngày xem' ⇒ 'Accessed'
@@ -222,7 +223,7 @@ regexp: 'regex' ⇒ regexp: 'regex'
 'Dấu $ này chưa có dấu $ đóng. Muốn in ra dấu $ thì gõ \\$' ⇒ 'This $ has no closing $. To print a dollar sign, type \\$'
 'Đổi thành \\$' ⇒ 'Change to \\$'
 `Bảng ${i} có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột` ⇒ `Table ${i} has too many columns, so text overlaps. Put the cursor in the table, press Table and choose a landscape page, or remove columns`
-`Có ${w.boHinh} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `${w.boHinh} figures or equations could not be pasted. Drop the figure files in, and retype the equations`
+`Có ${w.skippedFigures} hình hoặc công thức không dán theo được. Hình thì kéo file vào, công thức thì gõ lại` ⇒ `${w.skippedFigures} figures or equations could not be pasted. Drop the figure files in, and retype the equations`
 'Thay bảng' ⇒ 'Update table'
 'Đây là file mẫu, không phải report' ⇒ 'This is a template, not a report'
 'Lịch sử sửa đổi' ⇒ 'Revision history'
@@ -231,8 +232,8 @@ regexp: 'regex' ⇒ regexp: 'regex'
 'mới' ⇒ 'new'
 'đã bỏ' ⇒ 'removed'
 'đã đổi' ⇒ 'changed'
-`So với ${tenCu}` ⇒ `Compared with ${tenCu}`
-`Còn ${ds.length} chỗ chưa duyệt` ⇒ `${ds.length} changes to review`
+`So với ${oldName}` ⇒ `Compared with ${oldName}`
+`Còn ${list.length} chỗ chưa duyệt` ⇒ `${list.length} changes to review`
 'Phần chữ giống hệt nhau' ⇒ 'The text is identical'
 'Đã duyệt hết phần chữ' ⇒ 'All text changes reviewed'
 'Khác ở ngoài phần chữ' ⇒ 'Differences outside the text'
@@ -261,20 +262,20 @@ regexp: 'regex' ⇒ regexp: 'regex'
 'Mở lại' ⇒ 'Reopen'
 'Đã xong' ⇒ 'Resolve'
 'Góp ý này đã có người trả lời. Vẫn xoá?' ⇒ 'This comment has replies. Delete it anyway?'
-`Còn ${con} góp ý chưa xong` ⇒ `Open comments: ${con}`
+`Còn ${left} góp ý chưa xong` ⇒ `Open comments: ${left}`
 'Đã xong hết góp ý' ⇒ 'All comments resolved'
 'Đã giữ bản gốc trong file. Giờ sửa và góp ý thẳng vào bài' ⇒ 'The original is kept in the file. You can now edit and comment'
-`Còn ${sua} chỗ sửa chưa duyệt và ${gy} góp ý chưa xong. ` ⇒ `Changes not reviewed: ${sua}. Open comments: ${gy}. `
+`Còn ${edits} chỗ sửa chưa duyệt và ${comments} góp ý chưa xong. ` ⇒ `Changes not reviewed: ${edits}. Open comments: ${comments}. `
 'Kết thúc review sẽ xoá bản gốc và mọi góp ý khỏi file. Chữ đang có trong bài được giữ nguyên.' ⇒ 'Ending the review removes the original text and all comments from the file. The current text stays as it is.'
 'Kết thúc' ⇒ 'End review'
 'Đã kết thúc review. Bấm Lưu để ghi vào file' ⇒ 'Review ended. Click Save to update the file'
-`bản gốc ngày ${ngay(D.review.started)}` ⇒ `the original of ${ngay(D.review.started)}`
-`Đã sửa ${ds.length} chỗ` ⇒ `Changes made: ${ds.length}`
+`bản gốc ngày ${dateOf(D.review.started)}` ⇒ `the original of ${dateOf(D.review.started)}`
+`Đã sửa ${list.length} chỗ` ⇒ `Changes made: ${list.length}`
 'Bài của bạn đã đổi sau khi gửi đi, nên các chỗ đó cũng nằm trong danh sách' ⇒ 'Your report changed after you sent it, so those places are listed too'
 'Trả lại' ⇒ 'Undo change'
 'Report đang mở có thay đổi chưa lưu.' ⇒ 'The open report has unsaved changes.'
 'Không lưu' ⇒ "Don't save"
-`Còn ${con} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `Changes not reviewed yet: ${con}. The full PDF prints the text as it is now.`
+`Còn ${pending} chỗ sửa chưa duyệt. PDF đầy đủ in theo chữ đang có trong bài.` ⇒ `Changes not reviewed yet: ${pending}. The full PDF prints the text as it is now.`
 So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì được mở ra để bạn duyệt từng chỗ, lưu thì vẫn ghi vào file của bạn. ⇒ Is “${f.name}” older or newer than the open report? A newer version opens for you to review each change, and saving still writes to your own file.
 'Bản mới hơn' ⇒ 'Newer'
 'Bản cũ hơn' ⇒ 'Older'
@@ -282,9 +283,9 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Thôi duyệt' ⇒ 'Stop reviewing changes'
 'Duyệt các chỗ sửa' ⇒ 'Accept or reject changes…'
 'Chưa có góp ý nào. Bôi đen một đoạn trong bài rồi bấm nút Góp ý ở thanh công cụ.' ⇒ 'No comments yet. Select some text, then click Comment in the toolbar.'
-`Đã xong (${roi.length})` ⇒ `Resolved (${roi.length})`
+`Đã xong (${done.length})` ⇒ `Resolved (${done.length})`
 'Đang nạp font…' ⇒ 'Loading fonts…'
-`Đã thêm font ${them.join(', ')}. Chọn ở ô font bên trên` ⇒ `Font added: ${them.join(', ')}. Choose it in the font boxes above`
+`Đã thêm font ${added.join(', ')}. Chọn ở ô font bên trên` ⇒ `Font added: ${added.join(', ')}. Choose it in the font boxes above`
 `Máy này chưa có font “${f}” nên trang đang dùng font mặc định. Thêm font trong tab Thông tin` ⇒ `The font “${f}” is not on this computer, so the page uses the default font. Add it in the Info tab`
 `${h} (máy này chưa có)` ⇒ `${h} (not on this computer)`
 'chữ đậm' ⇒ 'bold'
@@ -292,15 +293,15 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'dấu tiếng Việt' ⇒ 'Vietnamese letters'
 'Không có: ' ⇒ 'Missing: '
 'Xoá font' ⇒ 'Remove the font'
-`Font ${ten} đang dùng trong bài. Vẫn xoá?` ⇒ `The report uses the font ${ten}. Remove it anyway?`
+`Font ${name} đang dùng trong bài. Vẫn xoá?` ⇒ `The report uses the font ${name}. Remove it anyway?`
 'không đọc được. Font cần là file TTF, OTF hoặc TTC' ⇒ 'cannot be read. Use a TTF, OTF or TTC file'
 'là font biến thiên (variable), Typst chưa dùng được. Tải bản static của font này rồi thêm lại' ⇒ 'is a variable font, which Typst cannot use yet. Download the static version of the font and add that'
-`font ${san.family} đã có sẵn` ⇒ `the font ${san.family} is already built in`
+`font ${builtIn.family} đã có sẵn` ⇒ `the font ${builtIn.family} is already built in`
 'không có chữ cái Latin' ⇒ 'has no Latin letters'
 
-`${thieu.length} lỗi` ⇒ `${thieu.length} error${thieu.length === 1 ? '' : 's'}`
-`${demTu(chu).toLocaleString('en')} từ` ⇒ `${demTu(chu).toLocaleString('en')} words`
-`Bảng ${o.bang}, hàng ${o.hang}, cột ${o.cot}: ${x.loi}` ⇒ `Table ${o.bang}, row ${o.hang}, column ${o.cot}: ${x.loi}`
+`${missing.length} lỗi` ⇒ `${missing.length} error${missing.length === 1 ? '' : 's'}`
+`${countWords(text).toLocaleString('en')} từ` ⇒ `${countWords(text).toLocaleString('en')} words`
+`Bảng ${o.table}, hàng ${o.row}, cột ${o.column}: ${x.message}` ⇒ `Table ${o.table}, row ${o.row}, column ${o.column}: ${x.message}`
 `${f.name}: File hình không đọc được` ⇒ `${f.name}: this image file cannot be read`
 `${f.name}: mở bằng Excel, chọn các ô, chép rồi dán vào đây` ⇒ `${f.name}: open it in Excel, copy the cells and paste them here`
 `${f.name}: mở bằng Word, chọn chữ, chép rồi dán vào đây` ⇒ `${f.name}: open it in Word, copy the text and paste it here`
@@ -311,7 +312,7 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Đặt vào khối mã' ⇒ 'Put it in a code block'
 'Đoạn vừa dán giống Markdown hoặc LaTeX.' ⇒ 'The pasted text looks like Markdown or LaTeX.'
 'Đổi sang cú pháp của tool' ⇒ 'Convert it'
-`Nên xem lại ${xl.length} chỗ trước khi gửi` ⇒ `Worth checking before you send it: ${xl.length}`
+`Nên xem lại ${checks.length} chỗ trước khi gửi` ⇒ `Worth checking before you send it: ${checks.length}`
 'Công thức này viết kiểu LaTeX nên in ra sai' ⇒ 'This equation is written in LaTeX, so it prints wrong'
 'Tiêu đề mục viết bằng dấu =, không phải dấu #' ⇒ 'Headings start with =, not #'
 'Đổi thành =' ⇒ 'Change to ='
@@ -320,13 +321,13 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 `Đổi thành \\${c}` ⇒ `Change to \\${c}`
 'Đổi thành \\]' ⇒ 'Change to \\]'
 `Đổi thành \\#${m[1]}` ⇒ `Change to \\#${m[1]}`
-`Chưa có hình “${ten}”. Kéo file vào trang` ⇒ `Figure “${ten}” is missing. Drop the file onto the page`
-`Không có hình, bảng, công thức hay tài liệu nào tên “${ten}”` ⇒ `No figure, table, equation or reference is named “${ten}”`
-`Đổi thành @${gan}` ⇒ `Change to @${gan}`
-`Đổi thành \\@${ten}` ⇒ `Change to \\@${ten}`
+`Chưa có hình “${name}”. Kéo file vào trang` ⇒ `Figure “${name}” is missing. Drop the file onto the page`
+`Không có hình, bảng, công thức hay tài liệu nào tên “${name}”` ⇒ `No figure, table, equation or reference is named “${name}”`
+`Đổi thành @${near}` ⇒ `Change to @${near}`
+`Đổi thành \\@${name}` ⇒ `Change to \\@${name}`
 'Chưa có tiêu đề' ⇒ 'The report has no title'
 'Chưa có tên người viết' ⇒ 'The report has no author'
-`Chưa chỗ nào trong bài nhắc tới “${x.ten || x.khoa}”` ⇒ `The text never refers to “${x.ten || x.khoa}”`
+`Chưa chỗ nào trong bài nhắc tới “${label.name || label.key}”` ⇒ `The text never refers to “${label.name || label.key}”`
 `Còn chỗ để ${m[0]}` ⇒ `${m[0]} is still in the text`
 'Hình chưa có chú thích' ⇒ 'A figure has no caption'
 `Ký tự ${m[1]} không dùng được ở đây` ⇒ `The character ${m[1]} cannot be used here`
@@ -346,18 +347,18 @@ So với bài đang mở, “${f.name}” là bản nào? Bản mới hơn thì 
 'Bài báo' ⇒ 'Papers'
 'Xem thử' ⇒ 'See how it works'
 'Công thức này dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng' ⇒ 'This equation is wider than the column, so it runs outside. Add \\ where the line should break'
-`Công thức (${so(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${so(i)}) is wider than the column and runs off it. Add \\ where the line should break`
-`Tên “${ten}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${ten}” is used in more than one place. Rename one of them`
+`Công thức (${number(i)}) dài hơn bề ngang cột nên tràn ra ngoài. Thêm dấu \\ ở chỗ muốn xuống dòng` ⇒ `Equation (${number(i)}) is wider than the column and runs off it. Add \\ where the line should break`
+`Tên “${name}” đang dùng cho nhiều chỗ, đổi một chỗ` ⇒ `The name “${name}” is used in more than one place. Rename one of them`
 'Đổi thành \\`' ⇒ 'Change to \\`'
-`Ảnh vừa thêm nặng ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `The new photos take ${(nang.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, which makes the report and PDF large.`
+`Ảnh vừa thêm nặng ${(heavy.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, làm file report và PDF nặng theo.` ⇒ `The new photos take ${(heavy.reduce((s, n) => s + D.images[n].data.length * .75, 0) / 1e6).toFixed(1)} MB, which makes the report and PDF large.`
 'Thu nhỏ ảnh' ⇒ 'Shrink photos'
-`Đã giảm ${(bot / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `Saved ${(bot / 1e6).toFixed(1)} MB. The original photo files on this computer are unchanged`
+`Đã giảm ${(reduced / 1e6).toFixed(1)} MB. File ảnh gốc trên máy vẫn còn nguyên` ⇒ `Saved ${(reduced / 1e6).toFixed(1)} MB. The original photo files on this computer are unchanged`
 'in danh sách tham khảo ở đây' ⇒ 'print the reference list here'
 'Bảng này có quá nhiều cột nên chữ chờm sang nhau. Đặt con trỏ vào bảng, bấm nút Bảng rồi chọn trang ngang, hoặc bớt cột' ⇒ 'This table has too many columns, so the text overlaps. Put the cursor in the table, press Table and choose a landscape page, or remove columns'
-`${mac.coChu} pt, mặc định` ⇒ `${mac.coChu} pt, default`
-`${mac.gian}, mặc định` ⇒ `${mac.gian}, default`
-`Tiêu đề “${ten}” có gõ sẵn số, nên số in ra hai lần` ⇒ `The heading “${ten}” already has a typed number, so the number prints twice`
-`Bảng ${ds[0].bang}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `Table ${ds[0].bang}, row ${h} has more cells than the first row. If | is text inside a cell, type \\|`
+`${defaults.fontPoints} pt, mặc định` ⇒ `${defaults.fontPoints} pt, default`
+`${defaults.lineSpacing}, mặc định` ⇒ `${defaults.lineSpacing}, default`
+`Tiêu đề “${name}” có gõ sẵn số, nên số in ra hai lần` ⇒ `The heading “${name}” already has a typed number, so the number prints twice`
+`Bảng ${cells[0].table}, hàng ${h} có nhiều ô hơn hàng đầu. Dấu | là chữ trong ô thì gõ \\|` ⇒ `Table ${cells[0].table}, row ${h} has more cells than the first row. If | is text inside a cell, type \\|`
 'hình nhỏ trong dòng hoặc trong ô bảng' ⇒ 'small picture in a line or a table cell'
 [html]
 Ngôn ngữ giao diện ⇒ Interface language
@@ -454,7 +455,7 @@ Lưu thành… ⇒ Save as…
 Xuất PDF ⇒ Export PDF
 Thông tin ⇒ Info
 Hình ⇒ Figures
-<span id="nh-hinh">Hình ⇒ Figure
+<span id="lb-figure">Hình ⇒ Figure
 Tham chiếu ⇒ Reference
 Khung ý ⇒ Highlight
 Tham khảo ⇒ References
@@ -529,7 +530,7 @@ PDF gửi ra ngoài ⇒ PDF for external use
 Bỏ link tới tài liệu nội bộ. Tên và số tài liệu nội bộ vẫn còn, hãy tự xem lại ⇒ Removes links to internal documents. Their titles and numbers stay, so check them yourself
 Thư mục Typst (.zip) ⇒ Typst folder (.zip)
 Để dựng lại bằng Typst thường, không cần tool này ⇒ To rebuild with plain Typst, without this tool
-<span id="nh-link">Link ⇒ Link
+<span id="lb-link">Link ⇒ Link
 <label data-k="url">Link ⇒ Link
 Chèn bảng, dán được từ Excel. Con trỏ đang ở trong bảng thì sửa bảng đó ⇒ Insert a table, or paste one from Excel. With the cursor in a table, edit that table
 Tiêu đề hai dòng ⇒ Two-row header

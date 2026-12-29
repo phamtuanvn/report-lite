@@ -1,21 +1,21 @@
-// Cuộn hai bên theo nhau: khớp chữ in trên trang với chữ trong bài để có các mốc (vị trí trong bài ↔ chỗ trên trang), giữa hai mốc thì chia đều.
-const laChu = /[\p{L}\p{N}]/u;
-// Chỉ giữ chữ và số: dấu *, _, ngoặc kép cong, gạch nối cuối dòng… khác nhau giữa bài và trang
-const gon = s => { let ra = ''; const vt = []; for (let i = 0; i < s.length; i++) if (laChu.test(s[i])) { const c = s[i].toLowerCase(); ra += c.length === 1 ? c : s[i]; vt.push(i); } return [ra, vt]; };
+// Scroll both sides together: match the text on the pages with the text of the report to get anchors (position in the report ↔ place on the page), and interpolate between them.
+const isLetter = /[\p{L}\p{N}]/u;
+// Keep only letters and digits: the marks * and _, curly quotes, hyphens at line ends… differ between the report and the page
+const compact = s => { let out = ''; const positions = []; for (let i = 0; i < s.length; i++) if (isLetter.test(s[i])) { const c = s[i].toLowerCase(); out += c.length === 1 ? c : s[i]; positions.push(i); } return [out, positions]; };
 
-// chu: chữ trên trang theo thứ tự in, [{ s, ... }]. Trả các mốc { ...chu, p } tăng dần theo p, vị trí trong text
-export function khopMoc(text, chu) {
-  const [t, vt] = gon(text), ung = [];
-  for (const c of chu) {
-    const [k] = gon(c.s); if (k.length < (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(k) ? 4 : 7)) continue;
-    const i = t.indexOf(k); if (i >= 0 && t.indexOf(k, i + 1) < 0) ung.push({ ...c, p: vt[i] }); // có hai chỗ giống nhau thì không biết chỗ nào, bỏ
+// printed: the text on the pages in print order, [{ s, ... }]. Returns anchors { ...printed, p } with increasing p, the position in the report
+export function matchAnchors(text, printed) {
+  const [t, positions] = compact(text), candidates = [];
+  for (const c of printed) {
+    const [k] = compact(c.s); if (k.length < (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(k) ? 4 : 7)) continue;
+    const i = t.indexOf(k); if (i >= 0 && t.indexOf(k, i + 1) < 0) candidates.push({ ...c, p: positions[i] }); // with two identical places there is no way to know which one, so skip it
   }
-  // Dãy tăng dài nhất: bỏ mục lục, đầu trang, hình trôi, là những chữ in không theo thứ tự trong bài
-  const cuoi = [], truoc = []; ung.forEach((c, i) => { let a = 0, b = cuoi.length; while (a < b) { const m = (a + b) >> 1; if (ung[cuoi[m]].p < c.p) a = m + 1; else b = m; } truoc[i] = a ? cuoi[a - 1] : -1; cuoi[a] = i; });
-  const ra = []; for (let i = cuoi.at(-1) ?? -1; i >= 0; i = truoc[i]) ra.push(ung[i]); return ra.reverse();
+  // Longest increasing run: drops the contents, headers and floating figures, which print out of report order
+  const tails = [], previous = []; candidates.forEach((c, i) => { let a = 0, b = tails.length; while (a < b) { const m = (a + b) >> 1; if (candidates[tails[m]].p < c.p) a = m + 1; else b = m; } previous[i] = a ? tails[a - 1] : -1; tails[a] = i; });
+  const out = []; for (let i = tails.at(-1) ?? -1; i >= 0; i = previous[i]) out.push(candidates[i]); return out.reverse();
 }
-// moc: [[x, y]…] theo thứ tự trong bài. Tìm y ứng với x. Bài hai cột thì có đoạn chạy ngược lên, nên lấy đoạn đầu tiên chứa x
-export function noiSuy(moc, x) {
-  for (let i = 1; i < moc.length; i++) { const [a, c] = moc[i - 1], [b, d] = moc[i]; if (a <= x && x <= b) return b > a ? c + (d - c) * (x - a) / (b - a) : c; }
-  return moc.length ? moc.at(x < moc[0][0] ? 0 : -1)[1] : 0;
+// anchors: [[x, y]…] in report order. Find the y for x. A two-column report runs back up at some points, so take the first part that contains x
+export function interpolate(anchors, x) {
+  for (let i = 1; i < anchors.length; i++) { const [a, c] = anchors[i - 1], [b, d] = anchors[i]; if (a <= x && x <= b) return b > a ? c + (d - c) * (x - a) / (b - a) : c; }
+  return anchors.length ? anchors.at(x < anchors[0][0] ? 0 : -1)[1] : 0;
 }

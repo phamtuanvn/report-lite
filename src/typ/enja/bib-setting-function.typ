@@ -155,12 +155,12 @@
       }
     })
 
-  // Report Lite: "and others" của BibTeX
-  let con = author_arr.len() > 1 and author_arr.last() == "others"
-  if con { author_arr = author_arr.slice(0, -1) }
+  // Report Lite: "and others" of BibTeX
+  let others = author_arr.len() > 1 and author_arr.last() == "others"
+  if others { author_arr = author_arr.slice(0, -1) }
   if biblist.fields.lang == "ja" {
-    return author_arr.join(", ") + if con { ", 他" } else { "" }
-  } else if con {
+    return author_arr.join(", ") + if others { ", 他" } else { "" }
+  } else if others {
     return author_arr.join(", ") + " et al."
   } else {
     return author_arr.join(", ", last: " and ")

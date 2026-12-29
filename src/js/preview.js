@@ -1,71 +1,71 @@
-// Trang xem trước: chỉ thay trang nào đổi (worker so mã từng trang).
-// Mỗi trang có hai lớp. SVG giữ chữ để bôi đen, link và nhấp đúp. Hình nhìn thấy là canvas vẽ từ chính SVG đó bằng CPU, đúng từng điểm ảnh của màn hình:
-// để trình duyệt tự vẽ SVG bằng card màn hình thì nét chữ nhỏ bị đứt, răng cưa
-const TOI_DA = 2.4e7; // canvas lớn hơn chừng này điểm ảnh thì để SVG: đã phóng to thì chữ không còn vỡ, mà canvas tốn RAM
-export function taoXem(khung, { nhay, mo, doiCo, doiTrang, boQua = () => false, day = () => false }) {
-  const kho = document.createElement('div'); kho.className = 'kho'; kho.innerHTML = '<div></div><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs></defs></svg>'; const [khac, netSvg] = kho.children, net = new Map(); /* id nét chữ → { h, el } */ const to = document.createElement('div'); to.className = 'to'; let khacChu = ''; khung.append(kho, to);
-  let lanVe = 0, dauCu = '', zoom = 1, rong = 596; const trang = [];
-  // Nét chữ mới. Worker chỉ gửi mỗi nét một lần, nên phải nhận kể cả khi không vẽ trang của lần dựng đó
-  function nhanNet(them = []) {
-    const moi = them.filter(([id, h]) => net.get(id)?.h !== h);
-    if (moi.length) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); t.innerHTML = moi.map(x => x[1]).join(''); for (const [id, h] of moi) { const el = t.firstElementChild; net.get(id)?.el.remove(); net.set(id, { h, el }); netSvg.firstElementChild.append(el); } }
+// The preview: only pages that changed are replaced (the worker compares a hash per page).
+// Each page has two layers. The SVG holds the text for selecting, links and double clicks. What you see is a canvas painted by the CPU from that same SVG, matching the screen pixel by pixel:
+// when the browser draws the SVG with the graphics card, small text looks broken and jagged
+const MAX_PIXELS = 2.4e7; // above this many pixels keep the SVG: at that zoom the text is no longer jagged, and a canvas takes much RAM
+export function createPreview(frame, { onJump, openLink, onZoom, onPage, ignore = () => false, fill = () => false }) {
+  const store = document.createElement('div'); store.className = 'glyph-store'; store.innerHTML = '<div></div><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs></defs></svg>'; const [rest, glyphSvg] = store.children, glyphs = new Map(); /* glyph id → { h, el } */ const sheet = document.createElement('div'); sheet.className = 'paper'; let restText = ''; frame.append(store, sheet);
+  let drawCount = 0, headHash = '', zoom = 1, pageWidth = 596; const pages = [];
+  // New glyphs. The worker sends each one only once, so they must be received even when the pages of that build are not drawn
+  function receiveGlyphs(added = []) {
+    const fresh = added.filter(([id, h]) => glyphs.get(id)?.h !== h);
+    if (fresh.length) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); t.innerHTML = fresh.map(x => x[1]).join(''); for (const [id, h] of fresh) { const el = t.firstElementChild; glyphs.get(id)?.el.remove(); glyphs.set(id, { h, el }); glyphSvg.firstElementChild.append(el); } }
   }
-  function ve({ dau, trang: ds }) { // kết quả của pages.js
-    let dauTien = null; lanVe++;
-    if (dau.svg != null) { khacChu = dau.svg; khac.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${dau.svg}</svg>`; } dauCu = dau.ma;
-    ds.forEach(({ ma, w, h, svg }, i) => {
-      let t = trang[i]; if (!t) { t = trang[i] = { el: document.createElement('div') }; t.el.className = 'trang'; t.el.dataset.so = i + 1; t.el.t = t; to.append(t.el); gan.observe(t.el); }
-      if (svg == null) return; dauTien ??= i; t.ma = ma; t.cao = h; t.ngang = w; t.svg = svg; t.chu = null; if (!i) rong = w; /* theo trang đầu: trang ngang ở giữa không đổi cỡ xem */
-      t.el.style.aspectRatio = `${w} / ${h}`; const cu = t.canvas; t.el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`; if (cu) t.el.prepend(cu); // hình cũ ở lại tới khi vẽ xong hình mới, để không nháy
-      t.net = ''; if (t.gan) veNet(t);
+  function draw({ head, pages: list }) { // the result of pages.js
+    let first = null; drawCount++;
+    if (head.svg != null) { restText = head.svg; rest.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${head.svg}</svg>`; } headHash = head.hash;
+    list.forEach(({ hash, w, h, svg }, i) => {
+      let t = pages[i]; if (!t) { t = pages[i] = { el: document.createElement('div') }; t.el.className = 'sheet'; t.el.dataset.number = i + 1; t.el.t = t; sheet.append(t.el); observer.observe(t.el); }
+      if (svg == null) return; first ??= i; t.hash = hash; t.height = h; t.width = w; t.svg = svg; t.texts = null; if (!i) pageWidth = w; /* from the first page: a landscape page in the middle must not change the zoom */
+      t.el.style.aspectRatio = `${w} / ${h}`; const old = t.canvas; t.el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`; if (old) t.el.prepend(old); // the old picture stays until the new one is painted, so nothing flickers
+      t.drawn = ''; if (t.near) drawSharp(t);
     });
-    while (trang.length > ds.length) { const t = trang.pop(); gan.unobserve(t.el); boNet(t); t.el.remove(); } dangO();
-    return { so: ds.length, dauTien };
+    while (pages.length > list.length) { const t = pages.pop(); observer.unobserve(t.el); dropSharp(t); t.el.remove(); } reportPage();
+    return { count: list.length, first };
   }
-  // Vẽ lớp nhìn thấy. t.net: đã vẽ cho bản nào, cỡ nào
-  const boNet = t => { t.net = ''; t.lan = (t.lan || 0) + 1; if (t.canvas) { t.canvas.width = 0; t.canvas.remove(); t.canvas = null; } t.el.classList.remove('net'); };
-  let hang = Promise.resolve(); const veNet = t => { hang = hang.then(() => t.gan && ve1Trang(t)).then(() => new Promise(r => setTimeout(r, 0))); }; // từng trang một, nhường chỗ cho cuộn và gõ ở giữa
-  async function ve1Trang(t) {
-    const d = devicePixelRatio, W = Math.round(rongPx * d), H = Math.round(W * t.cao / t.ngang), dau = t.ma + W; if (!W || t.net === dau) return; if (W * H > TOI_DA) return boNet(t);
-    t.net = dau; const lan = t.lan = (t.lan || 0) + 1, id = new Set([...t.svg.matchAll(/href="#([^"]+)"/g)].map(m => m[1]));
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${t.ngang} ${t.cao}" preserveAspectRatio="none">${khacChu}<defs>${[...id].map(k => net.get(k)?.h || '').join('')}</defs>${t.svg.replace(/<foreignObject[\s\S]*?<\/foreignObject>/g, '')}</svg>`;
+  // Paint the visible layer. t.drawn: which version and size it was painted for
+  const dropSharp = t => { t.drawn = ''; t.turn = (t.turn || 0) + 1; if (t.canvas) { t.canvas.width = 0; t.canvas.remove(); t.canvas = null; } t.el.classList.remove('sharp'); };
+  let queue = Promise.resolve(); const drawSharp = t => { queue = queue.then(() => t.near && drawPage(t)).then(() => new Promise(r => setTimeout(r, 0))); }; // one page at a time, leaving room for scrolling and typing in between
+  async function drawPage(t) {
+    const d = devicePixelRatio, W = Math.round(widthPx * d), H = Math.round(W * t.height / t.width), stamp = t.hash + W; if (!W || t.drawn === stamp) return; if (W * H > MAX_PIXELS) return dropSharp(t);
+    t.drawn = stamp; const turn = t.turn = (t.turn || 0) + 1, id = new Set([...t.svg.matchAll(/href="#([^"]+)"/g)].map(m => m[1]));
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${t.width} ${t.height}" preserveAspectRatio="none">${restText}<defs>${[...id].map(k => glyphs.get(k)?.h || '').join('')}</defs>${t.svg.replace(/<foreignObject[\s\S]*?<\/foreignObject>/g, '')}</svg>`;
     const u = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), im = new Image();
     try {
-      im.src = u; await im.decode(); if (t.lan !== lan) return;
+      im.src = u; await im.decode(); if (t.turn !== turn) return;
       const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.width = W / d + 'px'; c.style.height = H / d + 'px';
-      const g = c.getContext('2d', { willReadFrequently: true, alpha: false }); /* willReadFrequently: vẽ bằng CPU */ g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(im, 0, 0);
-      t.canvas?.remove(); t.canvas = c; t.el.prepend(c); t.el.classList.add('net');
-    } catch (e) { console.warn(e); if (t.lan === lan) boNet(t); } finally { URL.revokeObjectURL(u); } // không vẽ được thì SVG vẫn hiện
+      const g = c.getContext('2d', { willReadFrequently: true, alpha: false }); /* willReadFrequently: paint with the CPU */ g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(im, 0, 0);
+      t.canvas?.remove(); t.canvas = c; t.el.prepend(c); t.el.classList.add('sharp');
+    } catch (e) { console.warn(e); if (t.turn === turn) dropSharp(t); } finally { URL.revokeObjectURL(u); } // when it cannot be painted the SVG is still shown
   }
-  let rongPx = 0, henNet = 0; const veLai = () => { for (const t of trang) if (t.gan) veNet(t); };
-  const gan = new IntersectionObserver(ds => { for (const x of ds) { const t = x.target.t; t.gan = x.isIntersecting; if (t.gan) veNet(t); else boNet(t); } }, { root: khung, rootMargin: '100% 0px' }); // chỉ giữ hình của trang ở gần
-  const chu = e => [...e.querySelectorAll('.tsel')];
-  khung.addEventListener('click', e => {
-    const a = e.target.closest('a') || document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('a')).find(Boolean); if (!a || !khung.contains(a)) return; e.preventDefault(); const t = a.dataset.toi || a.querySelector('[data-toi]')?.dataset.toi; const h = a.getAttribute('href') || a.getAttribute('xlink:href');
-    if (t) { const [p, y] = t.split(',').map(Number); const el = trang[p - 1]?.el; if (el) khung.scrollTo({ top: el.offsetTop + (y / trang[p - 1].cao) * el.offsetHeight - 60, behavior: 'smooth' }); }
-    else if (/^(https?|mailto|file):/i.test(h || '')) mo(h);
+  let widthPx = 0, sharpTimer = 0; const redraw = () => { for (const t of pages) if (t.near) drawSharp(t); };
+  const observer = new IntersectionObserver(entries => { for (const x of entries) { const t = x.target.t; t.near = x.isIntersecting; if (t.near) drawSharp(t); else dropSharp(t); } }, { root: frame, rootMargin: '100% 0px' }); // only pages nearby keep their picture
+  const textNodes = e => [...e.querySelectorAll('.tsel')];
+  frame.addEventListener('click', e => {
+    const a = e.target.closest('a') || document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('a')).find(Boolean); if (!a || !frame.contains(a)) return; e.preventDefault(); const t = a.dataset.goto || a.querySelector('[data-goto]')?.dataset.goto; const h = a.getAttribute('href') || a.getAttribute('xlink:href');
+    if (t) { const [p, y] = t.split(',').map(Number); const el = pages[p - 1]?.el; if (el) frame.scrollTo({ top: el.offsetTop + (y / pages[p - 1].height) * el.offsetHeight - 60, behavior: 'smooth' }); }
+    else if (/^(https?|mailto|file):/i.test(h || '')) openLink(h);
   });
-  khung.addEventListener('dblclick', e => {
-    const chuO = x => (x.querySelector('.tsel') || x).textContent.trim(), g = [e.target, ...document.elementsFromPoint(e.clientX, e.clientY)].map(x => x.closest('.typst-text') || x.closest('.tsel')).find(x => x && chuO(x) && !boQua(chuO(x))); const el = e.target.closest('.trang'); if (!el) return;
-    const s = (g?.querySelector('.tsel') || g)?.textContent?.trim(); if (!s) return; const r = el.getBoundingClientRect(); nhay(s, (el.dataset.so - 1 + (e.clientY - r.top) / r.height) / trang.length);
+  frame.addEventListener('dblclick', e => {
+    const textIn = x => (x.querySelector('.tsel') || x).textContent.trim(), g = [e.target, ...document.elementsFromPoint(e.clientX, e.clientY)].map(x => x.closest('.typst-text') || x.closest('.tsel')).find(x => x && textIn(x) && !ignore(textIn(x))); const el = e.target.closest('.sheet'); if (!el) return;
+    const s = (g?.querySelector('.tsel') || g)?.textContent?.trim(); if (!s) return; const r = el.getBoundingClientRect(); onJump(s, (el.dataset.number - 1 + (e.clientY - r.top) / r.height) / pages.length);
   });
-  const co = () => { if (!khung.clientWidth) return; /* đang ẩn */ const w = Math.max(200, khung.clientWidth - 40); const r = (day() ? w : Math.min(w, rong * 1.333)) * zoom, cu = rongPx, cho = khung.scrollTop / khung.scrollHeight; /* day: trang giãn hết khung */ rongPx = Math.round(r * devicePixelRatio) / devicePixelRatio; to.style.setProperty('--rong', rongPx + 'px'); if (cu !== rongPx) khung.scrollTop = cho * khung.scrollHeight; /* đổi cỡ vẫn ở đoạn đang xem */ clearTimeout(henNet); henNet = setTimeout(veLai, 120); doiCo(Math.round(r / (rong * 1.333) * 100)); };
-  const dangO = () => { const y = khung.scrollTop + khung.clientHeight * .4; doiTrang(Math.max(0, trang.findLastIndex(t => t.el.offsetTop <= y)) + 1, trang.length); };
-  let khungVe = 0; khung.addEventListener('scroll', () => { cancelAnimationFrame(khungVe); khungVe = requestAnimationFrame(dangO); });
-  new ResizeObserver(co).observe(khung); addEventListener('resize', co); // đổi tỉ lệ màn hình cũng báo bằng resize
-  khung.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); phong(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
-  const phong = z => { zoom = Math.min(4, Math.max(.3, z)); co(); return zoom; };
-  // Từng dòng chữ và chiều cao của nó, theo thứ tự in. Cộng các translate trong SVG chứ không đo phần tử: đo thì trình duyệt phải dàn cả những trang đang khuất
-  const cacChu = () => trang.flatMap((t, i) => t.chu ??= chu(t.el).map(e => {
-    let y = 0; for (let g = e.closest('.typst-text')?.parentNode; g && g !== t.el; g = g.parentNode) y += +(/translate\([^,]+,\s*([-\d.]+)/.exec(g.getAttribute('transform') || '')?.[1] || 0); return { s: e.textContent, i, y: y / t.cao };
+  const resize = () => { if (!frame.clientWidth) return; /* hidden */ const w = Math.max(200, frame.clientWidth - 40); const r = (fill() ? w : Math.min(w, pageWidth * 1.333)) * zoom, old = widthPx, place = frame.scrollTop / frame.scrollHeight; /* fill: the page takes the whole frame */ widthPx = Math.round(r * devicePixelRatio) / devicePixelRatio; sheet.style.setProperty('--page-width', widthPx + 'px'); if (old !== widthPx) frame.scrollTop = place * frame.scrollHeight; /* stay at the same passage after a resize */ clearTimeout(sharpTimer); sharpTimer = setTimeout(redraw, 120); onZoom(Math.round(r / (pageWidth * 1.333) * 100)); };
+  const reportPage = () => { const y = frame.scrollTop + frame.clientHeight * .4; onPage(Math.max(0, pages.findLastIndex(t => t.el.offsetTop <= y)) + 1, pages.length); };
+  let frameRequest = 0; frame.addEventListener('scroll', () => { cancelAnimationFrame(frameRequest); frameRequest = requestAnimationFrame(reportPage); });
+  new ResizeObserver(resize).observe(frame); addEventListener('resize', resize); // a change of the screen scale is also reported by resize
+  frame.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+  const setZoom = z => { zoom = Math.min(4, Math.max(.3, z)); resize(); return zoom; };
+  // Each line of text and its height, in print order. The translates in the SVG are added up instead of measuring elements: measuring would force the browser to lay out pages that are out of sight
+  const allText = () => pages.flatMap((t, i) => t.texts ??= textNodes(t.el).map(e => {
+    let y = 0; for (let g = e.closest('.typst-text')?.parentNode; g && g !== t.el; g = g.parentNode) y += +(/translate\([^,]+,\s*([-\d.]+)/.exec(g.getAttribute('transform') || '')?.[1] || 0); return { s: e.textContent, i, y: y / t.height };
   }));
   return {
-    ve, nhanNet, khung, cacChu, lan: () => lanVe, cho: (i, y) => trang[i].el.offsetTop + y * trang[i].el.offsetHeight, co: () => ({ dau: dauCu, trang: trang.map(t => t.ma) }), phong, zoom: () => zoom,
-    hien(cau, tiLe) { // cuộn tới đoạn chứa câu này nếu đang khuất
-      const ds = []; for (const t of trang) for (const e of chu(t.el)) if (e.textContent.includes(cau)) ds.push([t, e]); if (!ds.length) return false;
-      const vt = ([t]) => trang.indexOf(t) / Math.max(1, trang.length); ds.sort((a, b) => Math.abs(vt(a) - tiLe) - Math.abs(vt(b) - tiLe)); const g = ds[0][1].closest('.typst-text'); if (!g) return false;
-      const r = g.getBoundingClientRect(), k = khung.getBoundingClientRect(); if (r.top < k.top + 20 || r.bottom > k.bottom - 20) khung.scrollBy({ top: r.top - k.top - k.height * .35, behavior: 'smooth' }); return true;
+    draw, receiveGlyphs, frame, allText, drawCount: () => drawCount, offsetOf: (i, y) => pages[i].el.offsetTop + y * pages[i].el.offsetHeight, have: () => ({ head: headHash, pages: pages.map(t => t.hash) }), setZoom, zoom: () => zoom,
+    reveal(phrase, ratio) { // scroll to the passage that contains this phrase, if it is out of sight
+      const matches = []; for (const t of pages) for (const e of textNodes(t.el)) if (e.textContent.includes(phrase)) matches.push([t, e]); if (!matches.length) return false;
+      const position = ([t]) => pages.indexOf(t) / Math.max(1, pages.length); matches.sort((a, b) => Math.abs(position(a) - ratio) - Math.abs(position(b) - ratio)); const g = matches[0][1].closest('.typst-text'); if (!g) return false;
+      const r = g.getBoundingClientRect(), k = frame.getBoundingClientRect(); if (r.top < k.top + 20 || r.bottom > k.bottom - 20) frame.scrollBy({ top: r.top - k.top - k.height * .35, behavior: 'smooth' }); return true;
     },
-    toiTrang(i) { trang[i]?.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, soTrang: () => trang.length,
+    goToPage(i) { pages[i]?.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, pageCount: () => pages.length,
   };
 }

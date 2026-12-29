@@ -41,8 +41,8 @@
   return style.entry.at(biblist.entry_type, default: none).at(biblist.fields.lang, default: none)
 }
 
-// Report Lite: ký tự gửi bằng mã riêng từ kinBib trong model.js, đổi lại ngay trước khi eval
-#let mo-ky(s) = s.replace("\u{E011}", "\\<").replace("\u{E012}", "\\#").replace("\u{E013}", "\\$").replace("\u{E014}", "\\/").replace(regex("\u{E015}([0-9a-f]+)\u{E016}"), m => {
+// Report Lite: characters that shieldBib in model.js sends as private codes, changed back right before eval
+#let open-symbols(s) = s.replace("\u{E011}", "\\<").replace("\u{E012}", "\\#").replace("\u{E013}", "\\$").replace("\u{E014}", "\\/").replace(regex("\u{E015}([0-9a-f]+)\u{E016}"), m => {
   let x = str(bytes(m.captures.first().matches(regex("..")).map(y => int(eval("0x" + y.text)))))
   "#link(" + repr("https://doi.org/" + x.replace("%", "%25").replace("<", "%3C").replace(">", "%3E").replace("#", "%23").replace("?", "%3F")) + ")[#" + repr("doi:" + x) + "]"
 })
@@ -138,12 +138,12 @@
     if type(value) == str {
       let tmp = value.split(year-doubling)
       if tmp.len() == 1 {
-        output_list_bef.push(eval(mo-ky(value), mode: "markup"))
+        output_list_bef.push(eval(open-symbols(value), mode: "markup"))
       } else {
-        output_list_bef.push(eval(mo-ky(tmp.at(0)), mode: "markup"))
+        output_list_bef.push(eval(open-symbols(tmp.at(0)), mode: "markup"))
         outputlist.push(output_list_bef)
         output_list_bef = ()
-        output_list_bef.push(eval(mo-ky(tmp.at(1)), mode: "markup"))
+        output_list_bef.push(eval(open-symbols(tmp.at(1)), mode: "markup"))
       }
     } else {
       output_list_bef.push(value)

@@ -47,7 +47,7 @@ npm run build     # writes dist/report-lite.html
 npm test          # builds, then runs all tests in Chrome
 ```
 
-The page layout is in `src/typ/template.typ`. The [Vietnamese README](README.vi.md) lists what each file does, and [`src/ARCHITECTURE.md`](src/ARCHITECTURE.md) describes the structure. Code comments and these developer notes are in Vietnamese.
+The page layout is in `src/typ/template.typ`. The [Vietnamese README](README.vi.md) lists what each file does, and [`src/ARCHITECTURE.md`](src/ARCHITECTURE.md) describes the structure. Names and comments in the code are in English; these two documents are in Vietnamese.
 
 ## License
 

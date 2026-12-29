@@ -1,2 +1,2 @@
-// Chuỗi có chữ Việt mang dấu không? Dùng khi dựng bản tiếng khác và trong test. Chữ Việt không dấu ("Trang", "Thay") thì không nhận ra được
-export const coViet = s => /[ăđĩũơưâêôàáãèéìíòóõùúý\u1ea0-\u1ef9]/i.test(s.normalize('NFC'));
+// Does a string contain Vietnamese letters with diacritics? Used by the build for the other languages and by the tests. Vietnamese without diacritics ("Trang", "Thay") cannot be recognised
+export const hasVietnamese = s => /[ăđĩũơưâêôàáãèéìíòóõùúý\u1ea0-\u1ef9]/i.test(s.normalize('NFC'));

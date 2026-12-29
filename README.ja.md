@@ -48,7 +48,7 @@ npm run build     # dist/report-lite.html を出力
 npm test          # ビルド後、Chrome で全テストを実行
 ```
 
-ページの体裁は `src/typ/template.typ` にあります。各ファイルの役割は[ベトナム語の README](README.vi.md)、構成は [`src/ARCHITECTURE.md`](src/ARCHITECTURE.md) に記載しています。コードのコメントと開発者向けの説明はベトナム語です。
+ページの体裁は `src/typ/template.typ` にあります。各ファイルの役割は[ベトナム語の README](README.vi.md)、構成は [`src/ARCHITECTURE.md`](src/ARCHITECTURE.md) に記載しています。コード中の名前とコメントは英語、この 2 つの文書はベトナム語です。
 
 ## ライセンス
 
